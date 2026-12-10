@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WRIA 13 Middle Deschutes Landowner Outreach Prioritization</title>
+<title>WRIA 13 - Middle Deschutes Landowner Outreach</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{--brand:#1b3f95;--brand-ink:#142e6e;--accent:#019fc4;--tint:#e4f3f8;--ink:#16212b;--muted:#566673;--faint:#8a98a4;--paper:#fff;--line:#e1e8ed;--soft:#f3f6f8;--focus:#0b5fff;--r:16px;
@@ -204,11 +204,12 @@ input.tg:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
   <button class="pbtn" id="btnMeth">Methodology</button>
   <button class="pbtn" id="btnHelp">Help</button>
   <button class="pbtn" id="btnShare">Share link</button>
+  <a class="pbtn" id="btnTour" href="https://alex-spsseg.github.io/wria13_middledeschutesfloat2026/index.html?tour=20260428" target="_blank" rel="noopener" style="text-decoration:none">Float tour</a>
   <button class="pbtn" id="btnCsv">Download Excel</button>
 </div>
 <div class="finder card" id="finder">
   <div class="finder-head">
-    <div class="brand"><img src="assets/logo_small.png" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='assets/logo.png'}else{this.style.display='none'}"><div><h1>WRIA 13 Middle Deschutes Landowner Prioritization</h1><p>2026 Model Update</p></div></div>
+    <div class="brand"><img src="assets/logo_small.png" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='assets/logo.png'}else{this.style.display='none'}"><div><h1>WRIA 13 - Middle Deschutes Landowner Outreach</h1><p>2026 Prioritization Model</p></div></div>
     <div class="searchbox"><input id="q" type="search" placeholder="Search owner, parcel number or use" aria-label="Search"></div>
     <div class="schemes" id="schemes"></div>
     <p class="snote" id="snote"></p>
@@ -568,11 +569,13 @@ function ringsOf(f) {
 }
 function geomFor(id) { return fullGeo[id] || feat[id]; }
 const KX = Math.cos(46.9 * Math.PI / 180) * 111320, KY = 110540;
+const PC = {};
 function prep(id) {
+  if (PC[id]) return PC[id];
   const r = ringsOf(geomFor(id)).map(rg => rg.map(c => [c[0] * KX, c[1] * KY]));
   let x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18;
   r.forEach(rg => rg.forEach(c => { if (c[0] < x0) x0 = c[0]; if (c[0] > x1) x1 = c[0]; if (c[1] < y0) y0 = c[1]; if (c[1] > y1) y1 = c[1]; }));
-  return { r, b: [x0, y0, x1, y1] };
+  return (PC[id] = { r, b: [x0, y0, x1, y1] });
 }
 function segDist(p, a, b) {
   const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy;
@@ -595,6 +598,11 @@ function neighborsOf(id) {
   });
   return (NB[id] = out);
 }
+function groupOf(id) {
+  const seen = new Set([id]), q = [id];
+  while (q.length) { const c = q.shift(); neighborsOf(c).forEach(o => { if (!seen.has(o)) { seen.add(o); q.push(o); } }); }
+  return Array.from(seen);
+}
 function unrankedTouching(id) {
   const og = NBR.other; if (!og) return null;
   const T = 3, a = prep(id); if (!a.r.length) return 0;
@@ -612,6 +620,15 @@ function nbHtml(p) {
   if (same) h += '<p class="mut" style="margin-top:8px">' + same + " of the touching parcels belong to the same owner.</p>";
   h += "<h3>Touching parcels</h3>" + (ps.length ? ps.map(q => '<button class="item nbi" data-id="' + esc(q.ParcelID) + '" style="grid-template-columns:30px 1fr auto"><span class="rk">' + (rank(q) || "") + '</span><span class="nm">' + esc(q.Owner || q.ParcelID) + '</span><span class="sc">' +
     (rank(q) ? '<i class="dot" style="background:' + pcol(q) + '"></i>' + num(pct(q), 0) : '<span class="mut">n/r</span>') + '</span><span class="sub">' + esc(q.ParcelID) + " · " + num(q.Ac_CMZ, 1) + " ac" + (q.Owner && q.Owner === p.Owner ? " · same owner" : "") + "</span></button>").join("") : '<p class="mut">No other ranked parcels touch this one.</p>');
+  const gid = groupOf(p.ParcelID);
+  if (gid.length > ps.length + 1) {
+    const gp = gid.map(i => P(feat[i])).sort((x, y) => (rank(x) || 1e9) - (rank(y) || 1e9)), g = f => gp.reduce((s, q) => s + (+q[f] || 0), 0);
+    h += "<h3>Contiguous group</h3><p class=\"mut\" style=\"margin:0 0 6px\">Parcels linked in a chain, where each one touches the next. This is how far a single outreach effort could reach.</p>" +
+      drow("Parcels in the group", gp.length) + drow("Owners", new Set(gp.map(q => q.Owner).filter(Boolean)).size) + drow("Top third parcels", gp.filter(q => rank(q) && pct(q) >= 66.7).length) +
+      drow("CMZ acres", num(g("Ac_CMZ"), 1)) + drow("Disconnected acres", num(g("m_ac_disc"), 1));
+    h += gp.filter(q => q.ParcelID !== p.ParcelID && ps.indexOf(q) < 0).slice(0, 25).map(q => '<button class="item nbi" data-id="' + esc(q.ParcelID) + '" style="grid-template-columns:30px 1fr auto"><span class="rk">' + (rank(q) || "") + '</span><span class="nm">' + esc(q.Owner || q.ParcelID) + '</span><span class="sc">' + (rank(q) ? '<i class="dot" style="background:' + pcol(q) + '"></i>' + num(pct(q), 0) : "") + '</span><span class="sub">' + esc(q.ParcelID) + " \u00b7 " + num(q.Ac_CMZ, 1) + " ac \u00b7 further along the chain</span></button>").join("");
+    if (gp.length > 26) h += '<p class="mut">Showing 25 of the ' + (gp.length - 1 - ps.length) + " further parcels.</p>";
+  } else h += '<p class="mut" style="margin-top:10px">No further parcels are linked beyond these direct neighbors.</p>';
   const u = unrankedTouching(p.ParcelID);
   h += '<p class="mut" style="margin-top:10px">' + (u ? u + " more touching parcel" + (u === 1 ? "" : "s") + " (public land, trusts or parcels outside the scored set) are not listed. " : "") + "Parcels count as touching when their boundaries are within about 3 meters.</p>";
   return h;
@@ -619,9 +636,44 @@ function nbHtml(p) {
 function drawNbr(p) {
   if (NBR.layer) { map.removeLayer(NBR.layer); NBR.layer = null; }
   if (tab !== "nb" || !p) return;
-  const fs = neighborsOf(p.ParcelID).map(i => fullGeo[i] || feat[i]).filter(Boolean);
-  if (!fs.length) return;
-  NBR.layer = L.geoJSON({ type: "FeatureCollection", features: fs }, { style: { color: "#ff9f1c", weight: 3, fill: false }, interactive: false, smoothFactor: 0 }).addTo(map);
+  const dir = new Set(neighborsOf(p.ParcelID)), grp = groupOf(p.ParcelID).filter(i => i !== p.ParcelID);
+  if (!grp.length) return;
+  NBR.layer = L.featureGroup().addTo(map);
+  grp.forEach(i => { const f = fullGeo[i] || feat[i]; if (f) L.geoJSON(f, { style: dir.has(i) ? { color: "#ff9f1c", weight: 3, fill: false } : { color: "#ffd9a0", weight: 2, dashArray: "5 4", fill: false }, interactive: false, smoothFactor: 0 }).addTo(NBR.layer); });
+}
+
+/* ---- Float tour link ---- */
+let TOUR = null;
+fetch("data/tour_stops.json").then(r => r.ok ? r.json() : null).then(t => { TOUR = t; if (sel) renderDetail(); }).catch(() => {});
+function inRings(x, y, rings) {
+  let c = false;
+  rings.forEach(rg => { for (let i = 0, j = rg.length - 1; i < rg.length; j = i++) { const a = rg[i], b = rg[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } });
+  return c;
+}
+const TS = {};
+function segPt(p, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy;
+  let t = l ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l : 0; t = Math.max(0, Math.min(1, t));
+  return [a[0] + t * dx, a[1] + t * dy];
+}
+function nearStop(id) {
+  if (!TOUR) return null;
+  if (id in TS) return TS[id];
+  const a = prep(id); let best = null;
+  if (a.r.length) TOUR.stops.forEach(s => {
+    const x = s[3] * KX, y = s[2] * KY;
+    if (x < a.b[0] - 400 || x > a.b[2] + 400 || y < a.b[1] - 400 || y > a.b[3] + 400) return;
+    let d = 0, pt = null;
+    if (!inRings(x, y, a.r)) { d = 1e18; a.r.forEach(rg => { for (let i = 0; i < rg.length - 1; i++) { const q = segDist([x, y], rg[i], rg[i + 1]); if (q < d) { d = q; pt = segPt([x, y], rg[i], rg[i + 1]); } } }); }
+    if (!best || d < best.d) best = { d, s, pt, x, y };
+  });
+  const ft = best ? best.d * 3.28084 : null;
+  let yaw = null;
+  if (best && best.pt && best.s[4] != null) {
+    const b = Math.atan2(best.pt[0] - best.x, best.pt[1] - best.y) * 180 / Math.PI;
+    yaw = Math.round(((((b - best.s[4]) % 360) + 540) % 360 - 180) * 10) / 10;
+  }
+  return (TS[id] = best && ft <= (TOUR.maxFt || 600) ? { name: best.s[1], slug: best.s[0], ft: ft, yaw: yaw } : null);
 }
 function ownerDetail() {
   const box = $("detail"), ps = data.features.map(P).filter(p => okey(p) === ownerSel).sort((a, b) => (rank(a) || 1e9) - (rank(b) || 1e9));
@@ -688,6 +740,9 @@ function renderDetail() {
   }
   const cnt = p.Owner ? data.features.filter(g => P(g).Owner === p.Owner).length : 0;
   if (cnt > 1) h += '<p style="margin-top:14px"><button class="btn" id="dOwner">All ' + cnt + " parcels of this owner</button></p>";
+  const ns = tab === "ov" ? nearStop(p.ParcelID) : null;
+  if (ns) h += '<p style="margin-top:10px"><a class="btn" id="dTour" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block" href="' + TOUR.base + "?tour=" + TOUR.tour + "&stop=" + ns.slug + (ns.yaw != null ? "&yaw=" + ns.yaw + "&pitch=0" : "") + '">View on the float tour</a><span class="mut" style="display:block;margin-top:4px">' + esc(ns.name) + (ns.ft < 1 ? ", at this parcel" : ", about " + num(ns.ft, 0) + " ft away") + (ns.yaw != null ? ", opens facing the parcel" : "") + "</span></p>";
+  if (tab === "ov" && TOUR && !ns) h += '<p class="mut" style="margin-top:10px">No float tour stop within ' + (TOUR.maxFt || 600) + " ft of this parcel.</p>";
   h += "</div>";
   box.innerHTML = h; box.classList.add("on"); document.body.classList.add("hasdetail");
   document.querySelectorAll(".tab").forEach(b => b.onclick = () => { tab = b.dataset.t; renderDetail(); });
