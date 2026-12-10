@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WRIA 13 Middle Deschutes Landowner Outreach Prioritization</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--brand:#1b3f95;--brand-ink:#142e6e;--accent:#019fc4;--tint:#e4f3f8;--ink:#16212b;--muted:#566673;--faint:#8a98a4;--paper:#fff;--line:#e1e8ed;--soft:#f3f6f8;--focus:#0b5fff;--r:16px;
+--shadow:0 1px 2px rgba(16,32,43,.08),0 8px 28px rgba(16,32,43,.16);--shadow-sm:0 1px 2px rgba(16,32,43,.12),0 2px 8px rgba(16,32,43,.12);
+--font:"Public Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font:400 .96rem/1.5 var(--font);color:var(--ink);background:#dfe6e8;overflow:hidden;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+#map{position:fixed;inset:0;background:#dfe6e8}
+.card{background:var(--paper);border-radius:var(--r);box-shadow:var(--shadow)}
+.pills{position:fixed;z-index:1100;top:16px;right:16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pbtn{background:rgba(255,255,255,.97);border:0;border-radius:999px;padding:9px 16px;font-size:.88rem;font-weight:600;box-shadow:var(--shadow-sm);white-space:nowrap}
+.pbtn:hover{background:#fff;transform:translateY(-1px)}
+.pbtn[aria-pressed=true]{background:var(--brand);color:#fff}
+.finder{position:fixed;z-index:1000;left:16px;top:16px;bottom:16px;width:380px;display:flex;flex-direction:column;overflow:hidden}
+.finder-head{padding:16px 18px 10px}
+.brand{margin-bottom:14px;display:flex;align-items:center;gap:12px}.brand img{width:56px;height:56px;object-fit:contain;flex:none;border-radius:6px}
+.brand h1{margin:0;font-size:1.1rem;line-height:1.2;font-weight:700;color:var(--brand)}
+.brand p{margin:2px 0 0;font-size:.8rem;color:var(--muted)}
+.searchbox input{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.searchbox input:focus{background:#fff;border-color:var(--brand);outline:none;box-shadow:0 0 0 3px rgba(27,63,149,.22)}
+.fbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+.fbar .count{font-size:.84rem;color:var(--muted)}
+.fbtn{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--brand);background:#fff;color:var(--brand);border-radius:999px;padding:5px 14px;font-weight:600;font-size:.86rem}
+.fbtn:hover{background:var(--tint)}.fbtn[aria-pressed=true]{background:var(--brand);color:#fff}
+.fbtn .n{background:var(--brand);color:#fff;border-radius:999px;min-width:20px;height:20px;display:inline-grid;place-items:center;font-size:.76rem;padding:0 5px}
+.fbtn[aria-pressed=true] .n{background:#fff;color:var(--brand)}
+.schemes{display:flex;gap:6px;margin-top:12px}
+.schemes button{flex:1;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:6px 4px;font-weight:600;font-size:.82rem;color:var(--muted)}
+.schemes button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.snote{font-size:.8rem;color:var(--muted);margin:8px 0 0}
+.sortrow{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:.86rem;color:var(--muted)}
+.sortrow select{border:0;background:none;font-weight:600;color:var(--ink)}
+.fpanel{display:none;grid-template-columns:1fr 1fr;gap:2px 12px;margin-top:10px;padding:10px 12px;background:var(--soft);border-radius:12px;font-size:.86rem}
+.fpanel.on{display:grid;max-height:200px;overflow:auto}.fpanel label{flex-direction:column;align-items:flex-start;gap:2px;font-size:.8rem;color:var(--muted)}.fpanel label:has(input[type=checkbox]){flex-direction:row;align-items:center;grid-column:1/3;color:var(--ink)}.fpanel .fbtn{grid-column:1/3;justify-self:start}.fpanel input[type=number],.fpanel select{width:100%}.fpanel label{display:flex;gap:8px;align-items:center;margin:4px 0}
+.fpanel input[type=number]{width:80px;padding:4px 8px;border:1px solid var(--line);border-radius:8px}
+.lgn{flex-basis:100%;font-size:.72rem;color:var(--faint);line-height:1.35}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);margin-top:10px}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+#list{flex:1;overflow:auto;padding:4px 8px 8px;border-top:1px solid var(--line);margin-top:10px}
+.item{width:100%;text-align:left;background:none;border:0;padding:9px 10px;border-radius:12px;display:grid;grid-template-columns:30px 1fr auto;column-gap:10px;align-items:center}
+.item:hover{background:var(--soft)}.item[aria-current=true]{background:var(--tint);box-shadow:inset 3px 0 0 var(--brand)}
+.item .rk{grid-row:1/3;text-align:right;color:var(--faint);font-size:.8rem}
+.item .nm{font-weight:600;overflow-wrap:anywhere;line-height:1.3}
+.item .sub{grid-column:2/4;color:var(--muted);font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .sc{display:flex;gap:7px;align-items:center;font-weight:600;font-size:.88rem;min-width:62px}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
+.star{color:#e0a526}
+.detail{position:fixed;z-index:1000;right:16px;top:68px;bottom:16px;width:400px;display:none;flex-direction:column;overflow:hidden}
+.detail.on{display:flex}
+.detail-head{padding:16px 20px 12px;position:relative;border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--tint),#fff)}
+.detail-head h2{margin:0;font-size:1.25rem;line-height:1.2;font-weight:700;color:var(--brand-ink);padding-right:140px}
+.detail-head p{margin:4px 0 0;color:var(--muted);font-size:.9rem}
+.dctl{position:absolute;right:12px;top:12px;display:flex;gap:6px}
+.ib{width:34px;height:34px;border-radius:50%;border:0;background:#fff;box-shadow:0 0 0 1px var(--line);font-size:1rem;line-height:1}
+.ib:hover{background:var(--tint)}
+.tabs{display:flex;padding:0 12px 0 6px;overflow:hidden;border-bottom:1px solid var(--line);background:#fff}
+.tab{border:0;background:none;padding:10px 8px;font-weight:600;font-size:.84rem;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--brand);border-bottom-color:var(--brand)}
+.detail-body{flex:1;overflow:auto;padding:14px 18px 18px}
+.scorecard{padding:14px 16px 10px;border-radius:14px;background:var(--tint)}
+.big{display:flex;gap:16px;align-items:center;margin-bottom:10px}
+.big .n{font-size:2.6rem;font-weight:700;color:var(--brand-ink);line-height:1}
+.big .of{font-size:.85rem;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:3px 12px 3px 8px;font-weight:600;font-size:.84rem;margin-top:4px}
+.cats{list-style:none;margin:0;padding:0}
+.cats li{display:grid;grid-template-columns:132px 1fr 56px;gap:10px;align-items:center;font-size:.84rem;margin:8px 0}
+.bar{height:6px;background:#fff;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--brand);border-radius:3px}
+.cats .v{text-align:right;color:var(--muted)}
+.detail h3{font-size:.8rem;margin:20px 0 4px;color:var(--muted);font-weight:600;letter-spacing:.02em;text-transform:uppercase}
+.drow{display:flex;justify-content:space-between;gap:18px;padding:8px 0;border-top:1px solid var(--line);font-size:.9rem}
+.drow .k{color:var(--muted)}.drow .v{font-weight:600;text-align:right}
+.lead{margin:12px 0 4px;color:var(--ink)}
+.detail-foot{display:flex;gap:8px;padding:10px 16px 12px;border-top:1px solid var(--line)}
+.btn{flex:1;text-align:center;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 8px;font-weight:600;font-size:.84rem}
+.btn.main{background:var(--brand);color:#fff;border-color:var(--brand)}
+.fbox{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}.frow{display:flex;gap:8px;align-items:flex-start;font-size:.82rem;line-height:1.35}.fdot{width:10px;height:10px;border-radius:50%;margin-top:4px;flex:none}.fbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mrow{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center}.mrow.used{background:var(--tint);margin:0 -8px;padding-left:8px;padding-right:8px;border-radius:8px}
+.mcs{display:flex;gap:3px}.mc{font-style:normal;font-size:.66rem;font-weight:700;border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:1px 5px;background:#fff}.mc.me{background:var(--brand);color:#fff;border-color:var(--brand)}.mc.note{font-weight:600;background:var(--soft);color:var(--faint)}
+.ntrow{display:flex;gap:8px;margin:8px 0 12px}.ntrow input{width:90px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--soft)}.ntitem{border-left:3px solid var(--tint);padding:4px 0 4px 10px;margin:10px 0}.ntm{font-size:.74rem;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;align-items:center}.ntdel{margin-left:auto;background:none;border:0;color:var(--faint);font-size:.72rem}.ntx{white-space:pre-wrap;margin-top:2px}
+.stbox{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}.stbox label{display:flex;flex-direction:column;font-size:.76rem;color:var(--muted);gap:3px}.stbox label:first-child{grid-column:1/3}.stbox select,.stbox input{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--soft);color:var(--ink)}.stb{color:var(--brand)}
+textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--soft)}
+.mut{color:var(--muted);font-size:.82rem}
+.modal{position:fixed;inset:0;z-index:2000;background:rgba(16,32,43,.45);display:none;align-items:center;justify-content:center;padding:24px}
+.modal.on{display:flex}
+.modal .box{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);max-width:900px;width:100%;max-height:100%;display:flex;flex-direction:column}
+.modal .mh{display:flex;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}.modal .mh h2{margin:0;flex:1;font-size:1.15rem;color:var(--brand-ink)}
+.modal .mb{padding:14px 20px 20px;overflow:auto}
+.modal .mb p{margin:8px 0}
+table.t{width:100%;border-collapse:collapse;font-size:.84rem}
+table.t th{position:sticky;top:0;background:#fff;text-align:left;color:var(--muted);padding:6px 6px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap}
+table.t td{padding:6px;border-bottom:1px solid #eef1f2}
+table.t tr.r{cursor:pointer}table.t tr.r:hover{background:var(--soft)}
+#lock{position:fixed;inset:0;z-index:3000;display:none;align-items:center;justify-content:center;background:#0b1b33 url(assets/lock_background.jpg) center/cover no-repeat}
+#lock::before{content:"";position:absolute;inset:0;background:rgba(10,28,60,.62)}
+#lock .box{position:relative;width:min(360px,calc(100vw - 32px));padding:26px 24px 20px;text-align:center;color:#fff;background:rgba(14,36,74,.88);border:1px solid rgba(1,159,196,.55);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+#lock .logo{width:150px;height:auto;max-height:90px;object-fit:contain;margin:0 auto 14px;display:block;background:rgba(255,255,255,.94);padding:8px 12px;border-radius:10px;box-sizing:content-box}
+#lock h2{margin:0 0 4px;font-size:1.12rem;line-height:1.25;font-weight:700}
+#lock .org{font-size:.72rem;color:#9cc4de;margin-bottom:12px}
+#lock .msg{font-size:.82rem;color:#7fe0f2;margin-bottom:10px}
+#lock input[type=password],#lock input[type=text]{width:100%;padding:10px 12px;border:1px solid #1f6f93;border-radius:8px;background:#0a1d3b;color:#fff;margin:0}
+#lock input::placeholder{color:#7f95b3}
+#lock input:focus{outline:none;border-color:#019fc4;box-shadow:0 0 0 3px rgba(1,159,196,.3)}
+#lock .show{display:flex;gap:6px;align-items:center;justify-content:flex-start;font-size:.76rem;color:#c8d6e8;margin:8px 0 10px}
+#lock .open{width:100%;border:0;border-radius:8px;background:#2f9e55;color:#fff;font-weight:700;padding:10px;font-size:.95rem}
+#lock .open:hover{background:#38b062}
+#lock .help{margin-top:18px;font-size:.72rem;color:#9cc4de}
+#lock .help a,#lock .help button{color:#7fe0f2;background:none;border:0;padding:0;text-decoration:underline;font-size:inherit}
+#lock #lockmsg{color:#ff9d9d;font-size:.8rem;margin:8px 0 0;min-height:1em}
+.banner{position:fixed;z-index:1100;top:16px;left:50%;transform:translateX(-50%);background:#fff4d6;border:1px solid #e8cf86;padding:6px 12px;border-radius:999px;font-size:.82rem;display:none}
+.leaflet-control-layers{display:none}
+.leaflet-control-layers.on{display:block}
+body.hasdetail .leaflet-right{margin-right:432px}
+.leaflet-top.leaflet-right{margin-top:56px}
+.nbtn{border:1px solid var(--line);background:#fff;color:var(--brand);border-radius:8px;padding:6px 12px;font-weight:600;font-size:.8rem;line-height:1.2;white-space:nowrap}
+.nbtn:hover{background:var(--tint)}.nbtn.main{background:var(--brand);color:#fff;border-color:var(--brand)}.nbtn.main:hover{background:var(--brand-ink)}
+.fhelp{margin-top:8px;font-size:.76rem;color:var(--muted)}.fhelp summary{cursor:pointer}.fhelp p{margin:4px 0 0}
+#ntArea{min-height:84px;font-size:.88rem}
+.ntrow{justify-content:space-between;align-items:center}.ntrow input{width:96px}
+.fbox{margin-top:16px;padding:10px 12px}
+.fbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.fbtns .nbtn{flex:none}
+.stbox{gap:6px 8px}.stbox label{font-size:.72rem}
+@media (max-width:860px){.finder{width:auto;right:16px;top:auto;height:46%}.detail{left:16px;width:auto;top:70px;bottom:16px}.pills{left:8px;right:8px;flex-wrap:nowrap;overflow-x:auto}body.hasdetail .leaflet-right{margin-right:0}}
+
+/* revamp */
+body{font-size:.92rem}
+.pills{top:12px;right:12px;gap:6px}
+.pbtn{padding:6px 12px;font-size:.8rem;font-weight:600;color:#33414c}
+.finder{left:12px;top:12px;bottom:12px;width:360px}
+.finder-head{padding:14px 14px 8px}
+.brand{margin-bottom:10px}.brand h1{font-size:1.02rem}.brand p{font-size:.75rem}
+.searchbox input{padding:9px 12px;border-radius:10px;font-size:.88rem}
+.schemes{margin-top:10px;background:var(--soft);border-radius:10px;padding:3px;gap:2px}
+.schemes button{border:0;background:none;border-radius:8px;padding:6px 2px;font-size:.78rem;white-space:nowrap}
+.schemes button[aria-pressed=true]{background:#fff;color:var(--brand);box-shadow:var(--shadow-sm)}
+.snote{font-size:.74rem;margin:6px 2px 0;line-height:1.35}
+.toolbar{display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:8px}
+.toolbar .count{font-size:.78rem;color:var(--muted)}
+.seg{display:inline-flex;background:var(--soft);border-radius:8px;padding:2px}
+.seg button{border:0;background:none;border-radius:6px;padding:3px 10px;font-size:.76rem;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--brand);box-shadow:var(--shadow-sm)}
+.toolbar2{display:flex;gap:6px;margin-top:8px;align-items:center;flex-wrap:wrap}
+.chip2{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px;font-size:.76rem;font-weight:600;color:#33414c}
+.chip2:hover{background:var(--soft)}.chip2[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.chip2 .n{font-weight:700;color:var(--brand)}.chip2[aria-pressed=true] .n{color:#fff}
+.toolbar2 select{margin-left:auto;border:0;background:none;font-size:.76rem;font-weight:600;color:#33414c;max-width:130px}
+.fpanel{margin-top:8px;font-size:.8rem}
+.legend{margin-top:8px;gap:4px 10px;font-size:.7rem}
+#list{padding:2px 6px 6px;margin-top:8px}
+.item{padding:6px 8px;grid-template-columns:28px 1fr auto;column-gap:8px;border-radius:9px}
+.item .rk{grid-row:1/3;font-size:.74rem}
+.item .nm{font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.item .sub{font-size:.74rem}
+.item .sc{min-width:0;font-size:.8rem;gap:5px}
+.dot{width:9px;height:9px}
+.detail{right:12px;top:54px;bottom:12px;width:380px}
+.detail-head{padding:14px 16px 10px}
+.detail-head h2{font-size:1.02rem;padding-right:172px}.detail-head p{font-size:.82rem}
+.detail-body{padding:12px 16px 16px}
+.big .n{font-size:2.1rem}
+.drow{padding:6px 0;font-size:.85rem}
+body.hasdetail .leaflet-right{margin-right:404px}
+.opts{position:fixed;z-index:1100;top:54px;right:12px;width:270px;max-height:calc(100% - 70px);overflow:auto;padding:12px 14px;display:none;font-size:.82rem}
+body.hasdetail .opts{right:404px}
+.opts.on{display:block}
+.wrow{margin:8px 0}.wl{display:flex;justify-content:space-between;font-size:.82rem;gap:8px}.wrow input[type=range]{width:100%}
+.pbtn.custom{background:#fff4d6;border-color:#e8cf86}
+.opts{width:290px;padding:14px 16px}
+.opts .oh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:.95rem}
+.linkbtn{background:none;border:0;color:var(--brand);font-weight:600;font-size:.8rem;padding:2px 4px}
+.seg2{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:10px;padding:3px;gap:3px}
+.seg2 button{border:0;background:transparent;border-radius:8px;padding:6px;font-weight:600;font-size:.82rem;color:var(--muted)}
+.seg2 button[aria-pressed=true]{background:#fff;color:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.opts .lrow{display:flex;align-items:center;gap:10px;padding:6px 2px;margin:0;border-bottom:1px solid var(--line);cursor:pointer}
+.opts .lrow:last-of-type{border-bottom:0}
+.sw2{width:30px;display:flex;justify-content:center;flex:none}.sw2 .ln{display:block;width:26px;height:0}.sw2 .sq{display:block;width:22px;height:12px;border-radius:3px}
+.opts .lt{flex:1;line-height:1.25}
+input.tg{appearance:none;-webkit-appearance:none;width:34px;height:20px;border-radius:999px;background:#c9d3d8;position:relative;flex:none;cursor:pointer;transition:background .15s;margin:0}
+input.tg::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+input.tg:checked{background:var(--brand)}input.tg:checked::after{left:16px}
+input.tg:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.fillrow{display:flex;align-items:center;gap:10px}.fillrow span{width:38px;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+
+.opts h4{margin:12px 0 4px;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.opts h4:first-child{margin-top:0}
+.opts label{display:flex;gap:8px;align-items:center;margin:3px 0;color:var(--ink)}
+.opts input[type=range]{width:100%}
+@media (max-width:860px){.finder{width:auto;right:12px;top:auto;height:44%}.detail{left:12px;right:12px;width:auto;top:auto;height:52%}body.hasdetail .finder{display:none}body.hasdetail .opts,.opts{right:12px;left:12px;width:auto}.pills{left:8px;right:8px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}.banner{top:52px}.detail-head h2{padding-right:150px}}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="banner" id="banner">Test data, made up to check the viewer</div>
+<div class="pills">
+  <button class="pbtn" id="btnOpts" aria-pressed="false">Map options</button>
+  <button class="pbtn" id="btnWts" aria-pressed="false">Weights</button>
+  <button class="pbtn" id="btnTable">Table</button>
+  <button class="pbtn" id="btnMeth">Methodology</button>
+  <button class="pbtn" id="btnHelp">Help</button>
+  <button class="pbtn" id="btnShare">Share link</button>
+  <button class="pbtn" id="btnCsv">Download Excel</button>
+</div>
+<div class="finder card" id="finder">
+  <div class="finder-head">
+    <div class="brand"><img src="assets/logo_small.png" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='assets/logo.png'}else{this.style.display='none'}"><div><h1>WRIA 13 Middle Deschutes Landowner Prioritization</h1><p>2026 Model Update</p></div></div>
+    <div class="searchbox"><input id="q" type="search" placeholder="Search owner, parcel number or use" aria-label="Search"></div>
+    <div class="schemes" id="schemes"></div>
+    <p class="snote" id="snote"></p>
+    <div class="toolbar"><span class="count" id="count"></span><div class="seg" id="viewSeg"><button data-v="p" aria-pressed="true">Parcels</button><button data-v="o" aria-pressed="false">Owners</button></div></div>
+    <div class="toolbar2">
+      <button class="chip2" id="fToggle" aria-pressed="false">Filters <span class="n" id="fN" hidden>0</span></button>
+      <button class="chip2" id="slBtn" aria-pressed="false">&#9733; Saved <span class="n" id="slN">0</span></button>
+      <button class="chip2" id="ntBtn" aria-pressed="false">Notes <span class="n" id="ntN">0</span></button>
+      <select id="sortSel" aria-label="Sort"><option value="rank">Best rank first</option><option value="ac">Largest first</option><option value="own">Owner A to Z</option></select>
+    </div>
+    <div class="fpanel" id="fpanel">
+      <label>Min CMZ acres <input type="number" id="minAc" min="0" step="1" value="0"></label>
+      <label>Min treeless acres <input type="number" id="minTl" min="0" step="1" value="0"></label>
+      <label>Min tree acres <input type="number" id="minTr" min="0" step="1" value="0"></label>
+      <label>Min disconnected acres <input type="number" id="minDc" min="0" step="1" value="0"></label>
+      <label>Current use <select id="useSel"><option value="">Any</option></select></label>
+      <label>Outreach status <select id="stSel"><option value="">Any</option></select></label>
+      <label><input type="checkbox" id="onlyTop"> Top third only</label>
+      <label><input type="checkbox" id="hideNR"> Hide unranked</label>
+      <button class="chip2" id="fReset" type="button">Reset filters</button>
+    </div>
+    <div class="legend" id="legend"></div>
+  </div>
+  <div id="list"></div>
+</div>
+<div class="opts card" id="optsPanel"></div>
+<div class="opts card" id="wtPanel"></div>
+<div class="detail card" id="detail" aria-live="polite"></div>
+<div class="modal" id="modal"><div class="box"><div class="mh"><h2 id="mTitle"></h2><button class="ib" id="mClose" aria-label="Close">&#10005;</button></div><div class="mb" id="mBody"></div></div></div>
+<div id="lock"><div class="box">
+  <img class="logo" src="assets/logo.png" alt="" onerror="this.style.display='none'">
+  <h2>WRIA 13 Middle Deschutes Landowner Outreach Prioritization Model</h2>
+  <div class="org">South Puget Sound Salmon Enhancement Group</div>
+  <div class="msg">This page is password protected.</div>
+  <input id="pw" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password">
+  <label class="show"><input type="checkbox" id="showpw"> Show password</label>
+  <button class="open" id="unlock">Open</button>
+  <div id="lockmsg" role="alert"></div>
+  <div class="help">Need the password or help? <a href="mailto:gis@spsseg.org">gis@spsseg.org</a> <button type="button" id="copyMail">Copy</button></div>
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+const SCHEMES = {
+  A2: { tab: "A2 Degraded", label: "A2 Most degraded (treeless acres)", note: "Parcels with the most treeless acres in the CMZ. The team's focus scheme." },
+  A1: { tab: "A1 Intact", label: "A1 Strongholds (tree acres)", note: "Parcels with the most intact tree cover in the CMZ." },
+  B:  { tab: "B Floodplain", label: "B Floodplain reconnection", note: "Parcels with the best setup for reconnecting the floodplain." }
+};
+const LABELS = {
+  m_ac_tl_near: "Treeless acres, near river", m_ac_tl_far: "Treeless acres, farther out",
+  m_ac_tree_near: "Tree acres, near river", m_ac_tree_far: "Tree acres, farther out",
+  m_ac_disc: "Disconnected acres", m_rem_mean: "Low REM", m_rem_ratio: "Share of CMZ below Q2",
+  m_hyd_pct: "Hydric soil share", m_junc_dist: "Near a tributary junction", m_temp: "Water temperature", m_temp_mean: "Water temperature",
+  lowness: "Lowness index",
+  low: "Lowness (hydric soil and REM)", disc: "Disconnected acres", junc: "Near a tributary junction", temp: "Water temperature",
+  tl_near: "Treeless acres, near river", tl_far: "Treeless acres, farther out", tree_near: "Tree acres, near river", tree_far: "Tree acres, farther out",
+  ac_tl_near: "Treeless acres, near river", ac_tl_far: "Treeless acres, farther out", ac_tree_near: "Tree acres, near river", ac_tree_far: "Tree acres, farther out",
+  ac_disc: "Disconnected acres", rem_mean: "Low REM", rem_ratio: "Share of CMZ below Q2", hyd_pct: "Hydric soil share", junc_dist: "Near a tributary junction"
+};
+const RAWKEY = { tl_near: "m_ac_tl_near", tl_far: "m_ac_tl_far", tree_near: "m_ac_tree_near", tree_far: "m_ac_tree_far", disc: "m_ac_disc", junc: "m_junc_dist", temp: "m_temp" };
+const lab = k => LABELS[k] || LABELS[k.replace(/^m_/, "")] || k.replace(/^m_/, "").replace(/_/g, " ");
+const BANDS = [["Top 10%", "#d7263d"], ["Top third", "#f77f00"], ["Middle third", "#f2c200"], ["Lower third", "#8fa3ad"]];
+let fillOp = 0.5;
+const band = p => p >= 90 ? 0 : p >= 66.7 ? 1 : p >= 33.3 ? 2 : 3;
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const num = (v, d) => (v === null || v === undefined || isNaN(v)) ? "n/a" : Number(v).toFixed(d);
+const $ = id => document.getElementById(id);
+function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+let saved = store("w13_saved") || [], notes = store("w13_notes") || {}, status = store("w13_status") || {};
+Object.keys(notes).forEach(k => { if (typeof notes[k] === "string") notes[k] = notes[k].trim() ? [{ id: "legacy" + k, t: 0, b: "", x: notes[k] }] : []; });
+const noteList = id => (notes[id] || []).filter(e => !e.d);
+const hasNote = id => noteList(id).length > 0;
+const noteCount = () => Object.keys(notes).filter(hasNote).length;
+const WHO = { get v() { return localStorage.getItem("w13_who") || ""; }, set v(x) { try { localStorage.setItem("w13_who", x); } catch (e) {} } };
+const fmtT = t => t ? new Date(t).toLocaleString([], { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }) : "Earlier note";
+const STATUS = ["Not contacted", "Contacted", "Responded", "Interested", "Declined", "Do not contact"];
+const stOf = id => (status[id] && status[id].s) || "";
+/* ---- Save to file (File System Access API, Chrome and Edge) ---- */
+let stamps = store("w13_stamps") || {};
+let fh = null, fstate = supportsFS() ? "off" : "unsupported", fname = "", fmsg = "", saveT = null;
+function supportsFS() { return !!(window.showSaveFilePicker && window.indexedDB); }
+function idb() { return new Promise((res, rej) => { const r = indexedDB.open("w13fs", 1); r.onupgradeneeded = () => r.result.createObjectStore("h"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function idbSet(v) { const d = await idb(); return new Promise((res, rej) => { const t = d.transaction("h", "readwrite"); v ? t.objectStore("h").put(v, "file") : t.objectStore("h").delete("file"); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+async function idbGet() { const d = await idb(); return new Promise((res, rej) => { const q = d.transaction("h").objectStore("h").get("file"); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+function touch(id) { stamps[id] = Date.now(); store("w13_stamps", stamps); scheduleSave(); }
+function payload() { return { app: "w13_outreach", version: 1, updated: Date.now(), saved, notes, status, stamps }; }
+function mergeIn(r) {
+  let changed = false;
+  if (!r || typeof r !== "object") return false;
+  const rs = r.stamps || {}, rn = r.notes || {}, rst = r.status || {};
+  Object.keys(rn).forEach(id => {
+    const rem = Array.isArray(rn[id]) ? rn[id] : (typeof rn[id] === "string" && rn[id].trim() ? [{ id: "legacy" + id, t: 0, b: "", x: rn[id] }] : []);
+    const loc = notes[id] || (notes[id] = []);
+    rem.forEach(e => {
+      const m = loc.find(x => x.id === e.id);
+      if (!m) { loc.push(e); changed = true; }
+      else if (e.d && !m.d) { m.d = 1; changed = true; }
+    });
+  });
+  const sids = new Set([].concat(Object.keys(rst), Object.keys(status)));
+  sids.forEach(id => {
+    const k = "s:" + id, lt = stamps[k] || 0, rt = rs[k] || 0;
+    if (rt > lt) { if (id in rst) status[id] = rst[id]; else delete status[id]; stamps[k] = rt; changed = true; }
+  });
+  if ((rs.saved || 0) > (stamps.saved || 0) && Array.isArray(r.saved)) { saved = r.saved.slice(); stamps.saved = rs.saved; changed = true; }
+  if (changed) { store("w13_notes", notes); store("w13_status", status); store("w13_saved", saved); store("w13_stamps", stamps); }
+  return changed;
+}
+async function fsPerm(ask) {
+  if (!fh) return false;
+  const o = { mode: "readwrite" };
+  if ((await fh.queryPermission(o)) === "granted") return true;
+  return ask && (await fh.requestPermission(o)) === "granted";
+}
+async function fsRead() {
+  if (!fh || !(await fsPerm(false))) { if (fh) fstate = "need"; return false; }
+  try {
+    const txt = await (await fh.getFile()).text();
+    return txt.trim() ? mergeIn(JSON.parse(txt)) : false;
+  } catch (e) { fmsg = "Could not read the file: " + e.message; fstate = "err"; return false; }
+}
+async function fsWrite() {
+  if (!fh) return;
+  if (!(await fsPerm(false))) { fstate = "need"; refreshFileUI(); return; }
+  try {
+    const w = await fh.createWritable(); await w.write(JSON.stringify(payload(), null, 1)); await w.close();
+    fstate = "ok"; fmsg = "Saved " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  } catch (e) { fstate = "err"; fmsg = "Could not save: " + e.message; }
+  refreshFileUI();
+}
+function scheduleSave() { if (!fh || fstate === "unsupported") return; clearTimeout(saveT); saveT = setTimeout(fsWrite, 800); }
+async function fsChoose() {
+  try {
+    const hnd = await window.showSaveFilePicker({ suggestedName: "wria13_outreach_notes.json", types: [{ description: "JSON file", accept: { "application/json": [".json"] } }] });
+    fh = hnd; fname = hnd.name; await idbSet(hnd); fstate = "ok";
+    await fsRead(); await fsWrite(); afterMerge();
+  } catch (e) { if (e.name !== "AbortError") { fstate = "err"; fmsg = e.message; refreshFileUI(); } }
+}
+async function fsReconnect() { if (await fsPerm(true)) { fstate = "ok"; await fsRead(); await fsWrite(); afterMerge(); } else { fstate = "need"; refreshFileUI(); } }
+async function fsStop() { fh = null; fname = ""; fmsg = ""; fstate = supportsFS() ? "off" : "unsupported"; await idbSet(null); refreshFileUI(); }
+function afterMerge() { renderList(); if (document.activeElement && document.activeElement.id === "ntArea") { refreshFileUI(); return; } renderDetail(); }
+async function fsInit() {
+  if (!supportsFS()) return;
+  try { const hnd = await idbGet(); if (hnd) { fh = hnd; fname = hnd.name; fstate = (await fsPerm(false)) ? "ok" : "need"; if (fstate === "ok") { if (await fsRead()) afterMerge(); } } } catch (e) {}
+  refreshFileUI();
+}
+async function fsPoll() { if (fh && fstate === "ok" && !document.hidden) { if (await fsRead()) afterMerge(); } }
+window.addEventListener("focus", fsPoll); setInterval(fsPoll, 30000);
+function fileUI() {
+  let dot = "#8a98a4", t, btns = "";
+  if (fstate === "unsupported") { t = "Automatic file saving needs Chrome or Edge. Use Export and Import below."; }
+  else if (fstate === "ok") { dot = "#2e9e55"; t = "Saving automatically to <b>" + esc(fname) + "</b>" + (fmsg ? " · " + esc(fmsg) : ""); btns = '<button class="nbtn" id="fsStop" type="button">Stop</button>'; }
+  else if (fstate === "need") { dot = "#e0a526"; t = "Reconnect to keep saving to <b>" + esc(fname) + "</b>"; btns = '<button class="nbtn main" id="fsRe" type="button">Reconnect file</button><button class="nbtn" id="fsStop" type="button">Stop</button>'; }
+  else if (fstate === "err") { dot = "#d7263d"; t = esc(fmsg); btns = '<button class="nbtn main" id="fsChoose" type="button">Choose file</button>'; }
+  else { t = "Not saving to a file. Notes stay in this browser only."; btns = '<button class="nbtn main" id="fsChoose" type="button">Save to a file automatically</button>'; }
+  return '<div class="fbox" id="fileBox"><div class="frow"><i class="fdot" style="background:' + dot + '"></i><span>' + t + '</span></div><div class="fbtns">' + btns +
+    '<button class="nbtn" id="fsExp" type="button">Export</button><label class="nbtn" style="cursor:pointer">Import<input type="file" id="fsImp" accept=".json,application/json" hidden></label></div>' +
+    '<details class="fhelp"><summary>How this works</summary><p class="mut">Pick a file on a shared drive. Everyone who connects to the same file sees the same notes and status, and new notes from different people are combined. Needs Chrome or Edge.</p></details></div>';
+}
+function wireFileUI() {
+  const g = id => document.getElementById(id);
+  if (g("fsChoose")) g("fsChoose").onclick = fsChoose;
+  if (g("fsRe")) g("fsRe").onclick = fsReconnect;
+  if (g("fsStop")) g("fsStop").onclick = fsStop;
+  if (g("fsExp")) g("fsExp").onclick = () => { const b = new Blob([JSON.stringify(payload(), null, 1)], { type: "application/json" }), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "wria13_outreach_notes.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+  if (g("fsImp")) g("fsImp").onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { if (mergeIn(JSON.parse(t))) { scheduleSave(); afterMerge(); } else alert("Nothing new in that file."); } catch (x) { alert("That file could not be read."); } }); };
+}
+function refreshFileUI() { const b = document.getElementById("fileBox"); if (!b) return; b.outerHTML = fileUI(); wireFileUI(); }
+
+
+const map = L.map("map", { zoomControl: false });
+L.control.zoom({ position: "bottomright" }).addTo(map);
+const imagery = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: "Esri World Imagery" }).addTo(map);
+const streets = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "OpenStreetMap contributors" });
+const OVL = [];
+const fullGeo = {};
+let selOutline = null;
+function reg(label, lyr, group, on, minZoom) {
+  OVL.push({ label, lyr, group, on: !!on, minZoom: minZoom || 0 });
+  if (on && map.getZoom() >= (minZoom || 0)) lyr.addTo(map);
+  renderOpts();
+}
+const SECTIONS = ["Boundaries", "Parcels", "Water", "Rasters", "Other"];
+function sectionOf(o) {
+  if (o.group === "Rasters") return "Rasters";
+  if (/CMZ|floodway/i.test(o.label)) return "Boundaries";
+  if (/parcel|excluded/i.test(o.label)) return "Parcels";
+  if (/channel|river|bank|stream|bankfull|flow|water/i.test(o.label)) return "Water";
+  return "Other";
+}
+const SWATCH = [[/^CMZ boundary/, "line:#ffd60a:4"], [/all reaches/, "dash:#e8e8e8"], [/floodway/i, "box:#2a6fdb"], [/Other parcels/, "line:#cfd6da:1"], [/ranked parcels/, "dash:#fff7a8"],
+  [/excluded/i, "box:#8a98a4"], [/channel/i, "box:#41c7f0"], [/centerline/i, "line:#7fd3ff:2"], [/Bank/i, "line:#f2a33a:2"]];
+function swatchHtml(label) {
+  const s = SWATCH.find(x => x[0].test(label));
+  if (!s) return '<i class="sq" style="background:#b8c4cc"></i>';
+  const p = s[1].split(":");
+  if (p[0] === "box") return '<i class="sq" style="background:' + p[1] + ';opacity:.7"></i>';
+  if (p[0] === "dash") return '<i class="ln" style="border-top:2px dashed ' + p[1] + '"></i>';
+  return '<i class="ln" style="border-top:' + Math.max(1, +p[2]) + 'px solid ' + p[1] + '"></i>';
+}
+const DEFAULT_ON = {};
+function renderOpts() {
+  const bySec = {};
+  OVL.forEach((o, i) => { if (!(o.label in DEFAULT_ON)) DEFAULT_ON[o.label] = o.on; (bySec[sectionOf(o)] = bySec[sectionOf(o)] || []).push([o, i]); });
+  const isImg = map.hasLayer(imagery);
+  let t = '<div class="oh"><b>Map layers</b><button type="button" id="optReset" class="linkbtn">Reset</button></div>' +
+    '<div class="seg2" id="bmSeg"><button type="button" data-b="i" aria-pressed="' + isImg + '">Imagery</button><button type="button" data-b="s" aria-pressed="' + !isImg + '">Streets</button></div>';
+  SECTIONS.forEach(s => {
+    if (!bySec[s]) return;
+    t += "<h4>" + s + "</h4>" + bySec[s].map(x => '<label class="lrow"><span class="sw2">' + swatchHtml(x[0].label) + '</span><span class="lt">' + esc(x[0].label) + '</span><input type="checkbox" class="tg" data-o="' + x[1] + '"' + (x[0].on ? " checked" : "") + "></label>").join("");
+  });
+  t += '<h4>Parcel fill</h4><div class="fillrow"><input type="range" id="fillSl" min="0" max="90" value="' + Math.round(fillOp * 100) + '" aria-label="Parcel fill opacity"><span id="fillV">' + Math.round(fillOp * 100) + "%</span></div>";
+  $("optsPanel").innerHTML = t;
+  const setBase = i => { if (i) { map.removeLayer(streets); imagery.addTo(map); } else { map.removeLayer(imagery); streets.addTo(map); } imagery.bringToBack && streets.bringToBack(); renderOpts(); };
+  $("optsPanel").querySelectorAll("#bmSeg button").forEach(b => b.onclick = () => setBase(b.dataset.b === "i"));
+  $("optsPanel").querySelectorAll("input[data-o]").forEach(c => c.onchange = () => { const o = OVL[+c.dataset.o]; o.on = c.checked; if (c.checked && map.getZoom() >= o.minZoom) o.lyr.addTo(map); else map.removeLayer(o.lyr); if (layer) layer.bringToFront(); });
+  $("optReset").onclick = () => { OVL.forEach(o => { o.on = !!DEFAULT_ON[o.label]; if (o.on && map.getZoom() >= o.minZoom) o.lyr.addTo(map); else map.removeLayer(o.lyr); }); fillOp = 0.5; drawStyle(); if (!map.hasLayer(imagery)) setBase(true); else renderOpts(); };
+  $("fillSl").oninput = e => { fillOp = e.target.value / 100; $("fillV").textContent = e.target.value + "%"; drawStyle(); };
+}
+map.on("zoomend", () => { OVL.forEach(o => { if (!o.minZoom) return; if (o.on && map.getZoom() >= o.minZoom) { if (!map.hasLayer(o.lyr)) { o.lyr.addTo(map); o.lyr.eachLayer(l => l.bringToBack && l.bringToBack()); } } else map.removeLayer(o.lyr); }); if (layer) layer.bringToFront(); });
+function showSelOutline() {
+  if (selOutline) { map.removeLayer(selOutline); selOutline = null; }
+  const ids = sel ? [sel] : ownerSel ? data.features.map(P).filter(p => okey(p) === ownerSel).map(p => p.ParcelID) : [];
+  const fs = ids.map(i => fullGeo[i]).filter(Boolean);
+  if (!fs.length) return;
+  selOutline = L.geoJSON({ type: "FeatureCollection", features: fs }, { style: { color: "#ffffff", weight: 2.5, dashArray: "6 5", fill: false }, interactive: false }).addTo(map);
+}
+
+let ownerSel = null;
+let data = null, layer = null, code = "A2", sel = null, tab = "ov", view = [];
+const byId = {}, feat = {};
+const st = { stat: "", group: false, q: "", minTl: 0, minTr: 0, minDc: 0, use: "", minAc: 0, top: false, hideNR: false, sl: false, nt: false, sort: "rank" };
+
+function P(f) { return f.properties; }
+function pct(p) { return p["Pctl_" + code]; }
+function rank(p) { return p["Rank_" + code]; }
+function pcol(p) { const x = pct(p); return (x === null || x === undefined) ? "#cfd6d9" : BANDS[band(x)][1]; }
+
+function filtered() {
+  const q = st.q.trim().toLowerCase();
+  let a = data.features.map(P).filter(p => {
+    if (st.hideNR && !rank(p)) return false;
+    if (st.top && !(pct(p) >= 66.7)) return false;
+    if (st.minAc && !(p.Ac_CMZ >= st.minAc)) return false;
+    if (st.minTl && !(((p.m_ac_tl_near || 0) + (p.m_ac_tl_far || 0)) >= st.minTl)) return false;
+    if (st.minTr && !(((p.m_ac_tree_near || 0) + (p.m_ac_tree_far || 0)) >= st.minTr)) return false;
+    if (st.minDc && !((p.m_ac_disc || 0) >= st.minDc)) return false;
+    if (st.use && p.CurUse !== st.use) return false;
+    if (st.sl && saved.indexOf(p.ParcelID) < 0) return false;
+    if (st.nt && !hasNote(p.ParcelID)) return false;
+    if (st.stat === "none" ? stOf(p.ParcelID) : st.stat && stOf(p.ParcelID) !== st.stat) return false;
+    if (q && !((p.Owner || "") + " " + p.ParcelID + " " + (p.CurUse || "")).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const rk = p => rank(p) || 1e9;
+  if (st.sort === "rank") a.sort((x, y) => rk(x) - rk(y));
+  else if (st.sort === "ac") a.sort((x, y) => (y.Ac_CMZ || 0) - (x.Ac_CMZ || 0));
+  else a.sort((x, y) => String(x.Owner || x.ParcelID).localeCompare(String(y.Owner || y.ParcelID)));
+  return a;
+}
+const okey = p => p.Owner || p.ParcelID;
+const obCache = {};
+function ownerBest() {
+  if (obCache[code]) return obCache[code];
+  const m = {};
+  data.features.map(P).forEach(p => { const x = pct(p), k = okey(p); if (x != null && (m[k] == null || x > m[k])) m[k] = x; });
+  return (obCache[code] = m);
+}
+function effPct(p) { return st.group ? (ownerBest()[okey(p)] != null ? ownerBest()[okey(p)] : pct(p)) : pct(p); }
+function styleFor(f) {
+  const p = P(f), s = p.ParcelID === sel, o = !s && ownerSel && okey(p) === ownerSel;
+  const e = effPct(p), sc = e !== null && e !== undefined;
+  const lowb = sc && band(e) === 3, dim = st.group && ownerSel && !s && !o;
+  return { color: (s || o) ? "#00e5ff" : lowb || !sc ? "#c9d3d8" : "#ffffff", weight: s ? 4 : o ? 3 : lowb || !sc ? 0.8 : 1.4,
+           fillColor: sc ? BANDS[band(e)][1] : "#cfd6d9", fillOpacity: (!sc ? 0 : lowb ? fillOp * 0.25 : fillOp) * (dim ? 0.3 : 1), opacity: dim ? 0.5 : 1 };
+}
+function drawMap() {
+  if (layer) map.removeLayer(layer);
+  layer = L.geoJSON(data, { smoothFactor: 0, style: styleFor, onEachFeature: (f, l) => { byId[P(f).ParcelID] = l; l.on("click", () => st.group && P(f).Owner ? selectOwner(okey(P(f)), false) : select(P(f).ParcelID, false)); } }).addTo(map);
+  if (map.hasLayer(layer)) layer.bringToFront();
+}
+function groups() {
+  const m = {};
+  view.forEach(p => { const k = okey(p); const g = m[k] || (m[k] = { key: k, ps: [], ac: 0, best: 1e9, pc: null }); g.ps.push(p); g.ac += p.Ac_CMZ || 0;
+    if (rank(p) && rank(p) < g.best) g.best = rank(p); if (pct(p) != null && (g.pc == null || pct(p) > g.pc)) g.pc = pct(p); });
+  const a = Object.values(m);
+  if (st.sort === "ac") a.sort((x, y) => y.ac - x.ac); else if (st.sort === "own") a.sort((x, y) => x.key.localeCompare(y.key)); else a.sort((x, y) => x.best - y.best);
+  return a;
+}
+function renderList() {
+  view = filtered();
+  const nf = (st.minAc ? 1 : 0) + (st.minTl ? 1 : 0) + (st.minTr ? 1 : 0) + (st.minDc ? 1 : 0) + (st.use ? 1 : 0) + (st.top ? 1 : 0) + (st.hideNR ? 1 : 0);
+  $("fN").hidden = !nf; $("fN").textContent = nf;
+  const grp = st.group ? groups() : null;
+  $("count").textContent = grp ? grp.length + " owners, " + view.length + " of " + data.features.length + " parcels" : view.length + " of " + data.features.length + " parcels";
+  $("slN").textContent = saved.length; $("ntN").textContent = noteCount();
+  if (grp) {
+    $("list").innerHTML = grp.map(g => {
+      const pill = g.pc != null ? '<span class="sc"><i class="dot" style="background:' + BANDS[band(g.pc)][1] + '"></i>' + num(g.pc, 0) + "</span>" : '<span class="sc mut">not ranked</span>';
+      return '<button class="item" data-o="' + esc(g.key) + '"' + (g.key === ownerSel ? ' aria-current="true"' : "") + '><span class="rk">' + (g.best < 1e9 ? g.best : "") + '</span><span class="nm">' + esc(g.key) + "</span>" + pill +
+        '<span class="sub">' + g.ps.length + (g.ps.length === 1 ? " parcel" : " parcels") + " \u00b7 " + num(g.ac, 1) + " ac in CMZ</span></button>";
+    }).join("") || ('<p class="mut" style="padding:14px">' + (st.nt && !Object.keys(notes).some(hasNote) ? "No parcels have notes yet. Click Notes above to turn this filter off." : st.sl && !saved.length ? "No parcels are saved yet. Click Saved above to turn this filter off." : "No parcels match. Try clearing the search or the filters.") + "</p>");
+    document.querySelectorAll("#list .item").forEach(b => b.onclick = () => selectOwner(b.dataset.o, true));
+    return;
+  }
+  $("list").innerHTML = view.map(p => {
+    const sub = [num(p.Ac_CMZ, 1) + " ac in CMZ", p.CurUse].filter(x => x && x !== "n/a").join(" · ");
+    const nm = p.Owner ? esc(p.Owner) : esc(p.ParcelID);
+    const sc = rank(p) ? '<span class="sc"><i class="dot" style="background:' + pcol(p) + '"></i>' + num(pct(p), 0) + "</span>" : '<span class="sc mut">not ranked</span>';
+    return '<button class="item" data-id="' + esc(p.ParcelID) + '"' + (p.ParcelID === sel ? ' aria-current="true"' : "") + '><span class="rk">' + (rank(p) || "") + '</span><span class="nm">' +
+      (saved.indexOf(p.ParcelID) >= 0 ? '<span class="star">&#9733;</span> ' : "") + nm + "</span>" + sc + '<span class="sub">' + (p.Owner ? esc(p.ParcelID) + " · " : "") + esc(sub) + (stOf(p.ParcelID) ? ' · <b class="stb">' + esc(stOf(p.ParcelID)) + "</b>" : "") + "</span></button>";
+  }).join("") || ('<p class="mut" style="padding:14px">' + (st.nt && !Object.keys(notes).some(hasNote) ? "No parcels have notes yet. Click Notes above to turn this filter off." : st.sl && !saved.length ? "No parcels are saved yet. Click Saved above to turn this filter off." : "No parcels match. Try clearing the search or the filters.") + "</p>");
+  document.querySelectorAll("#list .item").forEach(b => b.onclick = () => select(b.dataset.id, true));
+}
+function hit(p) { return p; }
+function layerRows(p) {
+  const P_ = data.metadata && data.metadata.params && data.metadata.params[code];
+  if (!P_ || !P_.weights) return [];
+  const ent = Object.entries(CW[code] || P_.weights).filter(e => e[1] > 0);
+  const tot = ent.reduce((s, e) => s + e[1], 0) || 1;
+  return ent.map(e => {
+    const w = 100 * e[1] / tot, s = p["s" + code + "_" + e[0]];
+    return { k: e[0], w, s, pts: (s === null || s === undefined) ? null : s / 5 * w, raw: p[e[0]] != null ? p[e[0]] : p[RAWKEY[e[0]] || "m_" + e[0]] };
+  }).sort((a, b) => b.w - a.w);
+}
+function drow(k, v) { return (v === null || v === undefined || v === "" || v === "n/a") ? "" : '<div class="drow"><span class="k">' + k + '</span><span class="v">' + v + "</span></div>"; }
+const SCHEME_USE = { tl_near: ["A2"], tl_far: ["A2"], tree_near: ["A1"], tree_far: ["A1"], disc: ["B"], low: ["B"], junc: ["B"], temp: ["A1", "A2", "B"] };
+function mrow(label, v, lk, lrows, note) {
+  if (v === null || v === undefined || v === "" || v === "n/a") return "";
+  const sch = lk ? SCHEME_USE[lk] : null;
+  const w = lk ? lrows.find(r => r.k === lk || r.k === "m_" + lk) : null;
+  const on = !!w;
+  const chips = sch ? sch.map(s => '<i class="mc' + (s === code ? " me" : "") + '">' + s + "</i>").join("") : (note ? '<i class="mc note">' + note + "</i>" : "");
+  return '<div class="drow mrow' + (on ? " used" : "") + '"><span class="k">' + label + (on ? '<br><span class="mut">Counts in scheme ' + code + ", weight " + w.w.toFixed(0) + "%</span>" : "") + '</span><span class="v">' + v + "</span>" + (chips ? '<span class="mcs">' + chips + "</span>" : "") + "</div>";
+}
+function rawRows(p) {
+  const L = layerRows(p), f0 = n => num(n, 0).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return '<p class="mut" style="margin:0 0 8px">Highlighted rows count in scheme ' + code + '. The letters show every scheme that scores the measure. Measures with a grey tag are reported but not scored.</p>' +
+    mrow("Treeless acres, near river", num(p.m_ac_tl_near, 1), "tl_near", L) + mrow("Treeless acres, farther out", num(p.m_ac_tl_far, 1), "tl_far", L) +
+    mrow("Tree acres, near river", num(p.m_ac_tree_near, 1), "tree_near", L) + mrow("Tree acres, farther out", num(p.m_ac_tree_far, 1), "tree_far", L) +
+    mrow("Disconnected acres (REM above Q2)", num(p.m_ac_disc, 1), "disc", L) +
+    mrow("Share of CMZ below Q2", p.m_rem_ratio == null ? null : num(p.m_rem_ratio * 100, 0) + "%", "low", L) +
+    mrow("Distance to a tributary junction", p.m_junc_dist == null ? null : num(p.m_junc_dist, 0) + " ft", "junc", L) +
+    mrow("Water temperature", p.m_temp_mean == null ? null : num(p.m_temp_mean, 1), "temp", L) +
+    mrow("Impervious share of the CMZ part", p.m_imp_pct == null ? null : num(p.m_imp_pct, 0) + "%", null, L, "flag only") +
+    mrow("River frontage, both banks", p.m_front == null ? null : f0(p.m_front) + " ft", null, L, "outreach") +
+    mrow("  Left bank", p.m_front_l == null ? null : f0(p.m_front_l) + " ft", null, L, "outreach") +
+    mrow("  Right bank", p.m_front_r == null ? null : f0(p.m_front_r) + " ft", null, L, "outreach") +
+    mrow("Minimum riparian buffer", p.m_rip_buf == null ? null : p.m_rip_buf + " ft", null, L, "info only");
+}
+function ownerDetail() {
+  const box = $("detail"), ps = data.features.map(P).filter(p => okey(p) === ownerSel).sort((a, b) => (rank(a) || 1e9) - (rank(b) || 1e9));
+  const sum = k => ps.reduce((s, p) => s + (p[k] || 0), 0), ac = sum("Ac_CMZ");
+  const best = ps.filter(p => rank(p))[0];
+  let h = '<div class="detail-head"><h2>' + esc(ownerSel) + "</h2><p>" + ps.length + (ps.length === 1 ? " parcel" : " parcels") + " \u00b7 " + num(ac, 1) + ' acres in the CMZ</p><div class="dctl"><button class="ib" id="dClose" aria-label="Close">&#10005;</button></div></div><div class="detail-body">';
+  h += '<div class="scorecard"><div class="big"><div><div class="n">' + (best ? num(best["Score_" + code], 2) : "n/a") + '</div><div class="of">best parcel, scheme ' + code + "</div></div><div>" +
+    (best ? "<div><b>Best rank " + rank(best) + '</b></div><span class="chip"><i class="dot" style="background:' + pcol(best) + '"></i>' + BANDS[band(pct(best))][0] + "</span>" : "<div><b>Not ranked</b></div>") + "</div></div></div>";
+  h += "<h3>Totals across parcels</h3>" + drow("Treeless acres", num(sum("m_ac_tl_near") + sum("m_ac_tl_far"), 1)) + drow("Tree acres", num(sum("m_ac_tree_near") + sum("m_ac_tree_far"), 1)) + drow("Disconnected acres", num(sum("m_ac_disc"), 1));
+  h += "<h3>Parcels</h3>" + ps.map(p => '<button class="item" data-id="' + esc(p.ParcelID) + '" style="grid-template-columns:30px 1fr auto"><span class="rk">' + (rank(p) || "") + '</span><span class="nm">' + esc(p.ParcelID) + '</span><span class="sc">' +
+    (rank(p) ? '<i class="dot" style="background:' + pcol(p) + '"></i>' + num(pct(p), 0) : '<span class="mut">n/r</span>') + '</span><span class="sub">' + num(p.Ac_CMZ, 1) + " ac" + (p.CurUse ? " \u00b7 " + esc(p.CurUse) : "") + "</span></button>").join("");
+  box.innerHTML = h + "</div>"; box.classList.add("on"); document.body.classList.add("hasdetail");
+  $("dClose").onclick = () => { ownerSel = null; drawStyle(); renderDetail(); renderList(); };
+  box.querySelectorAll(".item").forEach(b => b.onclick = () => select(b.dataset.id, true, true));
+}
+function selectOwner(key, zoom) {
+  ownerSel = key; sel = null; drawStyle(); renderDetail(); renderList();
+  if (zoom) { const ls = data.features.filter(f => okey(P(f)) === key).map(f => byId[P(f).ParcelID]).filter(Boolean); if (ls.length) map.fitBounds(L.featureGroup(ls).getBounds(), { maxZoom: 17, paddingTopLeft: [390, 70], paddingBottomRight: [410, 40] }); }
+}
+function renderDetail() {
+  const box = $("detail");
+  if (!sel && ownerSel) { ownerDetail(); return; }
+  const f = feat[sel]; if (!f) { box.classList.remove("on"); document.body.classList.remove("hasdetail"); return; }
+  const p = P(f), r = rank(p), x = pct(p);
+  const ranked = data.features.filter(g => P(g)["Rank_" + code]).length;
+  const rows = layerRows(p), isSaved = saved.indexOf(p.ParcelID) >= 0;
+  let h = '<div class="detail-head"><h2>' + esc(p.Owner || "Parcel " + p.ParcelID) + "</h2><p>" + (p.Owner ? "Parcel " + esc(p.ParcelID) + " · " : "") + num(p.Ac_CMZ, 1) + " acres in the CMZ" + (p.CurUse ? " · " + esc(p.CurUse) : "") + "</p>" +
+    '<div class="dctl"><button class="ib" id="dStar" aria-label="Save" style="color:' + (isSaved ? "#e0a526" : "#8a98a4") + '">' + (isSaved ? "★" : "☆") + '</button><button class="ib" id="dPrev" aria-label="Previous">&#8249;</button><button class="ib" id="dNext" aria-label="Next">&#8250;</button><button class="ib" id="dClose" aria-label="Close">&#10005;</button></div></div>';
+  h += '<div class="tabs" role="tablist">' + [["ov", "Overview"], ["sc", "Score"], ["me", "Metrics"], ["nt", "Notes"]].map(t => '<button class="tab" role="tab" data-t="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + (t[0] === "nt" && hasNote(p.ParcelID) ? " •" : "") + "</button>").join("") + "</div>";
+  h += '<div class="detail-body">';
+  if (tab === "ov" || tab === "sc") {
+    h += '<div class="scorecard"><div class="big"><div><div class="n">' + num(p["Score_" + code], 2) + '</div><div class="of">of 5, scheme ' + code + "</div></div><div>" +
+      (r ? "<div><b>Rank " + r + "</b> of " + ranked + '</div><span class="chip"><i class="dot" style="background:' + pcol(p) + '"></i>' + BANDS[band(x)][0] + ", percentile " + num(x, 0) + "</span>" : "<div><b>Not ranked</b> in this scheme</div>") + "</div></div>";
+    if (rows.length) {
+      h += '<ul class="cats">' + rows.map(c => '<li><span>' + esc(lab(c.k)) + '</span><div class="bar"><i style="width:' + (c.s == null ? 0 : c.s / 5 * 100) + '%"></i></div><span class="v">' + (c.pts == null ? "n/a" : c.pts.toFixed(0)) + " / " + c.w.toFixed(0) + "</span></li>").join("") + "</ul>";
+    }
+    h += "</div>";
+  }
+  if (tab === "ov") {
+    const top = rows.filter(c => c.pts != null).sort((a, b) => b.pts / b.w - a.pts / a.w)[0];
+    if (top) h += '<p class="lead">Scores highest on ' + esc(lab(top.k).toLowerCase()) + ".</p>";
+    h += "<h3>Site</h3>" + drow("CMZ acres", num(p.Ac_CMZ, 1)) + drow("Current use", esc(p.CurUse)) + drow("Treeless acres, total", num((p.m_ac_tl_near || 0) + (p.m_ac_tl_far || 0), 1)) +
+      drow("Tree acres, total", num((p.m_ac_tree_near || 0) + (p.m_ac_tree_far || 0), 1)) + drow("Disconnected acres", num(p.m_ac_disc, 1));
+  } else if (tab === "sc") {
+    if (!rows.length) h += '<p class="mut">Scoring settings are not in this export.</p>';
+    else {
+      h += "<h3>How each layer counted</h3>";
+      rows.forEach(c => { h += '<div class="drow"><span class="k">' + esc(lab(c.k)) + '<br><span class="mut">' + (c.raw != null ? "value " + num(c.raw, 2) + " · " : "") + "score " + (c.s == null ? "n/a" : num(c.s, 2) + " of 5") + " · weight " + c.w.toFixed(0) + '%</span></span><span class="v" style="white-space:nowrap">' + (c.pts == null ? "n/a" : c.pts.toFixed(1)) + " / " + c.w.toFixed(0) + "</span></div>"; });
+      h += '<div class="drow" style="border-top:2px solid var(--line)"><span class="k"><b>Total</b></span><span class="v">' + rows.reduce((s, c) => s + (c.pts || 0), 0).toFixed(1) + " / " + rows.reduce((s, c) => s + c.w, 0).toFixed(0) + " = " + num(p["Score_" + code], 2) + ' of 5</span></div>';
+      h += '<p class="mut" style="margin-top:12px">Each layer is scored 1 to 5 against the other parcels. The numbers on the right are points out of the weight given to each layer. The total is scaled to a score out of 5.</p>';
+    }
+  } else if (tab === "me") {
+    h += "<h3>Measured values</h3>" + rawRows(p);
+  } else {
+    const sv = status[p.ParcelID] || {};
+    h += "<h3>Outreach status</h3><div class='stbox'><label>Status <select id='stPick'><option value=''>Not set</option>" + STATUS.map(s => "<option" + (sv.s === s ? " selected" : "") + ">" + s + "</option>").join("") + "</select></label><label>Date <input type='date' id='stDate' value='" + esc(sv.d || "") + "'></label><label>By <input type='text' id='stBy' placeholder='Initials' value='" + esc(sv.b || WHO.v) + "'></label></div>";
+    const nl = noteList(p.ParcelID).slice().sort((x, y) => (y.t || 0) - (x.t || 0));
+    h += "<h3>Notes</h3><textarea id='ntArea' placeholder='What happened, or what should be checked next?'></textarea><div class='ntrow'><input id='ntWho' type='text' placeholder='Initials' value='" + esc(WHO.v) + "' aria-label='Your initials'><button class='nbtn main' id='ntAdd' type='button'>Add note</button></div>" +
+      (nl.length ? nl.map(e => "<div class='ntitem'><div class='ntm'>" + esc(fmtT(e.t)) + (e.b ? " · " + esc(e.b) : "") + (e.r ? " · Rank " + e.r + " (" + esc(e.c || "") + ")" : "") + "<button class='ntdel' data-n='" + esc(e.id) + "' type='button' aria-label='Delete note'>Delete</button></div><div class='ntx'>" + esc(e.x) + "</div></div>").join("") : "<p class='mut'>No notes yet. Each note keeps its date, time, your initials and the rank at the time.</p>") +
+      "<p class='mut'>Notes, status and saved stars are never stored in the repository.</p>" + fileUI();
+  }
+  const cnt = p.Owner ? data.features.filter(g => P(g).Owner === p.Owner).length : 0;
+  if (cnt > 1) h += '<p style="margin-top:14px"><button class="btn" id="dOwner">All ' + cnt + " parcels of this owner</button></p>";
+  h += "</div>";
+  box.innerHTML = h; box.classList.add("on"); document.body.classList.add("hasdetail");
+  document.querySelectorAll(".tab").forEach(b => b.onclick = () => { tab = b.dataset.t; renderDetail(); });
+  $("dClose").onclick = () => { sel = null; ownerSel = null; renderDetail(); drawStyle(); renderList(); };
+  $("dStar").onclick = () => { const i = saved.indexOf(p.ParcelID); if (i < 0) saved.push(p.ParcelID); else saved.splice(i, 1); store("w13_saved", saved); touch("saved"); renderDetail(); renderList(); };
+  const step = d => { const ids = view.map(v => v.ParcelID), i = ids.indexOf(sel), n = ids[i + d]; if (n) select(n, true); };
+  if ($("dOwner")) $("dOwner").onclick = () => selectOwner(p.Owner, true);
+  $("dPrev").onclick = () => step(-1); $("dNext").onclick = () => step(1);
+  const saveSt = () => { if ($("stPick").value && !$("stDate").value) $("stDate").value = new Date().toISOString().slice(0, 10); if ($("stBy").value.trim()) WHO.v = $("stBy").value.trim(); status[p.ParcelID] = { s: $("stPick").value, d: $("stDate").value, b: $("stBy").value }; if (!status[p.ParcelID].s && !status[p.ParcelID].d && !status[p.ParcelID].b) delete status[p.ParcelID]; store("w13_status", status); touch("s:" + p.ParcelID); renderList(); };
+  if ($("stPick")) { $("stPick").onchange = saveSt; $("stDate").onchange = saveSt; $("stBy").onchange = saveSt; }
+  wireFileUI();
+  if ($("ntAdd")) {
+    $("ntAdd").onclick = () => {
+      const tx = $("ntArea").value.trim(); if (!tx) return;
+      const who = $("ntWho").value.trim(); WHO.v = who;
+      const e = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), b: who, x: tx, r: rank(p) || null, c: code };
+      (notes[p.ParcelID] = notes[p.ParcelID] || []).push(e);
+      store("w13_notes", notes); scheduleSave(); renderDetail(); renderList();
+    };
+    $("ntWho").onchange = () => { WHO.v = $("ntWho").value.trim(); };
+    document.querySelectorAll(".ntdel").forEach(b => b.onclick = () => { if (!confirm("Delete this note?")) return; const e = (notes[p.ParcelID] || []).find(x => x.id === b.dataset.n); if (e) { e.d = 1; store("w13_notes", notes); scheduleSave(); renderDetail(); renderList(); } });
+  }
+}
+function drawStyle() { if (layer) layer.setStyle(styleFor); const l = byId[sel]; if (l) l.bringToFront(); showSelOutline(); }
+function select(id, zoom, keep) {
+  sel = id; if (!keep) ownerSel = null; location.hash = "p=" + encodeURIComponent(id) + "&s=" + code;
+  drawStyle(); renderDetail(); renderList();
+  const l = byId[id];
+  if (l && zoom) map.fitBounds(l.getBounds(), { maxZoom: 17, paddingTopLeft: [390, 70], paddingBottomRight: [410, 40] });
+  const it = document.querySelector('#list .item[data-id="' + id + '"]'); if (it) it.scrollIntoView({ block: "nearest" });
+}
+function openModal(title, html) { $("mTitle").textContent = title; $("mBody").innerHTML = html; $("modal").classList.add("on"); }
+$("mClose").onclick = () => $("modal").classList.remove("on");
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  if ($("modal").classList.contains("on")) { $("modal").classList.remove("on"); return; }
+  if ($("wtPanel").classList.contains("on")) { $("wtPanel").classList.remove("on"); $("btnWts").setAttribute("aria-pressed", false); return; }
+  if ($("optsPanel").classList.contains("on")) { $("optsPanel").classList.remove("on"); $("btnOpts").setAttribute("aria-pressed", false); return; }
+  if (sel || ownerSel) { sel = null; ownerSel = null; renderDetail(); drawStyle(); renderList(); }
+});
+$("modal").onclick = e => { if (e.target === $("modal")) $("modal").classList.remove("on"); };
+function paramsHtml() {
+  const Q = data.metadata && data.metadata.params && data.metadata.params[code];
+  let h = "<p>" + esc(SCHEMES[code].note) + "</p>";
+  if (!Q) return h + "<p class='mut'>Scoring settings are not in this export.</p>";
+  const o = Q.options || {}, w = Q.weights || {};
+  const ent = Object.entries(w).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]), tot = ent.reduce((s, e) => s + e[1], 0) || 1;
+  h += "<h3 style='margin:14px 0 4px'>Weights, scheme " + code + "</h3><ul class='cats' style='max-width:520px'>" + ent.map(e => "<li style='grid-template-columns:220px 1fr 50px'><span>" + esc(lab(e[0])) + "</span><div class='bar' style='background:#e7ecee'><i style='width:" + (100 * e[1] / tot) + "%'></i></div><span class='v'>" + (100 * e[1] / tot).toFixed(0) + "%</span></li>").join("") + "</ul>";
+  h += "<p>Each layer is scored 1 to 5 against the other parcels, then combined with these weights.</p>";
+  if (o.log && o.log.length) h += "<p>Log scaled before scoring: " + o.log.map(lab).join(", ") + ".</p>";
+  if (o.clip !== undefined && o.clip !== null) h += "<p>Extreme values clipped at " + o.clip + ".</p>";
+  if (o.shares) h += "<p>Lowness index split: hydric soil " + o.shares.hyd + ", REM mean " + o.shares.rem + ", REM share " + o.shares.ratio + ".</p>";
+  if (code === "B" && (o.p1_ac !== undefined || o.p1_ratio !== undefined)) h += "<p>First pass screen for B: at least " + o.p1_ac + " disconnected acres and a share below Q2 of at least " + o.p1_ratio + ". Only parcels passing it are ranked.</p>";
+  h += "<p>Colors show percentile among ranked parcels: top 10%, top third, middle third and lower third.</p><p class='mut'>Scoring run " + esc(Q.run) + ".</p>";
+  return h;
+}
+function tableHtml() {
+  const cols = [["rank", "Rank", p => rank(p)], ["own", "Owner", p => p.Owner || ""], ["id", "Parcel", p => p.ParcelID], ["ac", "CMZ ac", p => p.Ac_CMZ], ["sc", "Score", p => p["Score_" + code]], ["pc", "Pctl", p => pct(p)],
+    ["tl", "Treeless ac", p => (p.m_ac_tl_near || 0) + (p.m_ac_tl_far || 0)], ["tr", "Tree ac", p => (p.m_ac_tree_near || 0) + (p.m_ac_tree_far || 0)], ["dc", "Disconn. ac", p => p.m_ac_disc], ["use", "Use", p => p.CurUse || ""]];
+  window._tcols = cols; window._tsort = window._tsort || 0;
+  const k = window._tsort, rev = window._trev;
+  const a = view.slice().sort((x, y) => { const u = cols[k][2](x), v = cols[k][2](y); const c = (u == null ? 1e12 : u) > (v == null ? 1e12 : v) ? 1 : -1; return rev ? -c : c; });
+  return "<table class='t'><thead><tr>" + cols.map((c, i) => "<th data-c='" + i + "'>" + c[1] + (i === k ? (rev ? " ▴" : " ▾") : "") + "</th>").join("") + "</tr></thead><tbody>" +
+    a.map(p => "<tr class='r' data-id='" + esc(p.ParcelID) + "'>" + cols.map((c, i) => { const v = c[2](p); return "<td>" + (typeof v === "number" ? (i === 0 ? v : num(v, i === 5 ? 0 : 1)) : esc(v)) + "</td>"; }).join("") + "</tr>").join("") + "</tbody></table>";
+}
+function bindTable() {
+  document.querySelectorAll("th[data-c]").forEach(th => th.onclick = () => { const c = +th.dataset.c; window._trev = window._tsort === c ? !window._trev : false; window._tsort = c; $("mBody").innerHTML = tableHtml(); bindTable(); });
+  document.querySelectorAll("tr.r").forEach(tr => tr.onclick = () => { $("modal").classList.remove("on"); select(tr.dataset.id, true); });
+}
+$("btnTable").onclick = () => { renderList(); openModal("All parcels, scheme " + code + " (" + view.length + ")", tableHtml()); bindTable(); };
+$("btnMeth").onclick = () => openModal("Methodology", paramsHtml() + "<p class='mut'>Scores rank parcels against each other inside this study area. They are a screening tool for where to start conversations, not a statement about any landowner.</p>");
+$("btnHelp").onclick = () => openModal("Help", "<p>Pick a scheme at the top of the list. Click a parcel in the list or on the map to see its score and how it was built. Use the arrows to step through the list in its current order.</p><p>Search matches owner, parcel number and current use. Filters and sort change both the list and the Table. Stars and notes are saved in your browser only.</p><p>Share link copies a link to the selected parcel and scheme. The page still asks for the passphrase.</p><p>Download Excel saves the parcels currently in the list (after search and filters), with a second sheet of the scoring settings.</p>" + (data.features.some(f => P(f).Owner) ? "<p class='mut'>Owner names come from county parcel records. This page is for SPSSEG and partner use, please do not share the passphrase or the page.</p>" : ""));
+$("btnShare").onclick = () => { const u = location.href; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { $("btnShare").textContent = "Link copied"; setTimeout(() => $("btnShare").textContent = "Share link", 1600); }).catch(() => prompt("Copy this link", u)); };
+$("btnCsv").onclick = () => {
+  renderList();
+  if (typeof XLSX === "undefined") { alert("The Excel library did not load. Check your connection."); return; }
+  const r1 = (v, d) => (v === null || v === undefined || isNaN(v)) ? null : Math.round(v * Math.pow(10, d)) / Math.pow(10, d);
+  const hasOwner = view.some(p => p.Owner), hasNotes = view.some(p => hasNote(p.ParcelID)), hasSaved = view.some(p => saved.indexOf(p.ParcelID) >= 0);
+  const cols = [["Rank", p => rank(p), "0", 7], ["Owner", p => p.Owner, null, 34], ["Parcel", p => p.ParcelID, "@", 15], ["CMZ acres", p => r1(p.Ac_CMZ, 1), "0.0", 11],
+    ["Score (1 to 5)", p => r1(p["Score_" + code], 2), "0.00", 13], ["Percentile", p => r1(pct(p), 0), "0", 11],
+    ["Treeless acres", p => r1((p.m_ac_tl_near || 0) + (p.m_ac_tl_far || 0), 1), "0.0", 14], ["  near river", p => r1(p.m_ac_tl_near, 1), "0.0", 12], ["  farther out", p => r1(p.m_ac_tl_far, 1), "0.0", 12],
+    ["Tree acres", p => r1((p.m_ac_tree_near || 0) + (p.m_ac_tree_far || 0), 1), "0.0", 11], ["  near river ", p => r1(p.m_ac_tree_near, 1), "0.0", 12], ["  farther out ", p => r1(p.m_ac_tree_far, 1), "0.0", 12],
+    ["Disconnected acres", p => r1(p.m_ac_disc, 1), "0.0", 18], ["CMZ share below Q2", p => r1(p.m_rem_ratio, 3), "0%", 18], ["Distance to junction (ft)", p => r1(p.m_junc_dist, 0), "#,##0", 22],
+    ["Impervious (%)", p => r1(p.m_imp_pct, 0), "0", 14], ["River frontage (ft)", p => r1(p.m_front, 0), "#,##0", 18], ["Min riparian buffer (ft)", p => p.m_rip_buf, "0", 22], ["Current use", p => p.CurUse, null, 18], ["Outreach status", p => stOf(p.ParcelID) || null, null, 16], ["Status date", p => (status[p.ParcelID] || {}).d || null, null, 12], ["Status by", p => (status[p.ParcelID] || {}).b || null, null, 10], ["Saved", p => saved.indexOf(p.ParcelID) >= 0 ? "yes" : null, null, 8], ["Notes", p => noteList(p.ParcelID).map(e => fmtT(e.t) + (e.b ? " (" + e.b + ")" : "") + ": " + e.x).join("\n") || null, null, 60]]
+    .filter(c => !(c[0] === "Owner" && !hasOwner) && !(c[0] === "Notes" && !hasNotes) && !(c[0] === "Saved" && !hasSaved));
+  const aoa = [cols.map(c => c[0])].concat(view.map(p => cols.map(c => { const v = c[1](p); return v === undefined ? null : v; })));
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws["!cols"] = cols.map(c => ({ wch: c[3] }));
+  ws["!autofilter"] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: aoa.length - 1, c: cols.length - 1 } }) };
+  for (let r = 1; r < aoa.length; r++) cols.forEach((c, i) => { const cell = ws[XLSX.utils.encode_cell({ r: r, c: i })]; if (cell && c[2]) cell.z = c[2]; });
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Scheme " + code);
+  const Q = data.metadata && data.metadata.params && data.metadata.params[code];
+  const info = [["Scheme", SCHEMES[code].label], ["Parcels in this sheet", view.length], ["Exported", new Date().toLocaleString()]];
+  if (Q) {
+    const tot = Object.values(Q.weights || {}).reduce((s, v) => s + v, 0) || 1;
+    info.push(["", ""], ["Layer", "Weight"]);
+    Object.entries(Q.weights || {}).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]).forEach(e => info.push([lab(e[0]), Math.round(1000 * e[1] / tot) / 10 + "%"]));
+    const o = Q.options || {};
+    info.push(["", ""]);
+    if (o.log && o.log.length) info.push(["Log scaled", o.log.map(lab).join(", ")]);
+    if (o.clip !== undefined && o.clip !== null) info.push(["Extreme values clipped at", o.clip]);
+    info.push(["Scoring run", Q.run]);
+  }
+  info.push(["", ""], ["Note", "Each layer is scored 1 to 5 against the other ranked parcels. Percentile is among ranked parcels in this scheme."]);
+  const w2 = XLSX.utils.aoa_to_sheet(info); w2["!cols"] = [{ wch: 30 }, { wch: 70 }];
+  XLSX.utils.book_append_sheet(wb, w2, "About this scheme");
+  XLSX.writeFile(wb, "outreach_" + code + ".xlsx");
+};
+$("btnOpts").onclick = () => { const c = $("optsPanel"), on = !c.classList.contains("on"); c.classList.toggle("on", on); $("btnOpts").setAttribute("aria-pressed", on); if (on) { $("wtPanel").classList.remove("on"); $("btnWts").setAttribute("aria-pressed", false); } };
+$("q").oninput = e => { st.q = e.target.value; renderList(); };
+$("fToggle").onclick = () => { const on = !$("fpanel").classList.contains("on"); $("fpanel").classList.toggle("on", on); $("fToggle").setAttribute("aria-pressed", on); };
+$("minAc").oninput = e => { st.minAc = +e.target.value || 0; renderList(); };
+[["minTl", "minTl"], ["minTr", "minTr"], ["minDc", "minDc"]].forEach(a => $(a[0]).oninput = e => { st[a[1]] = +e.target.value || 0; renderList(); });
+$("useSel").onchange = e => { st.use = e.target.value; renderList(); };
+$("fReset").onclick = () => { $("stSel").value = ""; Object.assign(st, { stat: "", minAc: 0, minTl: 0, minTr: 0, minDc: 0, use: "", top: false, hideNR: false }); ["minAc", "minTl", "minTr", "minDc"].forEach(i => $(i).value = 0); $("useSel").value = ""; $("onlyTop").checked = false; $("hideNR").checked = false; renderList(); };
+$("onlyTop").onchange = e => { st.top = e.target.checked; renderList(); };
+$("hideNR").onchange = e => { st.hideNR = e.target.checked; renderList(); };
+$("slBtn").onclick = () => { st.sl = !st.sl; $("slBtn").setAttribute("aria-pressed", st.sl); renderList(); };
+$("stSel").onchange = () => { st.stat = $("stSel").value; renderList(); };
+$("ntBtn").onclick = () => { st.nt = !st.nt; $("ntBtn").setAttribute("aria-pressed", st.nt); renderList(); };
+document.querySelectorAll("#viewSeg button").forEach(b => b.onclick = () => {
+  st.group = b.dataset.v === "o"; sel = st.group ? null : sel;
+  document.querySelectorAll("#viewSeg button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  if (!st.group) ownerSel = null;
+  renderDetail(); drawStyle(); renderList();
+});
+$("sortSel").onchange = e => { st.sort = e.target.value; renderList(); };
+
+function setScheme(c) {
+  code = c;
+  document.querySelectorAll("#schemes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === c));
+  $("snote").textContent = SCHEMES[c].note;
+  if (sel) location.hash = "p=" + encodeURIComponent(sel) + "&s=" + c;
+  const nr = data.features.filter(f => !P(f)["Rank_" + c]).length;
+  st.hideNR = nr > 0; $("hideNR").checked = st.hideNR;
+  $("snote").textContent = SCHEMES[c].note + (nr ? " " + nr + " parcels did not pass the first screen and are hidden from the list. Untick Hide unranked in Filters to see them." : "");
+  if ($("wtPanel").classList.contains("on")) wtRender();
+  $("btnWts").classList.toggle("custom", !!CW[c]);
+  drawStyle(); renderList(); renderDetail();
+}
+const OV_STYLE = {
+  "Other parcels": { color: "#dfe6ea", weight: 0.6, opacity: 0.5, fill: false },
+  "CMZ boundary": { color: "#ffd60a", weight: 4, opacity: 0.95, fill: false },
+  "FEMA floodway": { color: "#2a6fdb", weight: 1, fillColor: "#2a6fdb", fillOpacity: 0.25 },
+  "Active channel": { color: "#41c7f0", weight: 1, fillColor: "#41c7f0", fillOpacity: 0.45 },
+  "River centerline": { color: "#7fd3ff", weight: 2 },
+  "Bank line": { color: "#f2a33a", weight: 2 },
+  "Deschutes CMZ, all reaches": { color: "#e8e8e8", weight: 1.5, fill: false, dashArray: "2 5" },
+  "Full parcel boundaries": { color: "#fff7a8", weight: 1.5, fill: false, dashArray: "4 3" }
+};
+function loadRasters() {
+  fetch("data/rasters.json").then(r => r.json()).then(list => {
+    list.forEach((it, i) => {
+      const lyr = L.imageOverlay(it.file, it.bounds, { opacity: 0.75, interactive: false });
+      reg(it.label, lyr, "Rasters", false); lyr.on("add", () => { lyr.setZIndex(200); if (layer) layer.bringToFront(); });
+      if (i === 0 && false) lyr.addTo(map);
+    });
+  }).catch(() => {});
+}
+const SVC = "https://services7.arcgis.com/buuvDFFARQiOEbVZ/arcgis/rest/services/WRIA13_Deschutes_Mainstem_Query_WFL1/FeatureServer/";
+// Public SPSSEG layers drawn live with the symbology saved in the service. Add more by layer number.
+const REST_LAYERS = [
+  { label: "Bank line", url: SVC + "3", on: true },
+  { label: "Deschutes CMZ, all reaches", url: SVC + "6", on: false }
+];
+function ecol(c) { return c ? { color: "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")", opacity: c.length > 3 ? c[3] / 255 : 1 } : null; }
+function esym(s, tr) {
+  const k = 1 - (tr || 0) / 100, o = {};
+  if (!s) return { weight: 1, color: "#888888" };
+  const line = s.type === "esriSLS" ? s : s.outline;
+  if (line && line.color && line.width !== 0) {
+    const c = ecol(line.color); o.color = c.color; o.opacity = c.opacity * k; o.weight = Math.max(0.5, (line.width || 1) * 1.333);
+    const st = line.style || ""; o.dashArray = /DashDotDot/.test(st) ? "8 3 2 3 2 3" : /DashDot/.test(st) ? "8 3 2 3" : /Dash/.test(st) ? "8 4" : /Dot/.test(st) ? "2 4" : null;
+  } else { o.stroke = false; }
+  if (s.type === "esriSFS") { const f = s.style === "esriSFSNull" ? null : ecol(s.color); if (f && f.opacity > 0) { o.fill = true; o.fillColor = f.color; o.fillOpacity = f.opacity * k; } else o.fill = false; }
+  else if (s.type === "esriSLS") o.fill = false;
+  return o;
+}
+function restStyle(rend, tr) {
+  if (!rend) return () => ({ weight: 1.5, color: "#e8e8e8", fill: false });
+  if (rend.type === "simple") { const st = esym(rend.symbol, tr); return () => st; }
+  if (rend.type === "uniqueValue") {
+    const m = {}; (rend.uniqueValueInfos || []).forEach(i => m[String(i.value)] = esym(i.symbol, tr));
+    const d = esym(rend.defaultSymbol, tr);
+    return f => m[String(f.properties[rend.field1])] || d;
+  }
+  if (rend.type === "classBreaks") {
+    const b = (rend.classBreakInfos || []).map(i => [i.classMaxValue, esym(i.symbol, tr)]), d = esym(rend.defaultSymbol, tr);
+    return f => { const v = f.properties[rend.field]; for (const x of b) if (v <= x[0]) return x[1]; return d; };
+  }
+  return () => ({ weight: 1.5, color: "#e8e8e8", fill: false });
+}
+async function loadRest() {
+  const bb = layer.getBounds().pad(0.15), env = [bb.getWest(), bb.getSouth(), bb.getEast(), bb.getNorth()].join(",");
+  for (const it of REST_LAYERS) {
+    try {
+      const meta = await (await fetch(it.url + "?f=json")).json();
+      const di = meta.drawingInfo || {};
+      const feats = []; let off = 0;
+      for (let i = 0; i < 12; i++) {
+        const q = new URLSearchParams({ where: "1=1", outFields: "*", outSR: "4326", geometry: env, geometryType: "esriGeometryEnvelope", inSR: "4326", spatialRel: "esriSpatialRelIntersects", geometryPrecision: "6", maxAllowableOffset: "0.00003", resultOffset: String(off), f: "geojson" });
+        const g = await (await fetch(it.url + "/query?" + q)).json();
+        if (g.error) throw new Error(g.error.message || "query failed");
+        const fs = g.features || []; feats.push(...fs); off += fs.length;
+        if (!fs.length || !(g.exceededTransferLimit || (g.properties && g.properties.exceededTransferLimit))) break;
+      }
+      const lyr = L.geoJSON({ type: "FeatureCollection", features: feats.map(smoothFeat) }, { smoothFactor: 0, style: restStyle(di.renderer, di.transparency), interactive: false, pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 3 }) });
+      reg(it.label, lyr, "Context", false);
+      lyr.eachLayer(l => l.bringToBack && l.bringToBack());
+    } catch (e) { console.warn("Layer failed: " + it.label, e); }
+  }
+  if (layer) layer.bringToFront();
+}
+function chaikin(c, n) {
+  for (let k = 0; k < n; k++) {
+    if (c.length < 3) return c;
+    const o = [c[0]];
+    for (let i = 0; i < c.length - 1; i++) {
+      const a = c[i], b = c[i + 1];
+      o.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]);
+    }
+    o.push(c[c.length - 1]); c = o;
+  }
+  return c;
+}
+function smoothFeat(f) {
+  const g = f.geometry;
+  if (!g) return f;
+  if (g.type === "LineString") return { ...f, geometry: { type: "LineString", coordinates: chaikin(g.coordinates, 3) } };
+  if (g.type === "MultiLineString") return { ...f, geometry: { type: "MultiLineString", coordinates: g.coordinates.map(c => chaikin(c, 3)) } };
+  return f;
+}
+function loadOverlays() {
+  fetch("data/overlays.geojson").then(r => r.json()).then(g => {
+    const FULL = "Full parcel boundaries";
+    g.features.filter(f => f.properties.layer === FULL).forEach(f => { fullGeo[f.properties.ParcelID] = f; });
+    [...new Set(g.features.map(f => f.properties.layer))].forEach(nm => {
+      const lyr = L.geoJSON({ type: "FeatureCollection", features: g.features.filter(f => f.properties.layer === nm).map(smoothFeat) },
+        { smoothFactor: 0, style: () => OV_STYLE[nm] || { color: "#888888", weight: 1, fillColor: "#888888", fillOpacity: 0.35 }, interactive: false });
+      reg(nm === FULL ? "Full outlines of ranked parcels" : nm === "Other parcels" ? "Other parcels (zoom 14 and closer)" : nm, lyr, "Context", nm === "CMZ boundary" || nm === "Other parcels", nm === "Other parcels" ? 14 : 0);
+      lyr.eachLayer(l => l.bringToBack && l.bringToBack());
+    });
+    if (layer) layer.bringToFront();
+    showSelOutline();
+  }).catch(() => {});
+}
+
+/* ---- Live weights ---- */
+const CW = {}, ORIG = {};
+function wParams() { const m = data.metadata && data.metadata.params && data.metadata.params[code]; return m && m.weights ? m.weights : null; }
+function snapOrig() { Object.keys(SCHEMES).forEach(c => { ORIG[c] = {}; data.features.forEach(f => { const q = f.properties; ORIG[c][q.ParcelID] = [q["Score_" + c], q["Rank_" + c], q["Pctl_" + c]]; }); }); }
+function recompute(c) {
+  const w = CW[c] || (data.metadata.params[c] || {}).weights, o = ORIG[c];
+  if (!w) return;
+  const keys = Object.keys(w).filter(k => w[k] > 0);
+  const rows = [];
+  data.features.forEach(f => {
+    const q = f.properties;
+    if (CW[c]) {
+      if (o[q.ParcelID][1] == null) return;
+      let n = 0, d = 0;
+      keys.forEach(k => { const s = q["s" + c + "_" + k]; if (s != null) { n += s * w[k]; d += w[k]; } });
+      rows.push([q, d > 0 ? n / d : null]);
+    } else { q["Score_" + c] = o[q.ParcelID][0]; q["Rank_" + c] = o[q.ParcelID][1]; q["Pctl_" + c] = o[q.ParcelID][2]; }
+  });
+  if (!CW[c]) return;
+  const ok = rows.filter(r => r[1] != null).sort((a, b) => b[1] - a[1] || String(a[0].ParcelID).localeCompare(String(b[0].ParcelID)));
+  const n = ok.length;
+  ok.forEach((r, i) => { r[0]["Score_" + c] = r[1]; r[0]["Rank_" + c] = i + 1; r[0]["Pctl_" + c] = n > 1 ? 100 * (n - i - 1) / (n - 1) : 100; });
+}
+function topSet(c, N) { const a = []; data.features.forEach(f => { const q = f.properties; if (q["Rank_" + c] && q["Rank_" + c] <= N) a.push(q.ParcelID); }); return a; }
+function wtRender() {
+  const base = wParams();
+  if (!base) { $("wtPanel").innerHTML = '<div class="oh"><b>Weights</b></div><p class="mut">Scoring settings are not in this export.</p>'; return; }
+  const cur = CW[code] || base;
+  const keys = Object.keys(base).filter(k => data.features.some(f => f.properties["s" + code + "_" + k] != null));
+  const tot = keys.reduce((s, k) => s + (cur[k] || 0), 0) || 1;
+  let t = '<div class="oh"><b>Try different weights</b><button type="button" id="wtReset" class="linkbtn">Reset</button></div><p class="mut" style="margin:0 0 8px">Scheme ' + code + '. Drag to re-rank right now. Nothing is saved or shared.</p>';
+  keys.forEach(k => { t += '<div class="wrow"><div class="wl"><span>' + esc(lab(k)) + '</span><b id="wv_' + k + '">' + Math.round(100 * (cur[k] || 0) / tot) + '%</b></div><input type="range" min="0" max="100" value="' + Math.round(100 * (cur[k] || 0) / tot) + '" data-k="' + k + '" aria-label="' + esc(lab(k)) + ' weight"></div>'; });
+  const same = CW[code] ? topSet(code, 25).filter(id => ORIG[code][id] && ORIG[code][id][1] <= 25).length : 25;
+  t += '<p class="mut" id="wtNote" style="margin-top:8px">' + (CW[code] ? "Custom weights. " + same + " of the original top 25 are still in the top 25." : "Original weights.") + "</p>";
+  $("wtPanel").innerHTML = t;
+  $("wtPanel").querySelectorAll("input[data-k]").forEach(r => r.oninput = () => {
+    const k0 = r.dataset.k, v0 = Math.min(100, Math.max(0, +r.value));
+    const others = keys.filter(k => k !== k0);
+    const prev = {}; others.forEach(k => prev[k] = +$("wtPanel").querySelector('input[data-k="' + k + '"]').value);
+    const osum = others.reduce((s, k) => s + prev[k], 0);
+    const nw = {}; nw[k0] = v0;
+    others.forEach(k => { nw[k] = osum > 0 ? prev[k] * (100 - v0) / osum : (100 - v0) / others.length; });
+    keys.forEach(k => { const el = $("wtPanel").querySelector('input[data-k="' + k + '"]'); if (k !== k0) el.value = Math.round(nw[k]); $("wv_" + k).textContent = Math.round(nw[k]) + "%"; });
+    Object.keys(base).forEach(k => { if (!(k in nw)) nw[k] = 0; });
+    CW[code] = nw; recompute(code);
+    const same = topSet(code, 25).filter(id => ORIG[code][id] && ORIG[code][id][1] <= 25).length;
+    $("wtNote").textContent = "Custom weights. " + same + " of the original top 25 are still in the top 25.";
+    wtApply();
+  });
+  $("wtReset").onclick = () => { delete CW[code]; recompute(code); wtRender(); wtApply(); };
+}
+function wtApply() { drawStyle(); renderList(); renderDetail(); $("btnWts").classList.toggle("custom", !!CW[code]); }
+$("btnWts").onclick = () => { const c = $("wtPanel"), on = !c.classList.contains("on"); c.classList.toggle("on", on); $("btnWts").setAttribute("aria-pressed", on); if (on) { $("optsPanel").classList.remove("on"); $("btnOpts").setAttribute("aria-pressed", false); wtRender(); } };
+function start(g) {
+  fsInit();
+  data = g; snapOrig(); $("lock").style.display = "none";
+  g.features.forEach(f => feat[P(f).ParcelID] = f);
+  if (g.metadata && g.metadata.test) $("banner").style.display = "block";
+  const hasOwner = g.features.some(f => P(f).Owner);
+  $("q").placeholder = hasOwner ? "Search owner, parcel number or use" : "Search parcel number or use";
+  $("viewSeg").style.display = hasOwner ? "inline-flex" : "none";
+  if (!hasOwner) $("sortSel").querySelector("option[value=own]").textContent = "Parcel number";
+  $("stSel").innerHTML = '<option value="">Any</option><option value="none">No status set</option>' + STATUS.map(s => "<option>" + s + "</option>").join("");
+  [...new Set(g.features.map(f => P(f).CurUse).filter(Boolean))].sort().forEach(u => { const o = document.createElement('option'); o.value = u; o.textContent = u; $('useSel').appendChild(o); });
+  const avail = Object.keys(SCHEMES).filter(k => g.features.some(f => P(f)["Rank_" + k]));
+  $("schemes").innerHTML = avail.map(k => '<button data-c="' + k + '" aria-pressed="false">' + SCHEMES[k].tab + "</button>").join("");
+  document.querySelectorAll("#schemes button").forEach(b => b.onclick = () => setScheme(b.dataset.c));
+  $("legend").title = "In Owners view each owner is colored by their best parcel";
+  $("legend").innerHTML = BANDS.map(b => '<span><i class="sw" style="background:' + b[1] + '"></i>' + b[0] + "</span>").join("") + '<span><i class="sw" style="background:#fff;border:1px solid #c9d3d8"></i>Not ranked</span><span class="lgn">Color fills the part of each parcel inside the CMZ. The dashed white line is the full parcel when selected. Grey lines are other parcels (zoom in to see them).</span>';
+  const m = /p=([^&]+)/.exec(location.hash), s = /s=(\w+)/.exec(location.hash);
+  code = (s && avail.indexOf(s[1]) >= 0) ? s[1] : (avail.indexOf("A2") >= 0 ? "A2" : avail[0]);
+  drawMap(); loadOverlays(); loadRasters(); loadRest();
+  map.fitBounds(layer.getBounds(), { paddingTopLeft: [390, 60], paddingBottomRight: [30, 30] });
+  setScheme(code);
+  if (m && feat[decodeURIComponent(m[1])]) select(decodeURIComponent(m[1]), true);
+}
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function decrypt(pkg, pass) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(pkg.salt), iterations: pkg.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  const buf = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(pkg.iv) }, key, b64(pkg.ct));
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+fetch("data/parcels.geojson").then(r => r.json()).then(pkg => {
+  if (!pkg.ct) { start(pkg); return; }
+  $("lock").style.display = "flex";
+  const go = async () => { try { start(await decrypt(pkg, $("pw").value)); } catch (e) { $("lockmsg").textContent = "That passphrase did not work."; } };
+  $("showpw").onchange = e => { $("pw").type = e.target.checked ? "text" : "password"; };
+  $("copyMail").onclick = () => { try { navigator.clipboard.writeText("gis@spsseg.org"); $("copyMail").textContent = "Copied"; } catch (e) {} };
+  $("pw").focus();
+  $("unlock").onclick = go; $("pw").onkeydown = e => { if (e.key === "Enter") go(); };
+}).catch(e => { document.body.insertAdjacentHTML("afterbegin", "<p style='position:fixed;z-index:5000;background:#fff;padding:10px'>Could not load data/parcels.geojson. " + e + "</p>"); });
+</script>
+</body>
+</html>
