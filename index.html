@@ -132,6 +132,7 @@ body.hasdetail .leaflet-right{margin-right:432px}
 /* revamp */
 body{font-size:.92rem}
 .pills{top:12px;right:12px;gap:6px}
+@media (min-width:861px) and (max-width:1320px){.pills{left:408px}}
 .pbtn{padding:6px 12px;font-size:.8rem;font-weight:600;color:#33414c}
 .finder{left:12px;top:12px;bottom:12px;width:360px}
 .finder-head{padding:14px 14px 8px}
@@ -170,8 +171,30 @@ body.hasdetail .leaflet-right{margin-right:404px}
 .opts{position:fixed;z-index:1100;top:54px;right:12px;width:270px;max-height:calc(100% - 70px);overflow:auto;padding:12px 14px;display:none;font-size:.82rem}
 body.hasdetail .opts{right:404px}
 .opts.on{display:block}
-.wrow{margin:8px 0}.wl{display:flex;justify-content:space-between;font-size:.82rem;gap:8px}.wrow input[type=range]{width:100%}
-.pbtn.custom{background:#fff4d6;border-color:#e8cf86}
+.wrow{margin:8px 0}.wl{display:flex;justify-content:space-between;font-size:.82rem;gap:8px}
+.wrow{margin:10px 0}.wrow.locked .wl>span:first-child{color:var(--muted)}
+.wctl{display:flex;align-items:center;gap:8px;margin-top:2px}
+.wtrack{position:relative;flex:1;display:flex;align-items:center;min-width:0}
+.wtrack input{width:100%;margin:0}
+.wtick{position:absolute;top:50%;width:2px;height:14px;margin:-7px 0 0 -1px;background:var(--faint);border-radius:1px;pointer-events:none;opacity:.55}
+.wnum{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:9px;padding:3px 8px;background:var(--paper);font-size:.85rem;font-weight:700;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+.wnum input{width:2.9rem;border:0;outline:0;text-align:right;font:inherit;color:inherit;background:transparent;-moz-appearance:textfield;appearance:textfield}
+.wnum input::-webkit-outer-spin-button,.wnum input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.wnum:focus-within{border-color:var(--focus);box-shadow:0 0 0 3px rgba(11,95,255,.16)}
+.wnum span{font-weight:400;color:var(--muted)}
+.wrow.locked .wnum{background:var(--soft);color:var(--muted)}
+.wstep{display:flex;flex-direction:column;margin-left:2px}
+.wstep button{border:0;background:transparent;padding:0 2px;height:11px;line-height:0;color:var(--muted);cursor:pointer;border-radius:3px}
+.wstep button:hover{background:var(--tint);color:var(--brand)}
+.wrow.locked .wstep{visibility:hidden}
+.wlock{border:0;background:transparent;padding:5px;border-radius:7px;cursor:pointer;color:var(--faint);display:inline-flex;line-height:0}
+.wlock:hover{background:var(--soft);color:var(--ink)}
+.wlock[aria-pressed=true]{color:#b45309;background:#fff4d6}
+.wwas{font-size:.72rem;color:var(--muted);font-weight:400}
+.wbar{display:flex;gap:8px;margin-top:10px}
+.wbar button{flex:0 1 auto;font:inherit;font-size:.78rem;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}
+.wbar button:hover{background:var(--soft)}
+.pbtn.custom,.pbtn.custom[aria-pressed=true]{background:#fff4d6;color:#7a4b00;box-shadow:inset 0 0 0 1.5px #e0b84a,var(--shadow-sm)}
 .opts{width:290px;padding:14px 16px}
 .opts .oh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:.95rem}
 .linkbtn{background:none;border:0;color:var(--brand);font-weight:600;font-size:.8rem;padding:2px 4px}
@@ -401,11 +424,12 @@ function sectionOf(o) {
   return "Other";
 }
 const SWATCH = [[/^CMZ boundary/, "line:#ffd60a:4"], [/all reaches/, "dash:#e8e8e8"], [/floodway/i, "box:#2a6fdb"], [/Other parcels/, "line:#cfd6da:1"], [/ranked parcels/, "dash:#fff7a8"],
-  [/excluded/i, "box:#8a98a4"], [/channel/i, "box:#41c7f0"], [/centerline/i, "line:#7fd3ff:2"], [/Bank/i, "line:#f2a33a:2"]];
+  [/excluded/i, "hatch:#8a98a4"], [/channel/i, "box:#41c7f0"], [/centerline/i, "line:#7fd3ff:2"], [/Bank/i, "line:#f2a33a:2"]];
 function swatchHtml(label) {
   const s = SWATCH.find(x => x[0].test(label));
   if (!s) return '<i class="sq" style="background:#b8c4cc"></i>';
   const p = s[1].split(":");
+  if (p[0] === "hatch") return '<i class="sq" style="background:repeating-linear-gradient(45deg,' + p[1] + ' 0 1.6px,transparent 1.6px 5px);border:1px solid ' + p[1] + '"></i>';
   if (p[0] === "box") return '<i class="sq" style="background:' + p[1] + ';opacity:.7"></i>';
   if (p[0] === "dash") return '<i class="ln" style="border-top:2px dashed ' + p[1] + '"></i>';
   return '<i class="ln" style="border-top:' + Math.max(1, +p[2]) + 'px solid ' + p[1] + '"></i>';
@@ -673,7 +697,7 @@ function nearStop(id) {
     const b = Math.atan2(best.pt[0] - best.x, best.pt[1] - best.y) * 180 / Math.PI;
     yaw = Math.round(((((b - best.s[4]) % 360) + 540) % 360 - 180) * 10) / 10;
   }
-  return (TS[id] = best && ft <= (TOUR.maxFt || 600) ? { name: best.s[1], slug: best.s[0], ft: ft, yaw: yaw } : null);
+  return (TS[id] = best ? { name: best.s[1], slug: best.s[0], ft: ft, yaw: yaw, far: ft > (TOUR.maxFt || 600) } : { none: true });
 }
 function ownerDetail() {
   const box = $("detail"), ps = data.features.map(P).filter(p => okey(p) === ownerSel).sort((a, b) => (rank(a) || 1e9) - (rank(b) || 1e9));
@@ -740,9 +764,9 @@ function renderDetail() {
   }
   const cnt = p.Owner ? data.features.filter(g => P(g).Owner === p.Owner).length : 0;
   if (cnt > 1) h += '<p style="margin-top:14px"><button class="btn" id="dOwner">All ' + cnt + " parcels of this owner</button></p>";
-  const ns = tab === "ov" ? nearStop(p.ParcelID) : null;
+  const ns0 = tab === "ov" ? nearStop(p.ParcelID) : null, ns = ns0 && !ns0.far && !ns0.none ? ns0 : null;
   if (ns) h += '<p style="margin-top:10px"><a class="btn" id="dTour" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block" href="' + TOUR.base + "?tour=" + TOUR.tour + "&stop=" + ns.slug + (ns.yaw != null ? "&yaw=" + ns.yaw + "&pitch=0" : "") + '">View on the float tour</a><span class="mut" style="display:block;margin-top:4px">' + esc(ns.name) + (ns.ft < 1 ? ", at this parcel" : ", about " + num(ns.ft, 0) + " ft away") + (ns.yaw != null ? ", opens facing the parcel" : "") + "</span></p>";
-  if (tab === "ov" && TOUR && !ns) h += '<p class="mut" style="margin-top:10px">No float tour stop within ' + (TOUR.maxFt || 600) + " ft of this parcel.</p>";
+  if (tab === "ov" && TOUR && !ns) h += '<p class="mut" style="margin-top:10px">' + (ns0 && ns0.far ? "The nearest float tour stop (" + esc(ns0.name) + ") is about " + num(ns0.ft, 0) + " ft away, past the " + (TOUR.maxFt || 600) + " ft limit." : "No float tour stop is near this parcel.") + "</p>";
   h += "</div>";
   box.innerHTML = h; box.classList.add("on"); document.body.classList.add("hasdetail");
   document.querySelectorAll(".tab").forEach(b => b.onclick = () => { tab = b.dataset.t; renderDetail(); });
@@ -886,7 +910,9 @@ function setScheme(c) {
   $("btnWts").classList.toggle("custom", !!CW[c]);
   drawStyle(); renderList(); renderDetail();
 }
+document.body.insertAdjacentHTML("beforeend", '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="hatchEx" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#e9eef1" stroke-width="1.6"/></pattern></defs></svg>');
 const OV_STYLE = {
+  "Public, trust or other excluded parcels": { color: "#c9d3d9", weight: 1, opacity: 0.9, fillColor: "url(#hatchEx)", fillOpacity: 1 },
   "Other parcels": { color: "#dfe6ea", weight: 0.6, opacity: 0.5, fill: false },
   "CMZ boundary": { color: "#ffd60a", weight: 4, opacity: 0.95, fill: false },
   "FEMA floodway": { color: "#2a6fdb", weight: 1, fillColor: "#2a6fdb", fillOpacity: 0.25 },
@@ -987,7 +1013,7 @@ function loadOverlays() {
     [...new Set(g.features.map(f => f.properties.layer))].forEach(nm => {
       const lyr = L.geoJSON({ type: "FeatureCollection", features: g.features.filter(f => f.properties.layer === nm).map(smoothFeat) },
         { smoothFactor: 0, style: () => OV_STYLE[nm] || { color: "#888888", weight: 1, fillColor: "#888888", fillOpacity: 0.35 }, interactive: false });
-      reg(nm === FULL ? "Full outlines of ranked parcels" : nm === "Other parcels" ? "Other parcels (zoom 14 and closer)" : nm, lyr, "Context", nm === "CMZ boundary" || nm === "Other parcels", nm === "Other parcels" ? 14 : 0);
+      reg(nm === FULL ? "Full outlines of ranked parcels" : nm === "Other parcels" ? "Other parcels (zoom 14 and closer)" : nm, lyr, "Context", ["CMZ boundary", "Other parcels", "Active channel", "River centerline"].includes(nm), nm === "Other parcels" ? 14 : 0);
       lyr.eachLayer(l => l.bringToBack && l.bringToBack());
     });
     if (layer) layer.bringToFront();
@@ -1026,32 +1052,78 @@ function recompute(c) {
   ok.forEach((r, i) => { r[0]["Score_" + c] = r[1]; r[0]["Rank_" + c] = i + 1; r[0]["Pctl_" + c] = n > 1 ? 100 * (n - i - 1) / (n - 1) : 100; });
 }
 function topSet(c, N) { const a = []; data.features.forEach(f => { const q = f.properties; if (q["Rank_" + c] && q["Rank_" + c] <= N) a.push(q.ParcelID); }); return a; }
+const WLK = {};
 function wtRender() {
   const base = wParams();
   if (!base) { $("wtPanel").innerHTML = '<div class="oh"><b>Weights</b></div><p class="mut">Scoring settings are not in this export.</p>'; return; }
   const cur = CW[code] || base;
   const keys = Object.keys(base).filter(k => data.features.some(f => f.properties["s" + code + "_" + k] != null));
   const tot = keys.reduce((s, k) => s + (cur[k] || 0), 0) || 1;
-  let t = '<div class="oh"><b>Try different weights</b><button type="button" id="wtReset" class="linkbtn">Reset</button></div><p class="mut" style="margin:0 0 8px">Scheme ' + code + '. Drag to re-rank right now. Nothing is saved or shared.</p>';
-  keys.forEach(k => { t += '<div class="wrow"><div class="wl"><span>' + esc(lab(k)) + '</span><b id="wv_' + k + '">' + Math.round(100 * (cur[k] || 0) / tot) + '%</b></div><input type="range" min="0" max="100" value="' + Math.round(100 * (cur[k] || 0) / tot) + '" data-k="' + k + '" aria-label="' + esc(lab(k)) + ' weight"></div>'; });
-  const same = CW[code] ? topSet(code, 25).filter(id => ORIG[code][id] && ORIG[code][id][1] <= 25).length : 25;
-  t += '<p class="mut" id="wtNote" style="margin-top:8px">' + (CW[code] ? "Custom weights. " + same + " of the original top 25 are still in the top 25." : "Original weights.") + "</p>";
-  $("wtPanel").innerHTML = t;
-  $("wtPanel").querySelectorAll("input[data-k]").forEach(r => r.oninput = () => {
-    const k0 = r.dataset.k, v0 = Math.min(100, Math.max(0, +r.value));
-    const others = keys.filter(k => k !== k0);
-    const prev = {}; others.forEach(k => prev[k] = +$("wtPanel").querySelector('input[data-k="' + k + '"]').value);
-    const osum = others.reduce((s, k) => s + prev[k], 0);
-    const nw = {}; nw[k0] = v0;
-    others.forEach(k => { nw[k] = osum > 0 ? prev[k] * (100 - v0) / osum : (100 - v0) / others.length; });
-    keys.forEach(k => { const el = $("wtPanel").querySelector('input[data-k="' + k + '"]'); if (k !== k0) el.value = Math.round(nw[k]); $("wv_" + k).textContent = Math.round(nw[k]) + "%"; });
-    Object.keys(base).forEach(k => { if (!(k in nw)) nw[k] = 0; });
-    CW[code] = nw; recompute(code);
-    const same = topSet(code, 25).filter(id => ORIG[code][id] && ORIG[code][id][1] <= 25).length;
-    $("wtNote").textContent = "Custom weights. " + same + " of the original top 25 are still in the top 25.";
-    wtApply();
+  const bt = keys.reduce((s, k) => s + (base[k] || 0), 0) || 1;
+  const W = {}, O = {};
+  keys.forEach(k => { W[k] = 100 * (cur[k] || 0) / tot; O[k] = 100 * (base[k] || 0) / bt; });
+  const LK = WLK[code] || (WLK[code] = {});
+  const fmt = v => String(Math.round(v * 10) / 10);
+  const lockSvg = on => '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7.5" width="10" height="6.5" rx="1.6" fill="currentColor" fill-opacity=".15"/><path d="' + (on ? "M5.2 7.5V5.4a2.8 2.8 0 0 1 5.6 0v2.1" : "M5.2 7.5V5.4a2.8 2.8 0 0 1 5.4-1") + '"/></svg>';
+  const P = $("wtPanel");
+  let t = '<div class="oh"><b>Try different weights</b><button type="button" id="wtReset" class="linkbtn">Reset</button></div><p class="mut" style="margin:0 0 6px">Scheme ' + code + '. Drag a slider, or type a number and press Enter. The others rebalance so the total stays 100%. Lock a weight to hold it. Nothing is saved or shared.</p>';
+  keys.forEach(k => {
+    t += '<div class="wrow" data-r="' + k + '"><div class="wl"><span>' + esc(lab(k)) + '</span><span class="wwas" id="ww_' + k + '"></span></div>' +
+      '<div class="wctl"><div class="wtrack"><input type="range" min="0" max="100" step="1" data-k="' + k + '" aria-label="' + esc(lab(k)) + ' weight"><i class="wtick" title="Original weight" style="left:calc(8px + ' + (O[k] / 100).toFixed(4) + ' * (100% - 16px))"></i></div>' +
+      '<label class="wnum"><input type="number" min="0" max="100" step="any" inputmode="decimal" data-n="' + k + '" aria-label="' + esc(lab(k)) + ' weight percent"><span>%</span><span class="wstep"><button type="button" data-u="' + k + '" aria-label="Increase ' + esc(lab(k)) + '" tabindex="-1"><svg width="10" height="7" viewBox="0 0 10 7"><path d="M1 6l4-4.5L9 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" data-d="' + k + '" aria-label="Decrease ' + esc(lab(k)) + '" tabindex="-1"><svg width="10" height="7" viewBox="0 0 10 7"><path d="M1 1l4 4.5L9 1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></label>' +
+      '<button type="button" class="wlock" data-l="' + k + '" aria-pressed="false" title="Lock this weight" aria-label="Lock ' + esc(lab(k)) + ' weight"></button></div></div>';
   });
-  $("wtReset").onclick = () => { delete CW[code]; recompute(code); wtRender(); wtApply(); };
+  t += '<div class="wbar"><button type="button" id="wtUnlock">Unlock all</button></div>';
+  t += '<p class="mut" id="wtNote" style="margin-top:8px"></p>';
+  P.innerHTML = t;
+  const q = (sel) => P.querySelector(sel);
+  function show() {
+    keys.forEach(k => {
+      const s = q('input[data-k="' + k + '"]'), n = q('input[data-n="' + k + '"]'), b = q('button[data-l="' + k + '"]'), row = q('[data-r="' + k + '"]');
+      s.value = W[k]; n.value = fmt(W[k]);
+      s.disabled = n.disabled = !!LK[k];
+      b.setAttribute("aria-pressed", !!LK[k]); b.title = LK[k] ? "Unlock this weight" : "Lock this weight"; b.innerHTML = lockSvg(!!LK[k]);
+      row.classList.toggle("locked", !!LK[k]);
+      $("ww_" + k).textContent = Math.abs(W[k] - O[k]) >= 0.5 ? "was " + fmt(O[k]) + "%" : "";
+    });
+    $("wtNote").textContent = CW[code] ? "Custom weights. " + topSet(code, 25).filter(id => ORIG[code][id] && ORIG[code][id][1] <= 25).length + " of the original top 25 are still in the top 25." : "Original weights.";
+  }
+  function commit() {
+    const nw = {}; Object.keys(base).forEach(k => nw[k] = k in W ? W[k] : 0);
+    CW[code] = nw; recompute(code); show(); wtApply();
+  }
+  function setW(k0, v) {
+    const others = keys.filter(k => k !== k0), free = others.filter(k => !LK[k]);
+    const room = 100 - others.reduce((s, k) => s + (LK[k] ? W[k] : 0), 0);
+    v = isFinite(v) ? Math.min(Math.max(0, v), room) : W[k0];
+    if (!free.length) v = room;
+    const rest = room - v, fs = free.reduce((s, k) => s + W[k], 0);
+    W[k0] = v;
+    free.forEach(k => { W[k] = fs > 0 ? W[k] * rest / fs : rest / free.length; });
+    commit();
+  }
+  P.querySelectorAll("input[data-k]").forEach(r => r.oninput = () => setW(r.dataset.k, +r.value));
+  P.querySelectorAll("input[data-n]").forEach(n => {
+    n.onchange = () => setW(n.dataset.n, n.value === "" ? NaN : +n.value);
+    n.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); n.blur(); } };
+    n.onfocus = () => n.select();
+  });
+  P.querySelectorAll("button[data-l]").forEach(b => b.onclick = () => {
+    const k = b.dataset.l;
+    if (LK[k]) delete LK[k]; else if (keys.filter(x => !LK[x]).length > 1) LK[k] = true;
+    show();
+  });
+  P.querySelectorAll("button[data-u],button[data-d]").forEach(b => {
+    const k = b.dataset.u || b.dataset.d, dir = b.dataset.u ? 1 : -1;
+    let tm = null;
+    const step = e => { if (!LK[k]) setW(k, Math.round(W[k]) + dir * (e && e.shiftKey ? 5 : 1)); };
+    b.onpointerdown = e => { e.preventDefault(); step(e); tm = setTimeout(function rep() { step(e); tm = setTimeout(rep, 70); }, 380); };
+    const stop = () => { clearTimeout(tm); tm = null; };
+    b.onpointerup = b.onpointerleave = b.onpointercancel = stop;
+  });
+  $("wtUnlock").onclick = () => { keys.forEach(k => delete LK[k]); show(); };
+  $("wtReset").onclick = () => { delete CW[code]; keys.forEach(k => delete LK[k]); recompute(code); wtRender(); wtApply(); };
+  show();
 }
 function wtApply() { drawStyle(); renderList(); renderDetail(); $("btnWts").classList.toggle("custom", !!CW[code]); }
 $("btnWts").onclick = () => { const c = $("wtPanel"), on = !c.classList.contains("on"); c.classList.toggle("on", on); $("btnWts").setAttribute("aria-pressed", on); if (on) { $("optsPanel").classList.remove("on"); $("btnOpts").setAttribute("aria-pressed", false); wtRender(); } };
