@@ -48,7 +48,11 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .item{width:100%;text-align:left;background:none;border:0;padding:9px 10px;border-radius:12px;display:grid;grid-template-columns:30px 1fr auto;column-gap:10px;align-items:center}
 .item:hover{background:var(--soft)}.item[aria-current=true]{background:var(--tint);box-shadow:inset 3px 0 0 var(--brand)}
 .item .rk{grid-row:1/3;text-align:right;color:var(--faint);font-size:.8rem}
-.item .nm{font-weight:600;overflow-wrap:anywhere;line-height:1.3}
+.item .nm{font-weight:600;line-height:1.3;display:flex;align-items:center;gap:6px;min-width:0}.item .nmt{min-width:0;overflow-wrap:anywhere}
+.rc{font-style:normal;font-size:.7rem;font-weight:700;padding:1px 7px;border-radius:999px;white-space:nowrap;flex:none}.rc.up{background:#dff3e6;color:#17613a}.rc.dn{background:#fde3e3;color:#8f1d1d}.rc.nw{background:#e4ecff;color:#1b3f95}.rc.out{background:#eceff1;color:#566673}
+.lgd{padding:2px 2px 8px 42px;border-bottom:1px solid var(--line)}.lgd .lc{display:flex;align-items:center;gap:8px;font-size:.76rem;color:var(--muted);line-height:1.5}.lgd .lc i{width:22px;height:11px;border-radius:2px;flex:none;border:1px solid rgba(0,0,0,.18)}.lgd .lo{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:.74rem;color:var(--muted)}.lgd .lo input{flex:1}.lgd .ln2{font-size:.74rem;color:var(--muted)}
+.rdout{position:fixed;z-index:1100;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(255,255,255,.96);border-radius:999px;padding:6px 14px;font-size:.8rem;font-weight:600;box-shadow:var(--shadow-sm);display:none;white-space:nowrap;max-width:calc(100vw - 40px);overflow:hidden;text-overflow:ellipsis}
+.rcbar{display:flex;justify-content:space-between;align-items:center;padding:7px 14px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line)}.rcbar[hidden]{display:none}.rcbar label{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:600}
 .item .sub{grid-column:2/4;color:var(--muted);font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item .sc{display:flex;gap:7px;align-items:center;font-weight:600;font-size:.88rem;min-width:62px}
 .dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
@@ -134,6 +138,10 @@ body{font-size:.92rem}
 .pills{top:12px;right:12px;gap:6px}
 @media (min-width:861px) and (max-width:1320px){.pills{left:408px}}
 .pbtn{padding:6px 12px;font-size:.8rem;font-weight:600;color:#33414c}
+.moremenu{position:fixed;z-index:1200;background:#fff;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.22);padding:6px;min-width:170px}
+.moremenu[hidden]{display:none}
+.moremenu .mi{display:block;width:100%;text-align:left;border:0;background:transparent;padding:9px 12px;border-radius:8px;font-size:.85rem;font-weight:600;color:#33414c}
+.moremenu .mi:hover,.moremenu .mi:focus-visible{background:var(--soft)}
 .finder{left:12px;top:12px;bottom:12px;width:360px}
 .finder-head{padding:14px 14px 8px}
 .brand{margin-bottom:10px}.brand h1{font-size:1.02rem}.brand p{font-size:.75rem}
@@ -157,7 +165,7 @@ body{font-size:.92rem}
 #list{padding:2px 6px 6px;margin-top:8px}
 .item{padding:6px 8px;grid-template-columns:28px 1fr auto;column-gap:8px;border-radius:9px}
 .item .rk{grid-row:1/3;font-size:.74rem}
-.item .nm{font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.item .nm{font-size:.86rem;line-height:1.3}.item .nmt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item .sub{font-size:.74rem}
 .item .sc{min-width:0;font-size:.8rem;gap:5px}
 .dot{width:9px;height:9px}
@@ -224,11 +232,15 @@ input.tg:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
   <button class="pbtn" id="btnOpts" aria-pressed="false">Map options</button>
   <button class="pbtn" id="btnWts" aria-pressed="false">Weights</button>
   <button class="pbtn" id="btnTable">Table</button>
-  <button class="pbtn" id="btnMeth">Methodology</button>
-  <button class="pbtn" id="btnHelp">Help</button>
-  <button class="pbtn" id="btnShare">Share link</button>
   <a class="pbtn" id="btnTour" href="https://alex-spsseg.github.io/wria13_middledeschutesfloat2026/index.html?tour=20260428" target="_blank" rel="noopener" style="text-decoration:none">Float tour</a>
-  <button class="pbtn" id="btnCsv">Download Excel</button>
+  <button class="pbtn" id="btnMore" aria-haspopup="true" aria-expanded="false">More &#9662;</button>
+</div>
+<div class="moremenu" id="moreMenu" role="menu" hidden>
+  <button class="mi" id="btnMeth" role="menuitem">Methodology</button>
+  <button class="mi" id="btnHelp" role="menuitem">Help</button>
+  <button class="mi" id="btnShare" role="menuitem">Share link</button>
+  <button class="mi" id="btnCsv" role="menuitem">Download Excel (this view)</button>
+  <button class="mi" id="btnReport" role="menuitem" style="display:none">Download full Excel report</button>
 </div>
 <div class="finder card" id="finder">
   <div class="finder-head">
@@ -256,6 +268,7 @@ input.tg:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
     </div>
     <div class="legend" id="legend"></div>
   </div>
+  <div class="rcbar" id="rcBar" hidden><span>Moves from the original ranking</span><label>Rank changes<input type="checkbox" class="tg" id="rcTg" checked></label></div>
   <div id="list"></div>
 </div>
 <div class="opts card" id="optsPanel"></div>
@@ -273,6 +286,7 @@ input.tg:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
   <div id="lockmsg" role="alert"></div>
   <div class="help">Need the password or help? <a href="mailto:gis@spsseg.org">gis@spsseg.org</a> <button type="button" id="copyMail">Copy</button></div>
 </div></div>
+<div class="rdout" id="rdout" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
@@ -423,7 +437,7 @@ function sectionOf(o) {
   if (/channel|river|bank|stream|bankfull|flow|water/i.test(o.label)) return "Water";
   return "Other";
 }
-const SWATCH = [[/^CMZ boundary/, "line:#ffd60a:4"], [/all reaches/, "dash:#e8e8e8"], [/floodway/i, "box:#2a6fdb"], [/Other parcels/, "line:#cfd6da:1"], [/ranked parcels/, "dash:#fff7a8"],
+const SWATCH = [[/^CMZ boundary/, "line:#ffd60a:4"], [/^WRIA/, "dash:#ff7ad9"], [/all reaches/, "dash:#e8e8e8"], [/floodway/i, "box:#2a6fdb"], [/Other parcels/, "line:#cfd6da:1"], [/ranked parcels/, "dash:#fff7a8"],
   [/excluded/i, "hatch:#8a98a4"], [/channel/i, "box:#41c7f0"], [/centerline/i, "line:#7fd3ff:2"], [/Bank/i, "line:#f2a33a:2"]];
 function swatchHtml(label) {
   const s = SWATCH.find(x => x[0].test(label));
@@ -435,6 +449,27 @@ function swatchHtml(label) {
   return '<i class="ln" style="border-top:' + Math.max(1, +p[2]) + 'px solid ' + p[1] + '"></i>';
 }
 const DEFAULT_ON = {};
+(function () {
+  const b = $("btnMore"), m = $("moreMenu");
+  const close = () => { m.hidden = true; b.setAttribute("aria-expanded", "false"); };
+  b.onclick = e => {
+    e.stopPropagation();
+    if (!m.hidden) return close();
+    const r = b.getBoundingClientRect();
+    m.hidden = false; m.style.top = (r.bottom + 6) + "px";
+    m.style.left = Math.max(8, Math.min(r.right - m.offsetWidth, innerWidth - m.offsetWidth - 8)) + "px";
+    b.setAttribute("aria-expanded", "true");
+  };
+  m.addEventListener("click", close);
+  document.addEventListener("click", e => { if (!m.hidden && !m.contains(e.target)) close(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  window.addEventListener("resize", close);
+})();
+function legendHtml(o, i) {
+  if (!o.legend || !o.on) return "";
+  const lg = o.legend, rows = (lg.classes || []).map(c => '<div class="lc"><i style="background:rgba(' + c.color[0] + "," + c.color[1] + "," + c.color[2] + "," + ((c.color[3] == null ? 100 : c.color[3]) / 100) + ')"></i>' + esc(c.label) + "</div>").join("");
+  return '<div class="lgd">' + (rows || '<div class="ln2">' + esc(lg.note || "No legend") + "</div>") + '<div class="lo">Opacity<input type="range" min="10" max="100" value="' + Math.round((o.op != null ? o.op : 0.75) * 100) + '" data-op="' + i + '" aria-label="' + esc(o.label) + ' opacity"></div>' + (o.minZoom ? '<div class="ln2">Shows at zoom ' + o.minZoom + " and closer. Hover or tap the map to read a value.</div>" : "") + "</div>";
+}
 function renderOpts() {
   const bySec = {};
   OVL.forEach((o, i) => { if (!(o.label in DEFAULT_ON)) DEFAULT_ON[o.label] = o.on; (bySec[sectionOf(o)] = bySec[sectionOf(o)] || []).push([o, i]); });
@@ -443,17 +478,18 @@ function renderOpts() {
     '<div class="seg2" id="bmSeg"><button type="button" data-b="i" aria-pressed="' + isImg + '">Imagery</button><button type="button" data-b="s" aria-pressed="' + !isImg + '">Streets</button></div>';
   SECTIONS.forEach(s => {
     if (!bySec[s]) return;
-    t += "<h4>" + s + "</h4>" + bySec[s].map(x => '<label class="lrow"><span class="sw2">' + swatchHtml(x[0].label) + '</span><span class="lt">' + esc(x[0].label) + '</span><input type="checkbox" class="tg" data-o="' + x[1] + '"' + (x[0].on ? " checked" : "") + "></label>").join("");
+    t += "<h4>" + s + "</h4>" + bySec[s].map(x => '<label class="lrow"><span class="sw2">' + swatchHtml(x[0].label) + '</span><span class="lt">' + esc(x[0].label) + '</span><input type="checkbox" class="tg" data-o="' + x[1] + '"' + (x[0].on ? " checked" : "") + "></label>" + legendHtml(x[0], x[1])).join("");
   });
   t += '<h4>Parcel fill</h4><div class="fillrow"><input type="range" id="fillSl" min="0" max="90" value="' + Math.round(fillOp * 100) + '" aria-label="Parcel fill opacity"><span id="fillV">' + Math.round(fillOp * 100) + "%</span></div>";
   $("optsPanel").innerHTML = t;
   const setBase = i => { if (i) { map.removeLayer(streets); imagery.addTo(map); } else { map.removeLayer(imagery); streets.addTo(map); } imagery.bringToBack && streets.bringToBack(); renderOpts(); };
   $("optsPanel").querySelectorAll("#bmSeg button").forEach(b => b.onclick = () => setBase(b.dataset.b === "i"));
   $("optsPanel").querySelectorAll("input[data-o]").forEach(c => c.onchange = () => { const o = OVL[+c.dataset.o]; o.on = c.checked; if (c.checked && map.getZoom() >= o.minZoom) o.lyr.addTo(map); else map.removeLayer(o.lyr); if (layer) layer.bringToFront(); });
+  $("optsPanel").querySelectorAll("input[data-op]").forEach(r => r.oninput = () => { const o = OVL[+r.dataset.op]; o.lyr.setOpacity(r.value / 100); o.op = r.value / 100; });
   $("optReset").onclick = () => { OVL.forEach(o => { o.on = !!DEFAULT_ON[o.label]; if (o.on && map.getZoom() >= o.minZoom) o.lyr.addTo(map); else map.removeLayer(o.lyr); }); fillOp = 0.5; drawStyle(); if (!map.hasLayer(imagery)) setBase(true); else renderOpts(); };
   $("fillSl").oninput = e => { fillOp = e.target.value / 100; $("fillV").textContent = e.target.value + "%"; drawStyle(); };
 }
-map.on("zoomend", () => { OVL.forEach(o => { if (!o.minZoom) return; if (o.on && map.getZoom() >= o.minZoom) { if (!map.hasLayer(o.lyr)) { o.lyr.addTo(map); o.lyr.eachLayer(l => l.bringToBack && l.bringToBack()); } } else map.removeLayer(o.lyr); }); if (layer) layer.bringToFront(); });
+map.on("zoomend", () => { OVL.forEach(o => { if (!o.minZoom) return; if (o.on && map.getZoom() >= o.minZoom) { if (!map.hasLayer(o.lyr)) { o.lyr.addTo(map); o.lyr.eachLayer && o.lyr.eachLayer(l => l.bringToBack && l.bringToBack()); } } else map.removeLayer(o.lyr); }); if (layer) layer.bringToFront(); });
 function showSelOutline() {
   if (selOutline) { map.removeLayer(selOutline); selOutline = null; }
   const ids = sel ? [sel] : ownerSel ? data.features.map(P).filter(p => okey(p) === ownerSel).map(p => p.ParcelID) : [];
@@ -523,7 +559,17 @@ function groups() {
   if (st.sort === "ac") a.sort((x, y) => y.ac - x.ac); else if (st.sort === "own") a.sort((x, y) => x.key.localeCompare(y.key)); else a.sort((x, y) => x.best - y.best);
   return a;
 }
+let showRC = true;
+function rcChip(o, n) {
+  if (!CW[code] || !showRC) return "";
+  if (o && n) { const d = o - n; if (!d) return ""; return d > 0 ? '<i class="rc up" title="Moved up ' + d + ' from the original ranking">\u25b2 ' + d + "</i>" : '<i class="rc dn" title="Moved down ' + (-d) + ' from the original ranking">\u25bc ' + (-d) + "</i>"; }
+  if (!o && n) return '<i class="rc nw" title="Not ranked in the original weights">new</i>';
+  if (o && !n) return '<i class="rc out" title="Ranked in the original weights">out</i>';
+  return "";
+}
+function origBest(ps) { let b = 1e9; ps.forEach(q => { const o = ORIG[code] && ORIG[code][q.ParcelID]; if (o && o[1] && o[1] < b) b = o[1]; }); return b < 1e9 ? b : null; }
 function renderList() {
+  $("rcBar").hidden = !CW[code];
   view = filtered();
   const nf = (st.minAc ? 1 : 0) + (st.minTl ? 1 : 0) + (st.minTr ? 1 : 0) + (st.minDc ? 1 : 0) + (st.use ? 1 : 0) + (st.top ? 1 : 0) + (st.hideNR ? 1 : 0);
   $("fN").hidden = !nf; $("fN").textContent = nf;
@@ -533,7 +579,7 @@ function renderList() {
   if (grp) {
     $("list").innerHTML = grp.map(g => {
       const pill = g.pc != null ? '<span class="sc"><i class="dot" style="background:' + BANDS[band(g.pc)][1] + '"></i>' + num(g.pc, 0) + "</span>" : '<span class="sc mut">not ranked</span>';
-      return '<button class="item" data-o="' + esc(g.key) + '"' + (g.key === ownerSel ? ' aria-current="true"' : "") + '><span class="rk">' + (g.best < 1e9 ? g.best : "") + '</span><span class="nm">' + esc(g.key) + "</span>" + pill +
+      return '<button class="item" data-o="' + esc(g.key) + '"' + (g.key === ownerSel ? ' aria-current="true"' : "") + '><span class="rk">' + (g.best < 1e9 ? g.best : "") + '</span><span class="nm"><span class="nmt">' + esc(g.key) + "</span>" + rcChip(origBest(g.ps), g.best < 1e9 ? g.best : null) + "</span>" + pill +
         '<span class="sub">' + g.ps.length + (g.ps.length === 1 ? " parcel" : " parcels") + " \u00b7 " + num(g.ac, 1) + " ac in CMZ</span></button>";
     }).join("") || ('<p class="mut" style="padding:14px">' + (st.nt && !Object.keys(notes).some(hasNote) ? "No parcels have notes yet. Click Notes above to turn this filter off." : st.sl && !saved.length ? "No parcels are saved yet. Click Saved above to turn this filter off." : "No parcels match. Try clearing the search or the filters.") + "</p>");
     document.querySelectorAll("#list .item").forEach(b => b.onclick = () => selectOwner(b.dataset.o, true));
@@ -544,7 +590,7 @@ function renderList() {
     const nm = p.Owner ? esc(p.Owner) : esc(p.ParcelID);
     const sc = rank(p) ? '<span class="sc"><i class="dot" style="background:' + pcol(p) + '"></i>' + num(pct(p), 0) + "</span>" : '<span class="sc mut">not ranked</span>';
     return '<button class="item" data-id="' + esc(p.ParcelID) + '"' + (p.ParcelID === sel ? ' aria-current="true"' : "") + '><span class="rk">' + (rank(p) || "") + '</span><span class="nm">' +
-      (saved.indexOf(p.ParcelID) >= 0 ? '<span class="star">&#9733;</span> ' : "") + nm + "</span>" + sc + '<span class="sub">' + (p.Owner ? esc(p.ParcelID) + " · " : "") + esc(sub) + (stOf(p.ParcelID) ? ' · <b class="stb">' + esc(stOf(p.ParcelID)) + "</b>" : "") + "</span></button>";
+      '<span class="nmt">' + (saved.indexOf(p.ParcelID) >= 0 ? '<span class="star">&#9733;</span> ' : "") + nm + "</span>" + rcChip(ORIG[code] && ORIG[code][p.ParcelID] ? ORIG[code][p.ParcelID][1] : null, rank(p)) + "</span>" + sc + '<span class="sub">' + (p.Owner ? esc(p.ParcelID) + " · " : "") + esc(sub) + (stOf(p.ParcelID) ? ' · <b class="stb">' + esc(stOf(p.ParcelID)) + "</b>" : "") + "</span></button>";
   }).join("") || ('<p class="mut" style="padding:14px">' + (st.nt && !Object.keys(notes).some(hasNote) ? "No parcels have notes yet. Click Notes above to turn this filter off." : st.sl && !saved.length ? "No parcels are saved yet. Click Saved above to turn this filter off." : "No parcels match. Try clearing the search or the filters.") + "</p>");
   document.querySelectorAll("#list .item").forEach(b => b.onclick = () => select(b.dataset.id, true));
 }
@@ -793,7 +839,9 @@ function renderDetail() {
   }
 }
 function drawStyle() { if (layer) layer.setStyle(styleFor); const l = byId[sel]; if (l) l.bringToFront(); showSelOutline(); }
+let lastSel = 0;
 function select(id, zoom, keep) {
+  lastSel = Date.now();
   sel = id; if (!keep) ownerSel = null; location.hash = "p=" + encodeURIComponent(id) + "&s=" + code;
   drawStyle(); renderDetail(); renderList();
   const l = byId[id];
@@ -915,6 +963,7 @@ const OV_STYLE = {
   "Public, trust or other excluded parcels": { color: "#c9d3d9", weight: 1, opacity: 0.9, fillColor: "url(#hatchEx)", fillOpacity: 1 },
   "Other parcels": { color: "#dfe6ea", weight: 0.6, opacity: 0.5, fill: false },
   "CMZ boundary": { color: "#ffd60a", weight: 4, opacity: 0.95, fill: false },
+  "WRIA 13 boundary": { color: "#ff7ad9", weight: 3, opacity: 0.9, fill: false, dashArray: "10 6" },
   "FEMA floodway": { color: "#2a6fdb", weight: 1, fillColor: "#2a6fdb", fillOpacity: 0.25 },
   "Active channel": { color: "#41c7f0", weight: 1, fillColor: "#41c7f0", fillOpacity: 0.45 },
   "River centerline": { color: "#7fd3ff", weight: 2 },
@@ -922,9 +971,92 @@ const OV_STYLE = {
   "Deschutes CMZ, all reaches": { color: "#e8e8e8", weight: 1.5, fill: false, dashArray: "2 5" },
   "Full parcel boundaries": { color: "#fff7a8", weight: 1.5, fill: false, dashArray: "4 3" }
 };
+/* ---- Raster layers: terrain tiles (the value is stored in the pixel), colored here from a classified lyrx ---- */
+function lyrxClasses(j) {
+  const defs = j && j.layerDefinitions, d = defs && defs[0], c = d && d.colorizer;
+  if (!c || !Array.isArray(c.classBreaks)) return null;
+  return c.classBreaks.map(b => ({ max: b.upperBound, label: b.label || "", color: (b.color && b.color.values) || [128, 128, 128, 100] }));
+}
+function classAt(cls, v) { for (let i = 0; i < cls.length; i++) if (v <= cls[i].max) return i; return -1; }
+const RASTER_READ = [];
+function terrainRaster(it) {
+  const T = it.terrain, zN = T.zoom || 17, cache = new Map(), S = { cls: it.classes || [] };
+  const mult = T.mult == null ? 1 : T.mult;
+  function get(x, y) {
+    const k = x + "/" + y; let p = cache.get(k); if (p) return p;
+    p = new Promise(res => {
+      const im = new Image(); im.crossOrigin = "anonymous";
+      im.onload = () => {
+        const c = document.createElement("canvas"); c.width = c.height = 256;
+        const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0);
+        const d = g.getImageData(0, 0, 256, 256).data, v = new Float32Array(65536);
+        for (let i = 0; i < 65536; i++) v[i] = d[i * 4 + 3] ? (T.offset + T.step * (d[i * 4] * 256 + d[i * 4 + 1])) * mult : NaN;
+        res(v);
+      };
+      im.onerror = () => res(null);
+      im.src = T.url.replace("{z}", zN).replace("{x}", x).replace("{y}", y);
+    });
+    cache.set(k, p); if (cache.size > 600) cache.delete(cache.keys().next().value);
+    return p;
+  }
+  const Grid = L.GridLayer.extend({
+    createTile: function (co, done) {
+      const c = document.createElement("canvas"); c.width = c.height = 256; c.style.imageRendering = "pixelated";
+      get(co.x, co.y).then(v => {
+        if (v) {
+          const g = c.getContext("2d"), id = g.createImageData(256, 256), d = id.data, cl = S.cls;
+          for (let i = 0; i < 65536; i++) {
+            const x = v[i]; if (x !== x) continue;
+            const k = classAt(cl, x); if (k < 0) continue;
+            const col = cl[k].color; d[i * 4] = col[0]; d[i * 4 + 1] = col[1]; d[i * 4 + 2] = col[2]; d[i * 4 + 3] = Math.round(255 * (col[3] == null ? 100 : col[3]) / 100);
+          }
+          g.putImageData(id, 0, 0);
+        }
+        done(null, c);
+      });
+      return c;
+    }
+  });
+  const lyr = new Grid({ minNativeZoom: zN, maxNativeZoom: zN, opacity: it.opacity != null ? it.opacity : 0.75, zIndex: 200 });
+  lyr.setClasses = c => { S.cls = c; lyr.redraw(); };
+  lyr.sample = ll => {
+    const sz = 256 * Math.pow(2, zN), sn = Math.sin(ll.lat * Math.PI / 180);
+    const px = (ll.lng + 180) / 360 * sz, py = (0.5 - Math.log((1 + sn) / (1 - sn)) / (4 * Math.PI)) * sz;
+    const tx = Math.floor(px / 256), ty = Math.floor(py / 256);
+    return get(tx, ty).then(v => { if (!v) return null; const val = v[Math.floor(py - ty * 256) * 256 + Math.floor(px - tx * 256)]; return val === val ? val : null; });
+  };
+  lyr.classOf = v => { const k = classAt(S.cls, v); return k < 0 ? "" : S.cls[k].label; };
+  return lyr;
+}
+function readRasters(ll) {
+  const act = RASTER_READ.filter(o => o.on && map.hasLayer(o.lyr));
+  if (!act.length) return Promise.resolve("");
+  return Promise.all(act.map(o => o.lyr.sample(ll).then(v => v == null ? null : o.label.replace(/\s*\(.*\)$/, "") + " " + num(v, o.dec != null ? o.dec : 1) + (o.unit ? " " + o.unit : "")))).then(a => a.filter(Boolean).join("  \u00b7  "));
+}
+let rdBusy = false;
+map.on("mousemove", e => {
+  if (rdBusy || !RASTER_READ.some(o => o.on && map.hasLayer(o.lyr))) { if (!RASTER_READ.some(o => o.on && map.hasLayer(o.lyr))) $("rdout").style.display = "none"; return; }
+  rdBusy = true;
+  readRasters(e.latlng).then(t => { const r = $("rdout"); r.textContent = t; r.style.display = t ? "block" : "none"; }).finally(() => setTimeout(() => { rdBusy = false; }, 60));
+});
+map.on("mouseout", () => { $("rdout").style.display = "none"; });
+map.on("click", e => {
+  if (Date.now() - lastSel < 250) return;
+  readRasters(e.latlng).then(t => { if (t) L.popup({ closeButton: false, className: "rpop" }).setLatLng(e.latlng).setContent(esc(t)).openOn(map); });
+});
 function loadRasters() {
   fetch("data/rasters.json").then(r => r.json()).then(list => {
     list.forEach((it, i) => {
+      if (it.terrain) {
+        const lyr = terrainRaster(it);
+        reg(it.label, lyr, "Rasters", false, it.minZoom != null ? it.minZoom : 15);
+        const o = OVL[OVL.length - 1]; o.op = it.opacity != null ? it.opacity : 0.75; o.unit = it.unit || ""; o.dec = it.decimals;
+        o.legend = { classes: it.classes || [], note: it.style ? "Loading the legend" : "No style set" };
+        RASTER_READ.push(o);
+        if (it.style) fetch(it.style).then(r => r.json()).then(j => { const c = lyrxClasses(j); if (c) { o.legend = { classes: c }; lyr.setClasses(c); } else o.legend.note = "That style is not a classified raster"; renderOpts(); }).catch(() => { o.legend.note = "Could not read the style file"; renderOpts(); });
+        else if (it.classes) lyr.setClasses(it.classes);
+        return;
+      }
       const lyr = L.imageOverlay(it.file, it.bounds, { opacity: 0.75, interactive: false });
       reg(it.label, lyr, "Rasters", false); lyr.on("add", () => { lyr.setZIndex(200); if (layer) layer.bringToFront(); });
       if (i === 0 && false) lyr.addTo(map);
@@ -1126,6 +1258,7 @@ function wtRender() {
   show();
 }
 function wtApply() { drawStyle(); renderList(); renderDetail(); $("btnWts").classList.toggle("custom", !!CW[code]); }
+$("rcTg").onchange = e => { showRC = e.target.checked; renderList(); };
 $("btnWts").onclick = () => { const c = $("wtPanel"), on = !c.classList.contains("on"); c.classList.toggle("on", on); $("btnWts").setAttribute("aria-pressed", on); if (on) { $("optsPanel").classList.remove("on"); $("btnOpts").setAttribute("aria-pressed", false); wtRender(); } };
 function start(g) {
   fsInit();
@@ -1151,6 +1284,23 @@ function start(g) {
   if (m && feat[decodeURIComponent(m[1])]) select(decodeURIComponent(m[1]), true);
 }
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+function setupReport(pw) {
+  fetch("data/report.enc.json").then(r => r.ok ? r.json() : null).then(pkg => {
+    if (!pkg || !pkg.ct) return;
+    const b = $("btnReport");
+    b.style.display = "";
+    b.onclick = async () => {
+      try {
+        const bytes = b64(await decrypt(pkg, pw));
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+        a.download = "WRIA13_Outreach_Report.xlsx";
+        document.body.appendChild(a); a.click(); a.remove();
+        $("moreMenu").hidden = true;
+      } catch (e) { alert("The report could not be opened."); }
+    };
+  }).catch(() => {});
+}
 async function decrypt(pkg, pass) {
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
   const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(pkg.salt), iterations: pkg.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
@@ -1160,7 +1310,7 @@ async function decrypt(pkg, pass) {
 fetch("data/parcels.geojson").then(r => r.json()).then(pkg => {
   if (!pkg.ct) { start(pkg); return; }
   $("lock").style.display = "flex";
-  const go = async () => { try { start(await decrypt(pkg, $("pw").value)); } catch (e) { $("lockmsg").textContent = "That passphrase did not work."; } };
+  const go = async () => { try { const pw = $("pw").value; const d = await decrypt(pkg, pw); setupReport(pw); start(d); } catch (e) { $("lockmsg").textContent = "That passphrase did not work."; } };
   $("showpw").onchange = e => { $("pw").type = e.target.checked ? "text" : "password"; };
   $("copyMail").onclick = () => { try { navigator.clipboard.writeText("gis@spsseg.org"); $("copyMail").textContent = "Copied"; } catch (e) {} };
   $("pw").focus();
