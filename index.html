@@ -559,6 +559,70 @@ function rawRows(p) {
     mrow("  Right bank", p.m_front_r == null ? null : f0(p.m_front_r) + " ft", null, L, "outreach") +
     mrow("Minimum riparian buffer", p.m_rip_buf == null ? null : p.m_rip_buf + " ft", null, L, "info only");
 }
+
+/* ---- Neighbors ---- */
+const NB = {}, NBR = { layer: null };
+function ringsOf(f) {
+  const g = f && f.geometry; if (!g) return [];
+  return g.type === "Polygon" ? g.coordinates : g.type === "MultiPolygon" ? [].concat.apply([], g.coordinates) : [];
+}
+function geomFor(id) { return fullGeo[id] || feat[id]; }
+const KX = Math.cos(46.9 * Math.PI / 180) * 111320, KY = 110540;
+function prep(id) {
+  const r = ringsOf(geomFor(id)).map(rg => rg.map(c => [c[0] * KX, c[1] * KY]));
+  let x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18;
+  r.forEach(rg => rg.forEach(c => { if (c[0] < x0) x0 = c[0]; if (c[0] > x1) x1 = c[0]; if (c[1] < y0) y0 = c[1]; if (c[1] > y1) y1 = c[1]; }));
+  return { r, b: [x0, y0, x1, y1] };
+}
+function segDist(p, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy;
+  let t = l ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l : 0; t = Math.max(0, Math.min(1, t));
+  const x = a[0] + t * dx - p[0], y = a[1] + t * dy - p[1]; return Math.sqrt(x * x + y * y);
+}
+function nearRings(A, B, tol) {
+  for (const ra of A) for (const p of ra) for (const rb of B) for (let i = 0; i < rb.length - 1; i++) if (segDist(p, rb[i], rb[i + 1]) < tol) return true;
+  return false;
+}
+function neighborsOf(id) {
+  if (NB[id]) return NB[id];
+  const T = 3, a = prep(id), out = [];
+  if (!a.r.length) return (NB[id] = out);
+  Object.keys(feat).forEach(o => {
+    if (o === id) return;
+    const b = prep(o);
+    if (!b.r.length || b.b[0] > a.b[2] + T || b.b[2] < a.b[0] - T || b.b[1] > a.b[3] + T || b.b[3] < a.b[1] - T) return;
+    if (nearRings(a.r, b.r, T) || nearRings(b.r, a.r, T)) out.push(o);
+  });
+  return (NB[id] = out);
+}
+function unrankedTouching(id) {
+  const og = NBR.other; if (!og) return null;
+  const T = 3, a = prep(id); if (!a.r.length) return 0;
+  let n = 0;
+  og.forEach(o => { if (o.b[0] > a.b[2] + T || o.b[2] < a.b[0] - T || o.b[1] > a.b[3] + T || o.b[3] < a.b[1] - T) return; if (nearRings(a.r, o.r, T)) n++; });
+  return n;
+}
+function nbHtml(p) {
+  const ids = neighborsOf(p.ParcelID), ps = ids.map(i => P(feat[i])).sort((x, y) => (rank(x) || 1e9) - (rank(y) || 1e9));
+  const hi = ps.filter(q => rank(q) && pct(q) >= 66.7).length, owners = new Set(ps.map(q => q.Owner).filter(Boolean)), same = ps.filter(q => q.Owner && q.Owner === p.Owner).length;
+  const all = [p].concat(ps), sum = f => all.reduce((s, q) => s + (+q[f] || 0), 0);
+  let h = '<div class="scorecard"><div class="big"><div><div class="n">' + ps.length + '</div><div class="of">parcels touch this one</div></div><div><div><b>' + hi + '</b> in the top third</div><div class="mut">' + owners.size + " other owner" + (owners.size === 1 ? "" : "s") + "</div></div></div></div>";
+  h += "<h3>This parcel and its neighbors together</h3>" + drow("CMZ acres", num(sum("Ac_CMZ"), 1)) + drow("Treeless acres", num(sum("m_ac_tl_near") + sum("m_ac_tl_far"), 1)) + drow("Tree acres", num(sum("m_ac_tree_near") + sum("m_ac_tree_far"), 1)) +
+    drow("Disconnected acres", num(sum("m_ac_disc"), 1)) + (all.some(q => q.m_front != null) ? drow("River frontage", num(sum("m_front"), 0).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + " ft") : "");
+  if (same) h += '<p class="mut" style="margin-top:8px">' + same + " of the touching parcels belong to the same owner.</p>";
+  h += "<h3>Touching parcels</h3>" + (ps.length ? ps.map(q => '<button class="item nbi" data-id="' + esc(q.ParcelID) + '" style="grid-template-columns:30px 1fr auto"><span class="rk">' + (rank(q) || "") + '</span><span class="nm">' + esc(q.Owner || q.ParcelID) + '</span><span class="sc">' +
+    (rank(q) ? '<i class="dot" style="background:' + pcol(q) + '"></i>' + num(pct(q), 0) : '<span class="mut">n/r</span>') + '</span><span class="sub">' + esc(q.ParcelID) + " · " + num(q.Ac_CMZ, 1) + " ac" + (q.Owner && q.Owner === p.Owner ? " · same owner" : "") + "</span></button>").join("") : '<p class="mut">No other ranked parcels touch this one.</p>');
+  const u = unrankedTouching(p.ParcelID);
+  h += '<p class="mut" style="margin-top:10px">' + (u ? u + " more touching parcel" + (u === 1 ? "" : "s") + " (public land, trusts or parcels outside the scored set) are not listed. " : "") + "Parcels count as touching when their boundaries are within about 3 meters.</p>";
+  return h;
+}
+function drawNbr(p) {
+  if (NBR.layer) { map.removeLayer(NBR.layer); NBR.layer = null; }
+  if (tab !== "nb" || !p) return;
+  const fs = neighborsOf(p.ParcelID).map(i => fullGeo[i] || feat[i]).filter(Boolean);
+  if (!fs.length) return;
+  NBR.layer = L.geoJSON({ type: "FeatureCollection", features: fs }, { style: { color: "#ff9f1c", weight: 3, fill: false }, interactive: false, smoothFactor: 0 }).addTo(map);
+}
 function ownerDetail() {
   const box = $("detail"), ps = data.features.map(P).filter(p => okey(p) === ownerSel).sort((a, b) => (rank(a) || 1e9) - (rank(b) || 1e9));
   const sum = k => ps.reduce((s, p) => s + (p[k] || 0), 0), ac = sum("Ac_CMZ");
@@ -579,6 +643,7 @@ function selectOwner(key, zoom) {
 }
 function renderDetail() {
   const box = $("detail");
+  if (NBR.layer && (!sel || tab !== "nb")) { map.removeLayer(NBR.layer); NBR.layer = null; }
   if (!sel && ownerSel) { ownerDetail(); return; }
   const f = feat[sel]; if (!f) { box.classList.remove("on"); document.body.classList.remove("hasdetail"); return; }
   const p = P(f), r = rank(p), x = pct(p);
@@ -586,7 +651,7 @@ function renderDetail() {
   const rows = layerRows(p), isSaved = saved.indexOf(p.ParcelID) >= 0;
   let h = '<div class="detail-head"><h2>' + esc(p.Owner || "Parcel " + p.ParcelID) + "</h2><p>" + (p.Owner ? "Parcel " + esc(p.ParcelID) + " · " : "") + num(p.Ac_CMZ, 1) + " acres in the CMZ" + (p.CurUse ? " · " + esc(p.CurUse) : "") + "</p>" +
     '<div class="dctl"><button class="ib" id="dStar" aria-label="Save" style="color:' + (isSaved ? "#e0a526" : "#8a98a4") + '">' + (isSaved ? "★" : "☆") + '</button><button class="ib" id="dPrev" aria-label="Previous">&#8249;</button><button class="ib" id="dNext" aria-label="Next">&#8250;</button><button class="ib" id="dClose" aria-label="Close">&#10005;</button></div></div>';
-  h += '<div class="tabs" role="tablist">' + [["ov", "Overview"], ["sc", "Score"], ["me", "Metrics"], ["nt", "Notes"]].map(t => '<button class="tab" role="tab" data-t="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + (t[0] === "nt" && hasNote(p.ParcelID) ? " •" : "") + "</button>").join("") + "</div>";
+  h += '<div class="tabs" role="tablist">' + [["ov", "Overview"], ["sc", "Score"], ["me", "Metrics"], ["nb", "Neighbors"], ["nt", "Notes"]].map(t => '<button class="tab" role="tab" data-t="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + (t[0] === "nt" && hasNote(p.ParcelID) ? " •" : "") + "</button>").join("") + "</div>";
   h += '<div class="detail-body">';
   if (tab === "ov" || tab === "sc") {
     h += '<div class="scorecard"><div class="big"><div><div class="n">' + num(p["Score_" + code], 2) + '</div><div class="of">of 5, scheme ' + code + "</div></div><div>" +
@@ -611,6 +676,8 @@ function renderDetail() {
     }
   } else if (tab === "me") {
     h += "<h3>Measured values</h3>" + rawRows(p);
+  } else if (tab === "nb") {
+    h += nbHtml(p);
   } else {
     const sv = status[p.ParcelID] || {};
     h += "<h3>Outreach status</h3><div class='stbox'><label>Status <select id='stPick'><option value=''>Not set</option>" + STATUS.map(s => "<option" + (sv.s === s ? " selected" : "") + ">" + s + "</option>").join("") + "</select></label><label>Date <input type='date' id='stDate' value='" + esc(sv.d || "") + "'></label><label>By <input type='text' id='stBy' placeholder='Initials' value='" + esc(sv.b || WHO.v) + "'></label></div>";
@@ -624,6 +691,8 @@ function renderDetail() {
   h += "</div>";
   box.innerHTML = h; box.classList.add("on"); document.body.classList.add("hasdetail");
   document.querySelectorAll(".tab").forEach(b => b.onclick = () => { tab = b.dataset.t; renderDetail(); });
+  box.querySelectorAll(".nbi").forEach(b => b.onclick = () => select(b.dataset.id, true, true));
+  drawNbr(p);
   $("dClose").onclick = () => { sel = null; ownerSel = null; renderDetail(); drawStyle(); renderList(); };
   $("dStar").onclick = () => { const i = saved.indexOf(p.ParcelID); if (i < 0) saved.push(p.ParcelID); else saved.splice(i, 1); store("w13_saved", saved); touch("saved"); renderDetail(); renderList(); };
   const step = d => { const ids = view.map(v => v.ParcelID), i = ids.indexOf(sel), n = ids[i + d]; if (n) select(n, true); };
@@ -858,6 +927,8 @@ function loadOverlays() {
   fetch("data/overlays.geojson").then(r => r.json()).then(g => {
     const FULL = "Full parcel boundaries";
     g.features.filter(f => f.properties.layer === FULL).forEach(f => { fullGeo[f.properties.ParcelID] = f; });
+    Object.keys(NB).forEach(k => delete NB[k]);
+    NBR.other = g.features.filter(f => f.properties.layer === "Other parcels").map(f => { const r = ringsOf(f).map(rg => rg.map(c => [c[0] * KX, c[1] * KY])); let x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18; r.forEach(rg => rg.forEach(c => { if (c[0] < x0) x0 = c[0]; if (c[0] > x1) x1 = c[0]; if (c[1] < y0) y0 = c[1]; if (c[1] > y1) y1 = c[1]; })); return { r, b: [x0, y0, x1, y1] }; });
     [...new Set(g.features.map(f => f.properties.layer))].forEach(nm => {
       const lyr = L.geoJSON({ type: "FeatureCollection", features: g.features.filter(f => f.properties.layer === nm).map(smoothFeat) },
         { smoothFactor: 0, style: () => OV_STYLE[nm] || { color: "#888888", weight: 1, fillColor: "#888888", fillOpacity: 0.35 }, interactive: false });
@@ -872,6 +943,13 @@ function loadOverlays() {
 /* ---- Live weights ---- */
 const CW = {}, ORIG = {};
 function wParams() { const m = data.metadata && data.metadata.params && data.metadata.params[code]; return m && m.weights ? m.weights : null; }
+function renumber() {
+  Object.keys(SCHEMES).forEach(c => {
+    const a = data.features.map(f => f.properties).filter(q => q["Rank_" + c] != null).sort((x, y) => x["Rank_" + c] - y["Rank_" + c]);
+    const n = a.length;
+    a.forEach((q, i) => { q["Rank_" + c] = i + 1; q["Pctl_" + c] = n > 1 ? 100 * (n - i - 1) / (n - 1) : 100; });
+  });
+}
 function snapOrig() { Object.keys(SCHEMES).forEach(c => { ORIG[c] = {}; data.features.forEach(f => { const q = f.properties; ORIG[c][q.ParcelID] = [q["Score_" + c], q["Rank_" + c], q["Pctl_" + c]]; }); }); }
 function recompute(c) {
   const w = CW[c] || (data.metadata.params[c] || {}).weights, o = ORIG[c];
@@ -924,7 +1002,7 @@ function wtApply() { drawStyle(); renderList(); renderDetail(); $("btnWts").clas
 $("btnWts").onclick = () => { const c = $("wtPanel"), on = !c.classList.contains("on"); c.classList.toggle("on", on); $("btnWts").setAttribute("aria-pressed", on); if (on) { $("optsPanel").classList.remove("on"); $("btnOpts").setAttribute("aria-pressed", false); wtRender(); } };
 function start(g) {
   fsInit();
-  data = g; snapOrig(); $("lock").style.display = "none";
+  data = g; renumber(); snapOrig(); $("lock").style.display = "none";
   g.features.forEach(f => feat[P(f).ParcelID] = f);
   if (g.metadata && g.metadata.test) $("banner").style.display = "block";
   const hasOwner = g.features.some(f => P(f).Owner);
