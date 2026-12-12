@@ -296,10 +296,60 @@ input.tg:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .dtier{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;vertical-align:1px}
 .tt2 th{position:sticky;top:0;background:#fff;z-index:1;white-space:nowrap}
 .tt2 td{white-space:nowrap;padding:5px 8px}
-.tt2 td.own{white-space:normal;min-width:180px}
+.tt2 td.own{max-width:230px}
+.tt2 .own2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.tt2 .pid{font-size:11px;color:#7a8891}
+.tt2 .num{text-align:right;font-variant-numeric:tabular-nums}
+.tt2 td.cur{background:#f1f6fb}
+.tt2 tbody tr:hover{background:#eef4fa;cursor:pointer}
+.tbar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0 0 6px}
 .tcomp{display:inline-flex;align-items:center;gap:3px;margin-right:6px;font-size:11px;color:#6b7a84}
 .tcomp.on{color:#123a6b;font-weight:700}
 .fbadge{display:inline-block;margin-right:4px;padding:1px 6px;border-radius:999px;background:#e6f4ea;color:#1e5a32;font-size:11px}
+.modal.wide .box{max-width:min(1400px,96vw);height:92vh}
+.modal.wide .mb{display:flex;flex-direction:column;overflow:hidden;padding-bottom:12px}
+.ttool{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.ttool input[type=search]:focus{outline:none;border-color:#8fb0e6;box-shadow:0 0 0 3px rgba(31,79,168,.12)}
+.ttool input[type=search]{flex:1;min-width:220px;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font:inherit;font-size:.86rem}
+.tpills{display:flex;gap:4px}.tpill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;color:#33424b}
+.tpill b{margin-left:3px;font-weight:700}.tpill.on.t1{background:#1e7d3a;color:#fff;border-color:#1e7d3a}.tpill.on.t2{background:#8fd19e;border-color:#8fd19e}.tpill.on.t3{background:#ffe08a;border-color:#ffe08a}.tpill.on.t4{background:#c9d3d9;border-color:#c9d3d9}
+.tcnt{font-size:12px}.tlegend{font-size:11.5px;margin:0 0 8px;line-height:1.7}
+.twrap{flex:1;overflow:auto;border:1px solid var(--line);border-radius:10px}
+table.tt3{border-collapse:separate;border-spacing:0;font-size:.83rem;width:max-content;min-width:100%}
+.tt3 th{position:sticky;top:0;z-index:3;background:#f7f9fb;color:#55656f;font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;font-weight:700;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;text-align:left}
+.tt3 th.num,.tt3 td.num{text-align:right;font-variant-numeric:tabular-nums}
+.tt3 td{padding:6px 10px;border-bottom:1px solid #eef1f3;white-space:nowrap;background:#fff}
+.tt3 .stk{position:sticky;z-index:2}.tt3 th.stk{z-index:4}
+.tt3 .s0{left:0;min-width:54px}.tt3 .s1{left:54px;min-width:48px}.tt3 .s2{left:102px;min-width:250px;max-width:250px;box-shadow:1px 0 0 var(--line)}
+.twrap.scx .tt3 .s2{box-shadow:6px 0 8px -6px rgba(16,32,43,.25)}
+.twrap.scy .tt3 th{box-shadow:0 6px 8px -6px rgba(16,32,43,.2)}
+.tt3 tbody tr.r:hover td{background:#eef5fc;cursor:pointer}
+.tt3 .own2{display:flex;align-items:center;min-width:0;font-weight:600;color:#1d2a33}.tt3 .onm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.tt3 .mown{flex:none}
+.tt3 .pid{font-size:11px;color:#7a8891;overflow:hidden;text-overflow:ellipsis}
+.tt3 .mown{margin-left:6px;font-size:10.5px;font-weight:700;color:#1f4fa8;background:#e8effc;border-radius:999px;padding:1px 6px}
+.tt3 td.tc,.tt3 th.cur{text-align:center}.tt3 td.cur,.tt3 th.cur{background:#f1f6fb}
+.tt3 .tdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#c9d3d9}
+.tt3 .bsch{font-size:11px;color:#6b7a84;margin-left:2px}
+.tt3 .pbar{display:inline-block;width:42px;height:6px;border-radius:3px;background:#eef1f3;margin-right:7px;vertical-align:middle;overflow:hidden}.tt3 .pbar i{display:block;height:100%}
+.tt3 td.dbar{position:relative;min-width:84px}.tt3 td.dbar i{position:absolute;right:8px;top:50%;height:16px;transform:translateY(-50%);background:linear-gradient(90deg,rgba(31,79,168,.06),rgba(31,79,168,.16));border-radius:4px;max-width:calc(100% - 16px)}.tt3 td.dbar span{position:relative}
+.tt3 .sig{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:5px;font-size:10.5px;font-weight:800;margin-right:3px;color:#fff}
+.sig.sP{background:#efe8fb;color:#5b3aa6!important}.sig.sG{background:#e3f3f5;color:#1f6f7a!important}.sig.sF{background:#e6eefc;color:#1f4fa8!important}.sig.sC{background:#fbf1de;color:#8a5d12!important}.sig.sS{background:#e3f5ec;color:#17784f!important}
+.tlegend .sig{display:inline-flex;width:16px;height:16px;border-radius:4px;font-size:10px;font-weight:800;color:#fff;align-items:center;justify-content:center;margin:0 2px 0 6px}
+.tt3 tr.tgrp td{position:sticky;left:0;background:#fbfcfd;padding:10px 12px 6px;border-bottom:1px solid var(--line)}
+.tt3 .tgl{display:inline-block;font-weight:800;font-size:12px;border-radius:6px;padding:2px 8px;margin-right:10px}.tgl.t1{background:#1e7d3a;color:#fff}.tgl.t2{background:#8fd19e;color:#123}.tgl.t3{background:#ffe08a;color:#123}.tgl.t4{background:#c9d3d9;color:#123}.tgl.t0{background:#eef1f3;color:#445}
+.pm.good i{background:#1f4fa8}.mpts{font-size:11px;font-weight:600;color:#6b7a84;margin-left:4px}
+.mctx{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.mctx>summary{cursor:pointer;font-weight:700;font-size:.86rem;color:var(--brand-ink);list-style:revert}
+.hgt{display:flex;flex-direction:column;gap:4px;margin:4px 6px 2px}.hb{display:grid;grid-template-columns:82px 1fr 56px;gap:8px;align-items:center;font-size:.82rem}
+.hl{color:#55656f}.ht{height:12px;background:#eef1f3;border-radius:4px;overflow:hidden}.ht i{display:block;height:100%;border-radius:4px}.hv{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.hgt i.act,.hgk i.act{background:#1593c6}.hgt i.conn,.hgk i.conn{background:#8fdcf5}.hgt i.disc,.hgk i.disc{background:#1f4fa8}.hgt i.terr,.hgk i.terr{background:#c9b28a}
+.hgk{font-size:11.5px;margin:4px 6px 0}.hgk i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 8px;vertical-align:-1px}
+.msup{margin:16px 0 0;padding:6px 8px;border-radius:6px;background:#eef3f8;color:var(--brand-ink);font-weight:800;font-size:.8rem;letter-spacing:.02em}.msup span{font-weight:500;color:#6b7a84;margin-left:4px}
+.msup:first-of-type{margin-top:6px}
+.rtg{display:inline-grid;grid-template-columns:30px 48px;gap:6px;align-items:center;justify-items:center}
+.rtt{width:30px;display:flex;justify-content:center}
+.pslug{display:inline-block;min-width:44px;text-align:center;border-radius:999px;padding:2px 7px;font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.lhead{display:grid;grid-template-columns:28px 1fr auto;column-gap:8px;padding:4px 22px 0 14px;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#8a98a4}
+.lhead .rtg{justify-items:center}
 </style>
 </head>
 <body>
@@ -331,12 +381,13 @@ input.tg:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
       <button class="chip2" id="fToggle" aria-pressed="false">Filters <span class="n" id="fN" hidden>0</span></button>
       <button class="chip2" id="slBtn" aria-pressed="false">&#9733; Saved <span class="n" id="slN">0</span></button>
       <button class="chip2" id="ntBtn" aria-pressed="false">Notes <span class="n" id="ntN">0</span></button>
-      <select id="sortSel" aria-label="Sort"><option value="or">Outreach order</option><option value="rank">Best rank first</option><option value="feas">Most feasible first</option><option value="ac">Largest first</option><option value="own">Owner A to Z</option></select>
+      <select id="sortSel" aria-label="Sort"><option value="rank">Best rank first</option><option value="or">Outreach order</option><option value="feas">Most feasible first</option><option value="ac">Largest first</option><option value="own">Owner A to Z</option></select>
     </div>
     <div class="legend" id="legend"></div>
   </div>
   <div class="rcbar" id="rcBar" hidden><span>Moves from the original ranking</span><label>Rank changes<input type="checkbox" class="tg" id="rcTg" checked></label></div>
   <div class="fchips" id="fchips"></div>
+  <div class="lhead" aria-hidden="true"><span style="text-align:right">#</span><span>Owner</span><span class="rtg"><span>Tier</span><span>Pctl</span></span></div>
   <div id="list"></div>
   <div class="fpanel" id="fpanel" role="dialog" aria-label="Filters"></div>
 </div>
@@ -605,7 +656,7 @@ function showSelOutline() {
 let ownerSel = null;
 let data = null, layer = null, code = "A2", sel = null, tab = "ov", view = [];
 const byId = {}, feat = {};
-const st = { fish: false, nriv: false, ntrib: false, pn: false, stat: [], group: false, q: "", minMs: 0, minAc: 0, hi: [], river: false, fw: false, clu: false, multi: false, tier: [], hideNR: false, sl: false, nt: false, sort: "or" };
+const st = { fish: false, nriv: false, ntrib: false, pn: false, stat: [], group: false, q: "", minMs: 0, minAc: 0, hi: [], river: false, fw: false, clu: false, multi: false, tier: [], hideNR: false, sl: false, nt: false, sort: "rank" };
 
 function P(f) { return f.properties; }
 function pct(p) { return p["Pctl_" + code]; }
@@ -704,6 +755,9 @@ const MINFO = {
   m_hyd_ff: { n: "Soil flooding frequency", u: "", d: 1, hi: true, t: "NRCS flooding frequency of the soils in the parcel's CMZ part, averaged: None or rare 1, Occasional 3, Frequent 5. More frequent flooding scores higher." },
   m_rem_mean: { n: "Low ground (mean REM)", u: " ft", d: 1, hi: false, t: "Average height of the CMZ ground above the river water surface. Lower ground is more floodplain like, so a lower value scores higher." },
   m_rem_ratio: { n: "Share of CMZ below Q2", u: "%", mult: 100, d: 0, hi: false, t: "Share of the parcel's CMZ that is lower than the Q2 flood height (9 ft above the river). Used for the first screen and, when weighted, scored lower is better." },
+  m_w3: { n: "Valley width below 3 ft", u: " ft", d: 0, t: "Width of ground less than 3 ft above the river, averaged over the river stations the parcel touches; roughly the active channel width. Context only." },
+  m_w6: { n: "Valley width below 6 ft", u: " ft", d: 0, t: "Width of ground less than 6 ft above the river, averaged over the river stations the parcel touches. Context only." },
+  m_cmzw: { n: "CMZ width", u: " ft", d: 0, t: "Width of the channel migration zone, averaged over the river stations the parcel touches. Context only." },
   m_w9: { n: "Valley width below 9 ft", u: " ft", d: 0, hi: true, t: "Width of valley floor lower than 9 ft above the river, averaged over the river stations the parcel touches. A wide low valley has more floodplain to reconnect." },
   m_ac_disc: { n: "Disconnected acres", u: " ac", d: 1, hi: true, t: "Acres of the parcel's CMZ at or above 9 ft above the river (Q2). Ground that is cut off from the river and could be reconnected." },
   m_junc_dist: { n: "Distance along the river to a junction", u: " ft", d: 0, hi: false, t: "Distance along the active channel from the parcel's nearest stretch of river to the nearest tributary junction." },
@@ -906,11 +960,22 @@ function hoverWire(root) {
 function useTxt(p) { const v = p.CurUse; if (v == null || v === "") return ""; const s = String(v).trim(); if (/^(n|no|false|0)$/i.test(s)) return ""; if (/^(y|yes|true|1)$/i.test(s)) return "Current use program"; return s; }
 function ord(x) { if (x == null || isNaN(x)) return ""; const n = Math.round(x), t = n % 100; return n + ((t > 10 && t < 14) ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th")); }
 function tierShort(p, c) { const t = p["Tier_" + (c || code)]; const m = t && /^Tier (\d)/.exec(t); return m ? "T" + m[1] : null; }
+function isExcl(p) { return p.Excluded === 1 || p.Tier_B === "Excluded" || p["Tier_" + code] === "Excluded"; }
+function exReason(p) {
+  const o = String(p.Owner || "").toUpperCase(), u = String(p.CurUse || "").toUpperCase();
+  if (/ROAD|STREET|HWY|HIGHWAY|R\/W|RIGHT OF WAY/.test(o + " " + u)) return "Road right of way.";
+  if (/RAILROAD|RAILWAY|\bRR\b|RAIL/.test(o)) return "Rail corridor.";
+  if (/COUNTY|CITY OF|STATE OF|WASHINGTON STATE|DEPARTMENT|DNR|WDFW|PORT OF|UNITED STATES|SCHOOL DIST/.test(o)) return "Public agency land.";
+  if (/LAND TRUST|CONSERVANCY|NATURE|CENTER FOR NATURAL LANDS/.test(o)) return "Conservation land.";
+  return "Left out of scoring.";
+}
 function pts100(p, c) { const s = p["Score_" + (c || code)]; return s == null ? null : s / 5 * 100; }
 function rankTag(q, c) {
   c = c || code; const x = q["Pctl_" + c], ts = tierShort(q, c);
   if (q["Rank_" + c] == null) return '<span class="mut">not ranked</span>';
-  return (ts ? '<span class="tier t' + ts.slice(1) + '">' + ts + "</span>" : "") + '<i class="dot" style="background:' + BANDS[band(x)][1] + '"></i>' + ord(x);
+  // fixed columns: tier chip (or an empty slot) then the percentile in a slug tinted by its score band
+  const b = band(x), fg = b <= 1 ? "#fff" : "#1d2a33";
+  return '<span class="rtg"><span class="rtt">' + (ts ? '<span class="tier t' + ts.slice(1) + '">' + ts + "</span>" : "") + '</span><span class="pslug" style="background:' + BANDS[b][1] + ";color:" + fg + '">' + ord(x) + "</span></span>";
 }
 function tierOf(p) { return p["Tier_" + code] || null; }
 function tierChip(p) {
@@ -1057,50 +1122,108 @@ function metricInfo(f, lk, p) {
   }
   return { title: I.n, html: h + src };
 }
+let ME_CTX_OPEN = false;
+document.addEventListener("toggle", e => { if (e.target && e.target.classList && e.target.classList.contains("mctx")) ME_CTX_OPEN = e.target.open; }, true);
 function rawRows(p) {
-  const L = layerRows(p), f0 = n => num(n, 0).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  const used = lk => !!(lk && L.find(r => r.k === lk));
+  const L = REV.on ? [] : layerRows(p), f0 = n => num(n, 0).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   ensureDerived();
-  const R = (label, v, lk, sub, f, ik) => { if (v === null || v === undefined || v === "" || v === "n/a") return "";
-    const pv = f && p[f] != null ? pctOfVal(f, p[f]) : null;
-    const lowGood = used(lk) && f && (f === "m_rem_mean" || f === "m_junc_dist" || f === "m_junc_path" || f === "m_rem_ratio" || (f === "m_temp_mean" && !tempHi(code)));
-    return '<div class="mr m4' + (used(lk) ? " on" : "") + (sub ? " sub" : "") + '"><span class="k">' + label + '</span><span class="v">' + v + (lowGood ? ' <span class="dn" title="Lower values score higher in this scheme">\u2193</span>' : "") + "</span>" +
-      (pv != null ? '<span class="pm" title="Higher than ' + num(pv, 0) + '% of parcels"><i style="width:' + Math.max(3, pv) + '%"></i></span>' : '<span></span>') +
-      ((ik || f) ? '<button class="ibtn mib" type="button" data-mi="' + (ik || f) + '" data-lk="' + (lk || "") + '" aria-label="About this measure">i</button>' : "<span></span>") + "</div>"; };
-  const G = (title, body) => body ? '<div class="mgrp">' + title + "</div>" + body : "";
   const pc = v => v == null ? null : num(v, 0) + "%";
+  const LOWF = ["m_hyd_pct", "m_hyd_ff", "m_wet", "m_rem_mean", "m_rem_ratio", "m_w9"];
+  // one row: label, value, a bar, the i button. Scored rows get a bar from the parcel's points on that measure (longer is
+  // always better for this scheme); context rows get a grey bar of where the value sits among all parcels
+  const R = (label, v, f, o) => { o = o || {}; if (v === null || v === undefined || v === "" || v === "n/a") return "";
+    let bar = "<span></span>";
+    if (o.s != null) bar = '<span class="pm good" title="' + num(o.s / 5 * 100, 0) + '% of the points for this measure"><i style="width:' + Math.max(3, o.s / 5 * 100) + '%"></i></span>';
+    else if (f && p[f] != null) { const pv = pctOfVal(f, p[f]); if (pv != null) bar = '<span class="pm" title="Higher than ' + num(pv, 0) + '% of parcels"><i style="width:' + Math.max(3, pv) + '%"></i></span>'; }
+    return '<div class="mr m4' + (o.s != null || o.on ? " on" : "") + (o.sub ? " sub" : "") + '"><span class="k">' + label + '</span><span class="v">' + v + (o.pts != null ? ' <span class="mpts">' + num(o.pts, 1) + "/" + num(o.w, 0) + "</span>" : "") + "</span>" + bar +
+      ((o.ik || f) ? '<button class="ibtn mib" type="button" data-mi="' + (o.ik || f) + '" data-lk="' + (o.lk || "") + '" aria-label="About this measure">i</button>' : "<span></span>") + "</div>"; };
+  const G = (title, body) => body ? '<div class="mgrp">' + title + "</div>" + body : "";
+  // every measure once: key, label, formatted value, field, info key
+  const jp = p.m_junc_path != null ? p.m_junc_path : p.m_junc_dist;
+  const V = {
+    mat_near: ["Functional riparian cover (60 ft and up)", p.m_mat60_near == null ? null : num(p.m_mat60_near, 1) + " ac", "m_mat60_near"],
+    tree_near: ["Tree acres", num(p.m_ac_tree_near, 1), "m_ac_tree_near"],
+    tl_near: ["Treeless acres", num(p.m_ac_tl_near, 1), "m_ac_tl_near"],
+    intact: ["Intactness, within 100 ft", p.m_near_treed == null ? "no near river zone" : pc(p.m_near_treed), "m_near_treed"],
+    gaps: ["Riparian gaps, within 100 ft", p.m_near_gap == null ? "no near river zone" : pc(p.m_near_gap), "m_near_gap"],
+    tree_far: ["Tree acres", num(p.m_ac_tree_far, 1), "m_ac_tree_far"],
+    tl_far: ["Treeless acres", num(p.m_ac_tl_far, 1), "m_ac_tl_far"],
+    disc: ["Disconnected acres", num(p.m_ac_disc, 1), "m_ac_disc"],
+    junc: ["Distance to a junction", jp == null ? null : f0(jp) + " ft" + (jp === 0 && tribThrough(p) ? " (tributary runs through)" : ""), p.m_junc_path != null ? "m_junc_path" : "m_junc_dist"],
+    temp: ["Water temperature", p.m_temp_mean == null ? null : num(p.m_temp_mean, 1) + " C", "m_temp_mean"],
+    m_hyd_pct: ["Hydric soil share", pc(p.m_hyd_pct), "m_hyd_pct"], m_hyd_ff: ["Soil flooding frequency", p.m_hyd_ff == null ? null : num(p.m_hyd_ff, 1), "m_hyd_ff"],
+    m_wet: ["Wet soil rating", p.m_wet == null ? null : num(p.m_wet, 1), "m_wet"], m_rem_mean: ["Height above river (mean REM)", p.m_rem_mean == null ? null : num(p.m_rem_mean, 1) + " ft", "m_rem_mean"],
+    m_w9: ["Valley width below 9 ft", p.m_w9 == null ? null : f0(p.m_w9) + " ft", "m_w9"], m_rem_ratio: ["Share of the CMZ below the 2 year flood", pc(p.m_rem_ratio == null ? null : p.m_rem_ratio * 100), null, "m_rem_ratio"]
+  };
+  const shown = new Set();
+  let top = "";
+  if (L.length) {
+    top = '<div class="mgrp">Scored in ' + esc(SCHEMES[code].tab) + "</div>";
+    L.forEach(r => {
+      if (r.k === "low") {
+        top += R("Floodplain setting <span class=\"mut\" style=\"font-weight:400\">(soils, low ground, valley width)</span>", "\u00a0", null, { s: r.s, pts: r.pts, w: r.w, lk: "low" });
+        const subs = LOWF.filter(f => p["c" + code + "_" + f] != null);
+        subs.forEach(f => { shown.add(f); const v = V[f]; top += R(v[0], v[1] == null ? "n/a" : v[1], v[2], { s: p["c" + code + "_" + f], sub: true, lk: "low", ik: v[3] }); });
+        return;
+      }
+      const v = V[r.k]; if (!v) return; shown.add(r.k);
+      top += R(v[0], v[1] == null ? "n/a" : v[1], v[2], { s: r.s, pts: r.pts, w: r.w, lk: r.k, ik: v[3] });
+    });
+    top = '<p class="mut" style="margin:0 0 2px">Bars in this section show how many of the points for each measure the parcel earns, so a longer bar is always better for this scheme. Points are out of each measure\'s weight.</p>' + top;
+  }
+  const usedK = new Set(L.map(r => r.k)); if (usedK.has("low")) ["m_hyd_pct", "m_hyd_ff", "m_wet", "m_rem_mean", "m_w9"].forEach(f => usedK.add(f));
+  const C = k => V[k] ? R(V[k][0], V[k][1], V[k][2], { ik: V[k][3], on: usedK.has(k), lk: usedK.has(k) ? (LOWF.indexOf(k) >= 0 ? "low" : k) : "" }) : "";
+  const own = okey(p), oac = data.features.map(P).filter(q => okey(q) === own).reduce((a, q) => a + (q.Ac_CMZ || 0), 0), on_ = OWNN[own] || 1;
+  // ground by height above the river: from the 2 year flood share and the disconnected acres stored at each ceiling
+  let hgt = "";
+  if (p.m_disc12 != null && p.m_disc25 != null && p.Ac_CMZ) {
+    const ceil = discRun() || 15, cls = (lo) => lo < ceil ? "disc" : "terr";
+    const tot = p.m_ac_rem != null ? p.m_ac_rem : p.Ac_CMZ;
+    const b9 = p.m_ac_b9 != null ? p.m_ac_b9 : (p.m_rem_ratio != null ? p.m_rem_ratio * tot : null);
+    const d12 = p.m_disc12, d15 = p.m_disc15, d20 = p.m_disc20;
+    const chan = p.m_ac_b3 != null ? p.m_ac_b3 : p.m_ac_chan;   // active channel: the 3 ft REM channel polygon
+    const bands = (chan != null && b9 != null ? [["0 to 3 ft", chan, "act"], ["3 to 9 ft", Math.max(0, b9 - chan), "conn"]] : [["under 9 ft", b9, "conn"]])
+      .concat([["9 to 12 ft", d12, cls(9)], ["12 to 15 ft", d15 - d12, cls(12)], ["15 to 20 ft", d20 - d15, cls(15)], ["20 ft and up", b9 == null ? null : Math.max(0, tot - b9 - d20), "terr"]])
+      .filter(b => b[1] != null);
+    const mx = Math.max.apply(null, bands.map(b => b[1])) || 1;
+    hgt = '<div class="mgrp">Ground by height above the river<button class="ibtn mib" type="button" data-mi="m_ac_disc" aria-label="About this measure" style="margin-left:6px">i</button></div>' +
+      '<div class="hgt">' + bands.map(b => '<div class="hb"><span class="hl">' + b[0] + '</span><span class="ht"><i class="' + b[2] + '" style="width:' + Math.max(b[1] > 0.005 ? 2 : 0, 100 * Math.max(0, b[1]) / mx) + '%"></i></span><span class="hv">' + num(Math.max(0, b[1]), 1) + " ac</span></div>").join("") + "</div>" +
+      '<p class="mut hgk">' + (chan != null ? '<i class="act"></i>Active channel ' : "") + '<i class="conn"></i>Connected <i class="disc"></i>Disconnected (scored in B) <i class="terr"></i>Terrace</p>';
+  }
   const prof = ["050", "100", "150", "200", "250"].filter(b => p["m_f" + b] != null);
-  return (REV.on ? "" : '<p class="mut" style="margin:0 0 4px">Highlighted rows count in scheme ' + code + ". The bar shows where the parcel sits among all parcels; \u2193 marks measures where a lower value scores higher.</p>") +
-    G("Within 100 ft of the channel", R("Tree acres", num(p.m_ac_tree_near, 1), "tree_near", false, "m_ac_tree_near") +
-      R("Functional riparian cover (60 ft and up)", p.m_mat60_near == null ? null : num(p.m_mat60_near, 1) + " ac", "mat_near", false, "m_mat60_near") +
-      R("Treeless acres", num(p.m_ac_tl_near, 1), "tl_near", false, "m_ac_tl_near") +
-      R("Share treed", p.m_near_treed == null ? null : num(p.m_near_treed, 0) + "%", null, false, "m_near_treed")) +
-    G("Rest of the CMZ", R("Tree acres", num(p.m_ac_tree_far, 1), "tree_far", false, "m_ac_tree_far") + R("Treeless acres", num(p.m_ac_tl_far, 1), "tl_far", false, "m_ac_tl_far")) +
-    G("Canopy height", R("Mean canopy height", p.m_can_mean == null ? null : num(p.m_can_mean, 0) + " ft", null, false, "m_can_mean") +
-      R("Site potential tree height", p.m_spth == null ? null : num(p.m_spth, 0) + " ft", null, false, null, "m_spth") +
-      R("Canopy as share of site potential", p.m_can_mean == null || !p.m_spth ? null : num(100 * p.m_can_mean / p.m_spth, 0) + "%", null, false, "m_spth_pct")) +
-    (prof.length ? '<div class="mgrp">Forest by distance from the channel<button class="ibtn mib" type="button" data-mi="m_fband" aria-label="About this measure" style="margin-left:6px">i</button></div>' +
-      '<table class="fbt"><thead><tr><th>From channel</th><th>Forest &ge;10 ft</th><th>Functional &ge;60 ft</th></tr></thead><tbody>' +
+  const fbt = prof.length ? '<div class="mgrp">Trees and vegetation by distance from the channel<button class="ibtn mib" type="button" data-mi="m_fband" aria-label="About this measure" style="margin-left:6px">i</button></div>' +
+      '<table class="fbt"><thead><tr><th>From channel</th><th>Trees/veg &ge;10 ft</th><th>Functional &ge;60 ft</th></tr></thead><tbody>' +
       prof.map(b => { const fo = p["m_f" + b], ma = p["m_m" + b], bar = (v, c) => v == null ? "" : '<span class="fbar"><i style="width:' + Math.max(2, Math.min(100, v)) + '%;background:' + c + '"></i></span>' + num(v, 0) + "%";
-        return "<tr><td>" + (+b - 50) + " to " + (+b) + " ft</td><td>" + bar(fo, "#6f9a7a") + "</td><td>" + bar(ma, "#2f6b45") + "</td></tr>"; }).join("") + "</tbody></table>" : "") +
-    G("Floodplain", R("Disconnected acres", num(p.m_ac_disc, 1), "disc", false, "m_ac_disc") + R("Height above river (REM)", p.m_rem_mean == null ? null : num(p.m_rem_mean, 1) + " ft", "low", false, "m_rem_mean") +
-      R("Valley width below 9 ft", p.m_w9 == null ? null : f0(p.m_w9) + " ft", "low", false, "m_w9") + R("Share below Q2 (B screen)", pc(p.m_rem_ratio == null ? null : p.m_rem_ratio * 100), null, false, null, "m_rem_ratio")) +
-    G("Soils", R("Soil flooding frequency", p.m_hyd_ff == null ? null : num(p.m_hyd_ff, 1), "low", false, "m_hyd_ff") + R("Wet soil rating", p.m_wet == null ? null : num(p.m_wet, 1), "low", false, "m_wet") +
-      R("Hydric soil share", pc(p.m_hyd_pct), "low", false, "m_hyd_pct")) +
-    G("Location", (p.m_junc_path != null ? R("Distance to a junction", f0(p.m_junc_path) + " ft" + (p.m_junc_path === 0 && tribThrough(p) ? " (tributary runs through)" : ""), "junc", false, "m_junc_path") +
-        R("of which along the river", p.m_junc_dist == null ? null : f0(p.m_junc_dist) + " ft", null, true, "m_junc_dist")
-      : R("Distance to a junction", p.m_junc_dist == null ? null : f0(p.m_junc_dist) + " ft" + (tribThrough(p) ? " (tributary runs through, scored as 0)" : ""), "junc", false, "m_junc_dist")) +
-      R("Tributary inside the parcel", p.m_trib_ft == null ? null : f0(p.m_trib_ft) + " ft", null, false, "m_trib_ft") +
-      R("Distance to the nearest tributary", p.m_trib_dist == null ? null : f0(p.m_trib_dist) + " ft", null, false, "m_trib_dist") +
-      R("Fish bearing streams within 100 ft", p.m_fish_spp ? esc(p.m_fish_spp) : null, null, false, null, "m_fish_spp") +
-      R("Distance to the active channel", p.m_chan_dist == null ? null : f0(p.m_chan_dist) + " ft", null, false, "m_chan_dist") +
-      R("Side channels inside the parcel", p.m_side_ft == null ? null : f0(p.m_side_ft) + " ft", null, false, "m_side_ft") + R("Water temperature", p.m_temp_mean == null ? null : num(p.m_temp_mean, 1) + " C", "temp", false, "m_temp_mean")) +
-    G("River frontage and other", R("River frontage, both banks", p.m_front == null ? null : f0(p.m_front) + " ft", null, false, "m_front") +
-      R("\u2003Left bank", p.m_front_l == null ? null : f0(p.m_front_l) + " ft", null, true) + R("\u2003Right bank", p.m_front_r == null ? null : f0(p.m_front_r) + " ft", null, true) +
-      R("Narrowest riparian buffer (NAIP digitized)", p.m_rip_buf == null ? null : f0(p.m_rip_buf) + " ft", null, false, "m_rip_buf") +
-      R("Share in the FEMA floodway", pc(p.Floodway_Pct), null, false, "Floodway_Pct") + R("Impervious share (flag only)", pc(p.m_imp_pct), null, false, "m_imp_pct"));
+        return "<tr><td>" + (+b - 50) + " to " + (+b) + " ft</td><td>" + bar(fo, "#6f9a7a") + "</td><td>" + bar(ma, "#2f6b45") + "</td></tr>"; }).join("") + "</tbody></table>" : "";
+  const front = p.m_front == null ? null : f0(p.m_front) + " ft" + (p.m_front_l != null && p.m_front_r != null ? (p.m_front_l > 0 && p.m_front_r > 0 ? " (both banks)" : p.m_front_r > 0 ? ", right bank" : p.m_front_l > 0 ? ", left bank" : "") : "");
+  const SH = (t, sub) => '<div class="msup">' + t + (sub ? ' <span>' + sub + "</span>" : "") + "</div>";
+  const ctx =
+    SH("Scheme A", "riparian forest, A1 and A2") +
+    G("Within 100 ft of the channel", C("mat_near") + C("tree_near") + C("tl_near") +
+      R("Intactness and riparian gaps", p.m_near_treed == null ? "no near river zone" : num(p.m_near_treed, 0) + "% treed, " + num(p.m_near_gap, 0) + "% gaps", "m_near_treed",
+        { ik: code === "A2" ? "m_near_gap" : "m_near_treed", on: usedK.has("intact") || usedK.has("gaps"), lk: usedK.has("gaps") ? "gaps" : usedK.has("intact") ? "intact" : "" })) +
+    G("Rest of the CMZ", C("tree_far") + C("tl_far")) +
+    G("Canopy height", R("Mean canopy height", p.m_can_mean == null ? null : num(p.m_can_mean, 0) + " ft", "m_can_mean") +
+      R("Site potential tree height (SPTH)", p.m_spth == null ? null : num(p.m_spth, 0) + " ft", null, { ik: "m_spth" }) +
+      R("Mean canopy as share of SPTH", p.m_can_mean == null || !p.m_spth ? null : num(100 * p.m_can_mean / p.m_spth, 0) + "%", "m_spth_pct")) + fbt +
+    SH("Scheme B", "floodplain reconnection") +
+    G("Floodplain", C("disc") + C("m_rem_mean") + C("m_rem_ratio")) + hgt +
+    G("Valley width", R("Below 3 ft", p.m_w3 == null ? null : f0(p.m_w3) + " ft", "m_w3") + R("Below 6 ft", p.m_w6 == null ? null : f0(p.m_w6) + " ft", "m_w6") +
+      R("Below 9 ft", p.m_w9 == null ? null : f0(p.m_w9) + " ft", "m_w9", { on: usedK.has("m_w9"), lk: usedK.has("m_w9") ? "low" : "" }) + R("CMZ width", p.m_cmzw == null ? null : f0(p.m_cmzw) + " ft", "m_cmzw")) +
+    G("Soils", C("m_hyd_ff") + C("m_wet") + C("m_hyd_pct")) +
+    G("Tributaries", C("junc") + (p.m_junc_path != null && p.m_junc_dist != null && Math.round(p.m_junc_dist) !== Math.round(p.m_junc_path) ? R("of which along the river", f0(p.m_junc_dist) + " ft", "m_junc_dist", { sub: true }) : "") +
+      R("Tributary inside the parcel", p.m_trib_ft == null ? null : f0(p.m_trib_ft) + " ft", "m_trib_ft") +
+      R("Distance to the nearest tributary", p.m_trib_dist == null ? null : f0(p.m_trib_dist) + " ft", "m_trib_dist") +
+      R("Side channels inside the parcel", p.m_side_ft == null ? null : f0(p.m_side_ft) + " ft", "m_side_ft")) +
+    SH("All schemes", "water, land and owner") +
+    G("Water", C("temp") + R("Distance to the active channel", p.m_chan_dist == null ? null : f0(p.m_chan_dist) + " ft", "m_chan_dist") +
+      R("Fish bearing streams within 100 ft", p.m_fish_spp ? esc(p.m_fish_spp) : null, null, { ik: "m_fish_spp" })) +
+    G("Land and owner", R("River frontage", front, "m_front") +
+      R("Narrowest riparian buffer (NAIP digitized)", p.m_rip_buf == null ? null : f0(p.m_rip_buf) + " ft", "m_rip_buf") +
+      R("Share in the FEMA floodway", pc(p.Floodway_Pct), "Floodway_Pct") + R("Impervious share (flag only)", pc(p.m_imp_pct), "m_imp_pct") +
+      R("Current use program", useTxt(p) || null) + R("Owner's CMZ acres, all parcels", on_ > 1 ? num(oac, 1) + " ac across " + on_ + " parcels" : null));
+  return ctx;
 }
-
 /* ---- Neighbors ---- */
 const NB = {}, NBR = { layer: null };
 function ringsOf(f) {
@@ -1314,7 +1437,12 @@ function renderDetail() {
     '<div class="dctl"><button class="ib" id="dStar" aria-label="Save" style="color:' + (isSaved ? "#e0a526" : "#8a98a4") + '">' + (isSaved ? "★" : "☆") + '</button><button class="ib" id="dPrev" aria-label="Previous">&#8249;</button><button class="ib" id="dNext" aria-label="Next">&#8250;</button><button class="ib" id="dClose" aria-label="Close">&#10005;</button></div></div>';
   h += '<div class="tabs" role="tablist">' + [["ov", "Overview"], ["sc", "Score"], ["me", "Metrics"], ["nb", "Neighbors"], ["nt", "Notes"]].map(t => '<button class="tab" role="tab" data-t="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + (t[0] === "nt" && hasNote(p.ParcelID) ? " •" : "") + "</button>").join("") + "</div>";
   h += '<div class="detail-body">';
-  if (tab === "ov" || tab === "sc") {
+  const exP = isExcl(p);
+  if (exP && (tab === "ov" || tab === "sc")) {
+    h += '<div class="scorecard"><div class="big"><div><div class="n sm">Excluded</div><div class="of">not scored</div></div><div><b>Public, trust or other excluded land</b><div class="mut" style="margin-top:4px">' + esc(exReason(p)) + "</div></div></div></div>" +
+      '<p class="mut" style="margin:8px 0 0">Shown so you can see who owns it and what is on it. It has no score, tier or outreach order, and it is never counted as a neighbor in outreach groups.</p>';
+  }
+  if (!exP && (tab === "ov" || tab === "sc")) {
     const tl = tierOf(p), tm = tl && /^Tier (\d)/.exec(tl);
     h += '<div class="scorecard"><div class="big"><div><div class="n' + (tm ? "" : " sm") + '">' + (tm ? "Tier " + tm[1] : (r ? ord(x) : "n/a")) + '</div><div class="of">' + (pts100(p) != null ? num(pts100(p), 1) + " of 100 points" : "scheme " + code) + "</div></div><div>" +
       (r ? '<span class="chip" style="margin-top:0"><i class="dot" style="background:' + pcol(p) + '"></i>' + BANDS[band(x)][0] + ", " + ord(x) + " percentile</span><div class='mut' style='margin-top:6px'>Rank " + r + " of " + ranked + "</div>" : "<div><b>Not ranked</b> in this scheme</div><div class='mut' style='margin-top:4px'>" + notRankedWhy(p) + "</div>") + "</div></div>";
@@ -1324,16 +1452,16 @@ function renderDetail() {
     h += "</div>";
   }
   if (tab === "ov") {
-    const top = rows.filter(c => c.pts != null).sort((a, b) => b.pts / b.w - a.pts / a.w)[0];
+    const top = exP ? null : rows.filter(c => c.pts != null).sort((a, b) => b.pts / b.w - a.pts / a.w)[0];
     if (top) h += '<p class="lead">' + strongWeak(p, rows) + "</p>";
     const avS = ["A1", "A2", "B"].filter(c => data.features.some(g => P(g)["Score_" + c] != null));
     const SNM = { A1: "Intact", A2: "Degraded", B: "Floodplain" };
-    h += '<h3>All three schemes</h3><div class="xs3">' + avS.map(c => { const t = p["Tier_" + c], m = t && /^Tier (\d)/.exec(t), x_ = p["Pctl_" + c], rk_ = p["Rank_" + c];
+    if (!exP) h += '<h3>All three schemes</h3><div class="xs3">' + avS.map(c => { const t = p["Tier_" + c], m = t && /^Tier (\d)/.exec(t), x_ = p["Pctl_" + c], rk_ = p["Rank_" + c];
       return '<button type="button" class="xc' + (c === code ? " on" : "") + '" data-c="' + c + '"><span class="xn">' + c + " " + SNM[c] + '</span><span class="xt">' + (m ? '<span class="tier t' + m[1] + '">T' + m[1] + "</span>" : '<span class="mut">n/r</span>') + "</span>" +
         '<span class="xp">' + (rk_ ? '<i class="dot" style="background:' + BANDS[band(x_)][1] + '"></i>' + ord(x_) : "not ranked") + "</span></button>"; }).join("") + "</div>";
     const hi0 = highIn(p);
-    h += '<p class="mut" style="margin:6px 0 0">' + (hi0.length ? "Top third in " + hi0.join(" and ") + ". " : "Not in the top third of any scheme. ") + SCHEME_FIT(p, hi0) + "</p>";
-    if (tierOf(p)) h += '<h3>' + esc(tierOf(p)) + " in scheme " + code + "</h3><p style=\"margin:2px 0 4px\">" + tierWhy(p) + "</p>" +
+    if (!exP) h += '<p class="mut" style="margin:6px 0 0">' + (hi0.length ? "Top third in " + hi0.join(" and ") + ". " : "Not in the top third of any scheme. ") + SCHEME_FIT(p, hi0) + "</p>";
+    if (tierOf(p) && !exP) h += '<h3>' + esc(tierOf(p)) + " in scheme " + code + "</h3><p style=\"margin:2px 0 4px\">" + tierWhy(p) + "</p>" +
       (p["OR_" + code] != null ? '<p class="mut" style="margin:0">' + orderTxt(p) + (stOf(p.ParcelID) ? " Status: <b>" + esc(stOf(p.ParcelID)) + "</b>." : "") + "</p>" : "");
     // tile shade: darker when the parcel is higher than more of the other parcels on that value
     const T = (k, v, pf, pv, inv) => { if (v === null || v === undefined || v === "" || v === "n/a") return "";
@@ -1347,10 +1475,10 @@ function renderDetail() {
     h += '<h3>Site <span class="mut" style="font-weight:400;font-size:.74rem;text-transform:none;letter-spacing:0">darker = more than most parcels</span></h3><div class="tiles">' + T("acres in the CMZ", num(p.Ac_CMZ, 1), "Ac_CMZ", p.Ac_CMZ) + T("tree acres", num(trA, 1), "_trA", trA) +
       T("treeless acres", num(tlA, 1), "_tlA", tlA) + T("disconnected acres", num(p.m_ac_disc, 1), "m_ac_disc", p.m_ac_disc) +
       (riv ? T(riv[0], riv[1], riv[2], riv[3], riv[4]) : "") + T("in the FEMA floodway", p.Floodway_Pct == null ? null : num(p.Floodway_Pct, 0) + "%", "Floodway_Pct", p.Floodway_Pct) +
-      T("current use tax program", useTxt(p) ? "Yes" : null) + "</div>";
-    const fz = feasList(p);
-    h += '<h3>Feasibility</h3>' + (fz.length ? '<div class="fzb">' + fz.map(x => "<span>" + esc(x) + "</span>").join("") + "</div>" : '<p class="mut">No feasibility signals yet. They come from partners and willing landowners, clusters, owners with several parcels and the floodway.</p>');
-  } else if (tab === "sc") {
+      "</div>";
+    const fz = exP ? null : feasList(p);
+    if (!exP) h += '<h3>Feasibility</h3>' + (fz.length ? '<div class="fzb">' + fz.map(x => "<span>" + esc(x) + "</span>").join("") + "</div>" : '<p class="mut">No feasibility signals yet. They come from partners and willing landowners, clusters, owners with several parcels and the floodway.</p>');
+  } else if (tab === "sc" && !exP) {
     if (!rows.length) h += '<p class="mut">Scoring settings are not in this export.</p>';
     else {
       h += distStrip(p);
@@ -1557,7 +1685,8 @@ function openInfo(title, html, btn) {
   if (window.innerWidth < 860) { c.style.left = "12px"; c.style.right = "12px"; c.style.width = "auto"; }
 }
 function closeInfo() { $("icard").classList.remove("on"); }
-function openModal(title, html) { $("mTitle").textContent = title; $("mBody").innerHTML = html; $("modal").classList.add("on"); }
+function openModal(title, html) { $("modal").classList.remove("wide"); $("mTitle").textContent = title; $("mBody").innerHTML = html; $("modal").classList.add("on"); }
+$("mClose").addEventListener("click", () => $("modal").classList.remove("wide"));
 $("mClose").onclick = () => $("modal").classList.remove("on");
 $("iClose").onclick = closeInfo;
 document.addEventListener("keydown", e => {
@@ -1679,31 +1808,65 @@ const METH_LIM = "<h3 style='margin:14px 0 4px'>Assumptions</h3><ul class='msrc'
   "<li><b>Partners.</b> The table is staff maintained and incomplete by nature. Partner organizations are named; private willing landowners are never named in this viewer.</li></ul>";
 function tableHtml() {
   const tn = t => { const m = t && /^Tier (\d)/.exec(t); return m ? +m[1] : 9; };
-  const chip = (t, c) => { const n = tn(t); return n < 9 ? '<span class="tier t' + n + '" title="' + esc(t + (c ? " in " + c : "")) + '">T' + n + "</span>" : '<span class="mut">' + (t ? esc(t) : "n/r") + "</span>"; };
+  const chip = (t, c) => { const n = tn(t); if (n === 4) return '<span class="tdot" title="Tier 4' + (c ? " in " + c : "") + '"></span>'; return n < 9 ? '<span class="tier t' + n + '" title="' + esc(t + (c ? " in " + c : "")) + '">T' + n + "</span>" : '<span class="mut" style="font-size:11px">' + (t === "Excluded" ? "excl" : "n/r") + "</span>"; };
   const avS = ["A1", "A2", "B"].filter(c => data.features.some(g => P(g)["Tier_" + c]));
-  const best = p => { const ns = avS.map(c => tn(p["Tier_" + c])), b = Math.min.apply(null, ns); return b + (avS.filter((c, i) => ns[i] === b).length > 1 ? -0.1 * avS.filter((c, i) => ns[i] === b).length : 0); };
-  const bestH = p => { const ns = avS.map(c => tn(p["Tier_" + c])), b = Math.min.apply(null, ns); if (b === 9) return '<span class="mut">n/r</span>'; return chip("Tier " + b) + ' <span class="mut">' + avS.filter((c, i) => ns[i] === b).join(" ") + "</span>"; };
-  const allH = p => avS.map(c => '<span class="tcomp' + (c === code ? " on" : "") + '">' + c + " " + chip(p["Tier_" + c], c) + "</span>").join("");
-  const feas = p => { const f = []; if (p.PN === 1) f.push("Partner"); if (p["GN_" + code] > 1) f.push("Group"); if (inFloodway(p)) f.push("Floodway"); if (useTxt(p)) f.push("Current use"); return f; };
-  const SM = { A1: [["fc", "Functional ac", p => p.m_mat60_near], ["tr", "Tree ac", p => (p.m_ac_tree_near || 0) + (p.m_ac_tree_far || 0)], ["in", "Intact %", p => p.m_near_treed]],
-    A2: [["tl", "Treeless ac", p => (p.m_ac_tl_near || 0) + (p.m_ac_tl_far || 0)], ["tn", "Treeless near", p => p.m_ac_tl_near], ["gp", "Gaps %", p => p.m_near_gap]],
-    B: [["dc", "Disconn. ac", p => p.m_ac_disc], ["jn", "Junction ft", p => p.m_junc_path != null ? p.m_junc_path : p.m_junc_dist], ["rm", "Mean REM ft", p => p.m_rem_mean]] };
-  const cols = [["or", "Order", p => p["OR_" + code]], ["rank", "Rank", p => rank(p)], ["own", "Owner", p => p.Owner || ""], ["id", "Parcel", p => p.ParcelID], ["ac", "CMZ ac", p => p.Ac_CMZ],
-    ["tier", "Tier " + code, p => tn(p["Tier_" + code]), p => chip(p["Tier_" + code], code)],
-    ["best", "Best tier", best, bestH], ["all", "All schemes", p => avS.reduce((a, c) => a + tn(p["Tier_" + c]), 0), allH],
-    ["pc", "Pctl", p => pct(p)]].concat(SM[code] || []).concat([["fe", "Feasibility", p => -feas(p).length, p => feas(p).map(x => '<span class="fbadge">' + x + "</span>").join("")]]);
-  window._tcols = cols; window._tsort = window._tsort != null && window._tsort < cols.length ? window._tsort : 0;
+  const bestN = p => Math.min.apply(null, avS.map(c => tn(p["Tier_" + c])));
+  const best = p => { const ns = avS.map(c => tn(p["Tier_" + c])), b = Math.min.apply(null, ns); return b - 0.1 * avS.filter((c, i) => ns[i] === b).length; };
+  const bestH = p => { const ns = avS.map(c => tn(p["Tier_" + c])), b = Math.min.apply(null, ns); if (b === 9) return isExcl(p) ? '<span class="mut" style="font-size:11px">Excluded</span>' : ""; if (b === 4) return chip("Tier 4"); return chip("Tier " + b) + ' <span class="bsch">' + avS.filter((c, i) => ns[i] === b).join(" ") + "</span>"; };
+  const feas = p => { const f = []; if (p.PN === 1) f.push(["P", "Next to a partner or willing landowner"]); if (p["GN_" + code] > 1) f.push(["G", "In an outreach group"]); if (inFloodway(p)) f.push(["F", "In the FEMA floodway"]); if (useTxt(p)) f.push(["C", "Current use tax program"]); if (p.m_fish_spp) f.push(["S", "Fish bearing stream nearby"]); return f; };
+  const SM = { A1: [["fc", "Functional ac", p => p.m_mat60_near, 1], ["tr", "Tree ac", p => (p.m_ac_tree_near || 0) + (p.m_ac_tree_far || 0), 1], ["in", "Intact", p => p.m_near_treed, 0, "%"]],
+    A2: [["tl", "Treeless ac", p => (p.m_ac_tl_near || 0) + (p.m_ac_tl_far || 0), 1], ["tn", "Treeless near", p => p.m_ac_tl_near, 1], ["gp", "Gaps", p => p.m_near_gap, 0, "%"]],
+    B: [["dc", "Disconn. ac", p => p.m_ac_disc, 1], ["jn", "Junction ft", p => p.m_junc_path != null ? p.m_junc_path : p.m_junc_dist, 0, "", true], ["rm", "Mean REM ft", p => p.m_rem_mean, 1, "", true]] };
+  // view, then the table's own search and tier pills
+  const q = (window._tq || "").trim().toLowerCase(), tf = window._tt || [];
+  let rowsV = view.filter(p => (!q || (String(p.Owner || "") + " " + p.ParcelID + " " + String(p.Address || "")).toLowerCase().indexOf(q) >= 0) && (!tf.length || tf.indexOf(tn(p["Tier_" + code])) >= 0));
+  const meas = SM[code] || [];
+  // data bar scales: 90th percentile of the column so one huge parcel does not flatten every bar
+  const scl = {}; meas.concat([["ac", "", p => p.Ac_CMZ]]).forEach(m => { const v = rowsV.map(m[2]).filter(x => x != null && isFinite(x)).sort((a, b) => a - b); scl[m[0]] = v.length ? (v[Math.floor(0.9 * (v.length - 1))] || v[v.length - 1] || 1) : 1; });
+  const bar = (key, v, d, u, inv) => { if (v == null || !isFinite(v)) return '<td class="num"></td>';
+    if (inv || u) return '<td class="num">' + num(v, d).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (u || "") + "</td>";   /* bars only for acres, where longer means more */ const w = Math.max(0, Math.min(1, v / (scl[key] || 1))); const ww = inv ? 1 - w : w;
+    return '<td class="num dbar"><i style="width:' + (ww * 100).toFixed(0) + '%"></i><span>' + num(v, d).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (u || "") + "</span></td>"; };
+  const cols = [["or", "Order", p => p["OR_" + code]], ["rank", "Rank", p => rank(p)], ["own", "Owner", p => p.Owner || p.ParcelID], ["ac", "CMZ ac", p => p.Ac_CMZ]]
+    .concat(avS.map(c => ["t" + c, c, p => tn(p["Tier_" + c])])).concat([["best", "Best", best], ["pc", "Pctl", p => pct(p)]])
+    .concat(meas.map(m => [m[0], m[1], m[2]])).concat([["fe", "Signals", p => -feas(p).length]]);
+  window._tcols = cols; if (window._tsort == null || window._tsort >= cols.length) window._tsort = 0;
   const k = window._tsort, rev = window._trev;
-  const a = view.slice().sort((x, y) => { const u = cols[k][2](x), v = cols[k][2](y); const c = (u == null || u === "" ? 1e12 : u) > (v == null || v === "" ? 1e12 : v) ? 1 : -1; return rev ? -c : c; });
-  const dec = { ac: 1, pc: 0, fc: 1, tr: 1, in: 0, tl: 1, tn: 1, gp: 0, dc: 1, jn: 0, rm: 1 };
-  return "<p class='mut' style='margin:0 0 6px'>Best tier is the parcel's highest tier in any scheme, with the schemes where it reaches it. Click a column to sort, a row to open the parcel.</p><table class='t tt2'><thead><tr>" + cols.map((c, i) => "<th data-c='" + i + "'>" + c[1] + (i === k ? (rev ? " ▴" : " ▾") : "") + "</th>").join("") + "</tr></thead><tbody>" +
-    a.map(p => "<tr class='r' data-id='" + esc(p.ParcelID) + "'>" + cols.map(c => { if (c[3]) return "<td>" + c[3](p) + "</td>"; const v = c[2](p); return "<td" + (c[0] === "own" ? " class='own'" : "") + ">" + (v == null || v === "" ? "" : typeof v === "number" ? (dec[c[0]] == null ? v : num(v, dec[c[0]])) : esc(v)) + "</td>"; }).join("") + "</tr>").join("") + "</tbody></table>";
+  rowsV = rowsV.slice().sort((x, y) => { const u = cols[k][2](x), v = cols[k][2](y); const c = (u == null || u === "" ? 1e12 : u) > (v == null || v === "" ? 1e12 : v) ? 1 : -1; return rev ? -c : c; });
+  const byTier = cols[k][0] === "or" || cols[k][0] === "t" + code;
+  const tCount = {}; view.forEach(p => { const t = tn(p["Tier_" + code]); tCount[t] = (tCount[t] || 0) + 1; });
+  const pills = [1, 2, 3, 4].map(t => '<button type="button" class="tpill t' + t + (tf.indexOf(t) >= 0 ? " on" : "") + '" data-tt="' + t + '">Tier ' + t + " <b>" + (tCount[t] || 0) + "</b></button>").join("");
+  const head = cols.map((c, i) => '<th data-c="' + i + '" class="' + (["or", "rank", "ac", "pc"].concat(meas.map(m => m[0])).indexOf(c[0]) >= 0 ? "num " : "") + (c[0] === "t" + code ? "cur " : "") + (i < 3 ? "stk s" + i : "") + '">' + c[1] + (i === k ? (rev ? " ▴" : " ▾") : "") + "</th>").join("");
+  let lastT = null, body = "";
+  rowsV.forEach(p => {
+    const t = tn(p["Tier_" + code]);
+    if (byTier && t !== lastT) { lastT = t; body += '<tr class="tgrp"><td colspan="' + cols.length + '"><span class="tgl t' + (t < 9 ? t : 0) + '">' + (t < 9 ? "Tier " + t : "Not tiered") + "</span>" + (t < 9 ? '<span class="mut">' + esc(TIER_TXT["Tier " + t] || "") + "</span>" : "") + "</td></tr>"; }
+    const x = pct(p), many = OWNN[okey(p)] > 1 ? '<span class="mown" title="This owner has ' + OWNN[okey(p)] + ' parcels">×' + OWNN[okey(p)] + "</span>" : "";
+    body += '<tr class="r" data-id="' + esc(p.ParcelID) + '">' +
+      '<td class="num stk s0">' + (p["OR_" + code] || "") + '</td><td class="num stk s1">' + (rank(p) || "") + "</td>" +
+      '<td class="own stk s2"><div class="own2" title="' + esc(p.Owner || "") + '"><span class="onm">' + esc(p.Owner || "Parcel " + p.ParcelID) + "</span>" + many + '</div><div class="pid">' + esc(p.ParcelID) + (p.Address ? " · " + esc(p.Address) : "") + "</div></td>" +
+      bar("ac", p.Ac_CMZ, 1) +
+      avS.map(c => '<td class="tc' + (c === code ? " cur" : "") + '">' + chip(p["Tier_" + c], c) + "</td>").join("") +
+      "<td>" + bestH(p) + "</td>" +
+      '<td class="num">' + (x == null ? "" : '<span class="pbar"><i style="width:' + x.toFixed(0) + "%;background:" + BANDS[band(x)][1] + '"></i></span>' + num(x, 0)) + "</td>" +
+      meas.map(m => bar(m[0], m[2](p), m[3], m[4], m[5])).join("") +
+      "<td>" + feas(p).map(f => '<span class="sig s' + f[0] + '" title="' + f[1] + '">' + f[0] + "</span>").join("") + "</td></tr>";
+  });
+  if (!rowsV.length) body = '<tr><td colspan="' + cols.length + '" class="mut" style="padding:24px;text-align:center">No parcels match.</td></tr>';
+  return '<div class="ttool"><input type="search" id="tblQ" placeholder="Filter owner, parcel # or address" value="' + esc(window._tq || "") + '"><div class="tpills">' + pills + '</div><span class="mut tcnt">' + rowsV.length + " of " + view.length + '</span><button type="button" class="chip2" id="tblXls">Excel</button></div>' +
+    '<div class="tlegend mut">Tiers: ' + avS.map(c => c + (c === code ? " (this scheme)" : "")).join(", ") + '; a grey dot is Tier 4. Bars show acres against the rest of the list. Signals: <span class="sig sP">P</span> partner nearby <span class="sig sG">G</span> outreach group <span class="sig sF">F</span> floodway <span class="sig sC">C</span> current use <span class="sig sS">S</span> fish stream. Hover a row to find it on the map.</div>' +
+    '<div class="twrap"><table class="t tt3"><thead><tr>' + head + "</tr></thead><tbody>" + body + "</tbody></table></div>";
 }
 function bindTable() {
-  document.querySelectorAll("th[data-c]").forEach(th => th.onclick = () => { const c = +th.dataset.c; window._trev = window._tsort === c ? !window._trev : false; window._tsort = c; $("mBody").innerHTML = tableHtml(); bindTable(); });
-  document.querySelectorAll("tr.r").forEach(tr => tr.onclick = () => { $("modal").classList.remove("on"); select(tr.dataset.id, true); });
+  const re = () => { const y = $("mBody").querySelector(".twrap") ? $("mBody").querySelector(".twrap").scrollTop : 0; $("mBody").innerHTML = tableHtml(); bindTable(); };
+  if ($("tblXls")) $("tblXls").onclick = () => $("btnCsv").click();
+  document.querySelectorAll(".tt3 th[data-c]").forEach(th => th.onclick = () => { const c = +th.dataset.c; window._trev = window._tsort === c ? !window._trev : false; window._tsort = c; re(); });
+  document.querySelectorAll(".tt3 tr.r").forEach(tr => { tr.onclick = () => { clearHL(); $("modal").classList.remove("on"); $("modal").classList.remove("wide"); select(tr.dataset.id, true); };
+    tr.onmouseenter = () => hoverHL([tr.dataset.id]); tr.onmouseleave = clearHL; });
+  document.querySelectorAll(".tpill").forEach(b => b.onclick = () => { const t = +b.dataset.tt, a = window._tt || []; window._tt = a.indexOf(t) >= 0 ? a.filter(x => x !== t) : a.concat([t]); re(); });
+  const qi = $("tblQ"); if (qi) { let tm; qi.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { window._tq = qi.value; const pos = qi.selectionStart; re(); const n = $("tblQ"); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} }, 180); }; }
+  const tw = $("mBody").querySelector(".twrap"); if (tw) tw.onscroll = () => tw.classList.toggle("scx", tw.scrollLeft > 4), tw.classList.toggle("scy", tw.scrollTop > 4);
 }
-$("btnTable").onclick = () => { renderList(); openModal("All parcels, scheme " + code + " (" + view.length + ")", tableHtml()); bindTable(); };
+$("btnTable").onclick = () => { renderList(); openModal("All parcels, scheme " + code + " " + SCHEMES[code].tab.replace(/^\w+\s/, ""), tableHtml()); $("modal").classList.add("wide"); bindTable(); };
 $("btnMeth").onclick = () => openModal("Methodology", paramsHtml() + "<p class='mut'>Scores rank parcels against each other inside this study area. They are a screening tool for where to start conversations, not a statement about any landowner.</p>");
 $("btnHelp").onclick = () => openModal("Help", "<p>Pick a scheme at the top of the list. Click a parcel in the list or on the map to see its score and how it was built. Use the arrows to step through the list in its current order.</p><p>Search matches owner, parcel number and current use. Filters and sort change both the list and the Table. Stars and notes are saved in your browser only.</p><p>Share link copies a link to the selected parcel and scheme. The page still asks for the passphrase.</p><p>Download Excel saves the parcels currently in the list (after search and filters), with a second sheet of the scoring settings.</p>" + (data.features.some(f => P(f).Owner) ? "<p class='mut'>Owner names come from county parcel records. This page is for SPSSEG and partner use, please do not share the passphrase or the page.</p>" : ""));
 $("btnShare").onclick = () => { const u = location.href; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { $("btnShare").textContent = "Link copied"; setTimeout(() => $("btnShare").textContent = "Share link", 1600); }).catch(() => prompt("Copy this link", u)); };
@@ -1966,7 +2129,7 @@ function loadOverlays() {
         { smoothFactor: 0, pointToLayer: (f, ll) => L.circleMarker(ll, OV_STYLE[nm] || { radius: 5, color: "#fff", weight: 1.5, fillColor: "#e0115f", fillOpacity: 1 }), style: () => OV_STYLE[nm] || { color: "#888888", weight: 1, fillColor: "#888888", fillOpacity: 0.35 }, interactive: false });
       const SHOWN = { "CMZ boundary": "Middle Deschutes CMZ", "Other parcels": "Other parcels (zoom 15 and closer)" };
       SHOWN[FULL] = "Full outlines of ranked parcels";
-      reg(SHOWN[nm] || nm, lyr, "Context", ["CMZ boundary", "Other parcels", "Active channel", "River centerline", "Tributary junctions", "Tributaries"].includes(nm) || /^WRIA/.test(nm), nm === "Other parcels" ? 15 : 0);
+      reg(SHOWN[nm] || nm, lyr, "Context", ["CMZ boundary", "Other parcels", "River centerline", "Tributary junctions", "Tributaries"].includes(nm) || /^WRIA/.test(nm), nm === "Other parcels" ? 15 : 0);
       lyr.eachLayer(l => l.bringToBack && l.bringToBack());
     } catch (e) { console.warn("Overlay failed: " + nm, e); } });
     if (layer) layer.bringToFront();
