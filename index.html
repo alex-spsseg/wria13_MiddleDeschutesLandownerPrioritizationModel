@@ -290,6 +290,16 @@ input.tg:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .opts label{display:flex;gap:8px;align-items:center;margin:3px 0;color:var(--ink)}
 .opts input[type=range]{width:100%}
 @media (max-width:860px){.finder{width:auto;right:12px;top:auto;height:44%}.detail{left:12px;right:12px;width:auto;top:auto;height:52%}body.hasdetail .finder{display:none}body.hasdetail .opts,.opts{right:12px;left:12px;width:auto}.pills{left:8px;right:8px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}.banner{top:52px}.detail-head h2{padding-right:150px}}
+.lgseg{display:inline-flex;border:1px solid #c9d3d8;border-radius:999px;overflow:hidden;margin-right:4px}
+.lgseg button{border:0;background:#fff;font:inherit;font-size:11px;padding:2px 8px;cursor:pointer;color:#45535c}
+.lgseg button[aria-pressed=true]{background:#123a6b;color:#fff}
+.dtier{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;vertical-align:1px}
+.tt2 th{position:sticky;top:0;background:#fff;z-index:1;white-space:nowrap}
+.tt2 td{white-space:nowrap;padding:5px 8px}
+.tt2 td.own{white-space:normal;min-width:180px}
+.tcomp{display:inline-flex;align-items:center;gap:3px;margin-right:6px;font-size:11px;color:#6b7a84}
+.tcomp.on{color:#123a6b;font-weight:700}
+.fbadge{display:inline-block;margin-right:4px;padding:1px 6px;border-radius:999px;background:#e6f4ea;color:#1e5a32;font-size:11px}
 </style>
 </head>
 <body>
@@ -353,41 +363,48 @@ input.tg:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 const SCHEMES = {
-  A1: { tab: "A1 Intact", label: "A1 Strongholds (functional riparian cover and tree acres)", note: "Parcels with the most functional riparian cover along the river and tree cover across the CMZ." },
-  A2: { tab: "A2 Degraded", label: "A2 Most degraded (treeless acres)", note: "Parcels with the most treeless acres in the CMZ. The team's focus scheme." },
+  A1: { tab: "A1 Intact", label: "A1 Strongholds (functional riparian cover and tree acres)", note: "Parcels with the most functional riparian cover along the river and tree cover across the CMZ. Gaps in the riverside canopy lower the score (intactness)." },
+  A2: { tab: "A2 Degraded", label: "A2 Most degraded (treeless acres)", note: "Parcels with the most treeless acres in the CMZ, weighted toward riverbanks with gaps in their canopy (riparian gaps). The team's focus scheme." },
   B:  { tab: "B Floodplain", label: "B Floodplain reconnection", note: "Parcels with the best setup for reconnecting the floodplain." }
 };
 const LABELS = {
-  m_ac_tl_near: "Treeless acres, near river", m_ac_tl_far: "Treeless acres, farther out",
-  m_ac_tree_near: "Tree acres, near river", m_ac_tree_far: "Tree acres, farther out",
+  m_ac_tl_near: "Treeless acres, within 100 ft", m_ac_tl_far: "Treeless acres, rest of CMZ",
+  m_ac_tree_near: "Tree acres, within 100 ft", m_ac_tree_far: "Tree acres, rest of CMZ",
   m_ac_disc: "Disconnected acres", m_rem_mean: "Low REM", m_rem_ratio: "Share of CMZ below Q2",
   m_hyd_pct: "Hydric soil share", m_junc_dist: "Near a tributary junction", m_temp: "Water temperature", m_temp_mean: "Water temperature",
   lowness: "Floodplain setting", m_w9: "Valley width below 9 ft", m_wet: "Wet soil rating", m_hyd_ff: "Soil flooding frequency",
   low: "Floodplain setting (soils, low ground, valley width)", disc: "Disconnected acres", junc: "Near a tributary junction", temp: "Water temperature",
-  mat_near: "Mature canopy near river", tl_near: "Treeless acres, near river", tl_far: "Treeless acres, farther out", tree_near: "Tree acres, near river", tree_far: "Tree acres, farther out",
-  ac_tl_near: "Treeless acres, near river", ac_tl_far: "Treeless acres, farther out", ac_tree_near: "Tree acres, near river", ac_tree_far: "Tree acres, farther out",
+  mat_near: "Functional riparian cover", intact: "Intactness", gaps: "Riparian gaps", tl_near: "Treeless acres, within 100 ft", tl_far: "Treeless acres, rest of CMZ", tree_near: "Tree acres, within 100 ft", tree_far: "Tree acres, rest of CMZ",
+  ac_tl_near: "Treeless acres, within 100 ft", ac_tl_far: "Treeless acres, rest of CMZ", ac_tree_near: "Tree acres, within 100 ft", ac_tree_far: "Tree acres, rest of CMZ",
   ac_disc: "Disconnected acres", rem_mean: "Low REM", rem_ratio: "Share of CMZ below Q2", hyd_pct: "Hydric soil share", junc_dist: "Near a tributary junction"
 };
-const RAWKEY = { mat_near: "m_mat60_near", tl_near: "m_ac_tl_near", tl_far: "m_ac_tl_far", tree_near: "m_ac_tree_near", tree_far: "m_ac_tree_far", disc: "m_ac_disc", junc: "m_junc_dist", temp: "m_temp_mean" };
+const RAWKEY = { intact: "m_near_treed", gaps: "m_near_gap", mat_near: "m_mat60_near", tl_near: "m_ac_tl_near", tl_far: "m_ac_tl_far", tree_near: "m_ac_tree_near", tree_far: "m_ac_tree_far", disc: "m_ac_disc", junc: "m_junc_dist", temp: "m_temp_mean" };
 // Exploratory measures: scored in the browser by percentile (same rule as tool 3), start at 0, not part of the official score
 const EXP = {
-  A1: [{ k: "x_cool", f: "m_temp_mean", dir: -1, n: "Water temperature (cooler scores higher)" }, { k: "x_treed", f: "m_near_treed", dir: 1, n: "Near river zone treed (%)" },
-       { k: "x_tree_near", f: "m_ac_tree_near", dir: 1, n: "Tree acres, near river (all canopy)" }, { k: "x_can", f: "m_can_mean", dir: 1, n: "Mean canopy height" },
+  A1: [{ k: "x_cool", f: "m_temp_mean", dir: -1, n: "Water temperature (cooler scores higher)" }, { k: "x_treed", f: "m_near_treed", dir: 1, n: "Intactness (%)" },
+       { k: "x_tree_near", f: "m_ac_tree_near", dir: 1, n: "Tree acres, within 100 ft (all canopy)" }, { k: "x_can", f: "m_can_mean", dir: 1, n: "Mean canopy height" },
        { k: "x_bufw", f: "m_rip_buf", dir: 1, n: "Narrowest riparian buffer (wider scores higher)" }],
   B: [{ k: "x_coolB", f: "m_temp_mean", dir: -1, n: "Water temperature (cooler scores higher)" }, { k: "x_dshare", f: "m_disc_share", dir: 1, n: "Disconnected share of the CMZ (%)" },
       { k: "x_fw", f: "Floodway_Pct", dir: 1, n: "Share in the FEMA floodway" }, { k: "x_front", f: "m_front", dir: 1, n: "River frontage" },
       { k: "x_imp", f: "m_imp_pct", dir: -1, n: "Impervious share (less scores higher)" }, { k: "x_side", f: "m_side_ft", dir: 1, n: "Side channels inside the parcel" },
       { k: "x_trib", f: "m_trib_ft", dir: 1, n: "Tributary inside the parcel" }],
-  A2: [{ k: "x_open", f: "m_near_treed", dir: -1, n: "Near river zone open (%)" }, { k: "x_bufn", f: "m_rip_buf", dir: -1, n: "Narrowest riparian buffer (narrower scores higher)" }]
+  A2: [{ k: "x_open", f: "m_near_gap", dir: 1, n: "Riparian gaps (%)" }, { k: "x_bufn", f: "m_rip_buf", dir: -1, n: "Narrowest riparian buffer (narrower scores higher)" }]
 };
 Object.keys(EXP).forEach(c => EXP[c].forEach(x => { LABELS[x.k] = x.n; RAWKEY[x.k] = x.f; }));
-function expKeys(c) { return (EXP[c] || []).filter(x => data.features.some(g => P(g)[x.f] != null)).map(x => x.k); }
+function expKeys(c) {
+  const w = data.metadata && data.metadata.params && data.metadata.params[c] && data.metadata.params[c].weights || {};
+  const off = Object.keys(w).filter(k => w[k] > 0).map(k => RAWKEY[k]);   // a measure already in the official score is not offered again
+  return (EXP[c] || []).filter(x => off.indexOf(x.f) < 0 && data.features.some(g => P(g)[x.f] != null)).map(x => x.k);
+}
 function scoreExp() {
   ensureDerived();
   Object.keys(EXP).forEach(c => EXP[c].forEach(x => {
     const a = data.features.map(P).map(q => q[x.f]).filter(v => v != null && !isNaN(v)).map(v => x.dir * v).sort((m, n) => m - n), n = a.length;
+    const TCx = x.f === "m_temp_mean" ? ((((((data.metadata || {}).params || {})[c] || {}).options || {}).shares) || {}).tclass : null;
     data.features.forEach(g => { const q = P(g), v = q[x.f];
       if (v == null || isNaN(v) || n < 2) { q["s" + c + "_" + x.k] = 0; return; }
+      // temperature follows the run's classes (cool, mid, warm), so the exploratory slider matches the official scoring
+      if (TCx) { const cl = v < TCx[0] ? 0 : v <= TCx[1] ? 1 : 2; q["s" + c + "_" + x.k] = 2.5 * (x.dir > 0 ? cl : 2 - cl); return; }
       let lo = 0, hi = n, t = x.dir * v; while (lo < hi) { const m = (lo + hi) >> 1; if (a[m] < t) lo = m + 1; else hi = m; }
       q["s" + c + "_" + x.k] = 5 * lo / (n - 1); });
   }));
@@ -395,6 +412,7 @@ function scoreExp() {
 const lab = k => LABELS[k] || LABELS[k.replace(/^m_/, "")] || k.replace(/^m_/, "").replace(/_/g, " ");
 const BANDS = [["Top 10%", "#d7263d"], ["Top third", "#f77f00"], ["Middle third", "#f2c200"], ["Lower third", "#8fa3ad"]];
 let fillOp = 0.5;
+let colorBy = "score";   /* map fill: outreach tier or score percentile */
 const band = p => p >= 90 ? 0 : p >= 66.7 ? 1 : p >= 33.3 ? 2 : 3;
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const num = (v, d) => (v === null || v === undefined || isNaN(v)) ? "n/a" : Number(v).toFixed(d);
@@ -517,12 +535,12 @@ function reg(label, lyr, group, on, minZoom) {
 const SECTIONS = ["Boundaries", "Parcels", "Water", "Rasters", "Other"];
 function sectionOf(o) {
   if (o.group === "Rasters") return "Rasters";
-  if (/CMZ|floodway/i.test(o.label)) return "Boundaries";
+  if (/CMZ|floodway|WRIA/i.test(o.label)) return "Boundaries";
   if (/parcel|excluded/i.test(o.label)) return "Parcels";
   if (/channel|river|bank|stream|bankfull|flow|water|junction|tributar/i.test(o.label)) return "Water";
   return "Other";
 }
-const SWATCH = [[/^CMZ boundary/, "line:#ffd60a:4"], [/^WRIA/, "dash:#ff7ad9"], [/junction/i, "dot:#e0115f"], [/all reaches/, "dash:#e8e8e8"], [/floodway/i, "box:#2a6fdb"], [/Other parcels/, "line:#cfd6da:1"], [/ranked parcels/, "dash:#fff7a8"],
+const SWATCH = [[/^(CMZ boundary|Middle Deschutes CMZ)/, "line:#ffd60a:4"], [/^WRIA/, "dash:#ff7ad9"], [/junction/i, "dot:#e0115f"], [/^Tributaries/, "line:#5ec8ff:1"], [/SWIFD/, "dash:#3ddc97"], [/all reaches/, "dash:#e8e8e8"], [/floodway/i, "box:#2a6fdb"], [/Other parcels/, "line:#cfd6da:1"], [/ranked parcels/, "dash:#fff7a8"],
   [/excluded/i, "hatch:#8a98a4"], [/channel/i, "box:#41c7f0"], [/centerline/i, "line:#7fd3ff:2"], [/Bank/i, "line:#f2a33a:2"]];
 function swatchHtml(label) {
   const s = SWATCH.find(x => x[0].test(label));
@@ -575,7 +593,7 @@ function renderOpts() {
   $("optReset").onclick = () => { OVL.forEach(o => { o.on = !!DEFAULT_ON[o.label]; if (o.on && map.getZoom() >= o.minZoom) o.lyr.addTo(map); else map.removeLayer(o.lyr); }); fillOp = 0.5; drawStyle(); if (!map.hasLayer(imagery)) setBase(true); else renderOpts(); };
   $("fillSl").oninput = e => { fillOp = e.target.value / 100; $("fillV").textContent = e.target.value + "%"; drawStyle(); };
 }
-map.on("zoomend", () => { OVL.forEach(o => { if (!o.minZoom) return; if (o.on && map.getZoom() >= o.minZoom) { if (!map.hasLayer(o.lyr)) { o.lyr.addTo(map); o.lyr.eachLayer && o.lyr.eachLayer(l => l.bringToBack && l.bringToBack()); } } else map.removeLayer(o.lyr); }); if (layer) layer.bringToFront(); });
+map.on("zoomend", () => { if (layer && (map.getZoom() >= 18) !== !!map._thinW) { map._thinW = map.getZoom() >= 18; drawStyle(); } OVL.forEach(o => { if (!o.minZoom) return; if (o.on && map.getZoom() >= o.minZoom) { if (!map.hasLayer(o.lyr)) { o.lyr.addTo(map); o.lyr.eachLayer && o.lyr.eachLayer(l => l.bringToBack && l.bringToBack()); } } else map.removeLayer(o.lyr); }); if (layer) layer.bringToFront(); });
 function showSelOutline() {
   if (selOutline) { map.removeLayer(selOutline); selOutline = null; }
   const ids = sel ? [sel] : ownerSel ? data.features.map(P).filter(p => okey(p) === ownerSel).map(p => p.ParcelID) : [];
@@ -587,7 +605,7 @@ function showSelOutline() {
 let ownerSel = null;
 let data = null, layer = null, code = "A2", sel = null, tab = "ov", view = [];
 const byId = {}, feat = {};
-const st = { nriv: false, ntrib: false, pn: false, stat: [], group: false, q: "", minMs: 0, minAc: 0, hi: [], river: false, fw: false, clu: false, multi: false, tier: [], hideNR: false, sl: false, nt: false, sort: "or" };
+const st = { fish: false, nriv: false, ntrib: false, pn: false, stat: [], group: false, q: "", minMs: 0, minAc: 0, hi: [], river: false, fw: false, clu: false, multi: false, tier: [], hideNR: false, sl: false, nt: false, sort: "or" };
 
 function P(f) { return f.properties; }
 function pct(p) { return p["Pctl_" + code]; }
@@ -619,9 +637,12 @@ function styleFor(f) {
   if (REV.on) return revStyle(f);
   const p = P(f), s = p.ParcelID === sel, o = !s && ownerSel && okey(p) === ownerSel;
   const e = effPct(p), sc = e !== null && e !== undefined;
-  const lowb = sc && band(e) === 3, dim = st.group && ownerSel && !s && !o;
-  return { color: (s || o) ? "#00e5ff" : lowb || !sc ? "#c9d3d8" : "#ffffff", weight: s ? 4 : o ? 3 : lowb || !sc ? 0.8 : 1.4,
-           fillColor: sc ? BANDS[band(e)][1] : "#cfd6d9", fillOpacity: (!sc ? 0 : lowb ? fillOp * 0.25 : fillOp) * (dim ? 0.3 : 1), opacity: dim ? 0.5 : 1 };
+  const dim = st.group && ownerSel && !s && !o, thin = map.getZoom() >= 18;
+  let lowb = sc && band(e) === 3, fc = sc ? BANDS[band(e)][1] : "#cfd6d9";
+  if (colorBy === "tier") { const t = tierOf(p); lowb = !t || t === "Tier 4" || !TCOL[t]; fc = TCOL[t] || "#cfd6d9"; }
+  const w = s ? 4 : o ? 3 : lowb || !sc ? 0.8 : 1.4;
+  return { color: (s || o) ? "#00e5ff" : lowb || !sc ? "#c9d3d8" : "#ffffff", weight: thin ? (s ? 2.5 : o ? 2 : 0.6) : w,
+           fillColor: fc, fillOpacity: (!sc ? 0 : lowb ? fillOp * 0.25 : fillOp) * (dim ? 0.3 : 1), opacity: dim ? 0.5 : 1 };
 }
 function drawMap() {
   if (layer) map.removeLayer(layer);
@@ -685,15 +706,16 @@ const MINFO = {
   m_rem_ratio: { n: "Share of CMZ below Q2", u: "%", mult: 100, d: 0, hi: false, t: "Share of the parcel's CMZ that is lower than the Q2 flood height (9 ft above the river). Used for the first screen and, when weighted, scored lower is better." },
   m_w9: { n: "Valley width below 9 ft", u: " ft", d: 0, hi: true, t: "Width of valley floor lower than 9 ft above the river, averaged over the river stations the parcel touches. A wide low valley has more floodplain to reconnect." },
   m_ac_disc: { n: "Disconnected acres", u: " ac", d: 1, hi: true, t: "Acres of the parcel's CMZ at or above 9 ft above the river (Q2). Ground that is cut off from the river and could be reconnected." },
-  m_junc_dist: { n: "Distance to a tributary junction", u: " ft", d: 0, hi: false, t: "Distance along the active channel to the nearest tributary junction. Junctions are good places for off channel habitat, so closer scores higher." },
+  m_junc_dist: { n: "Distance along the river to a junction", u: " ft", d: 0, hi: false, t: "Distance along the active channel from the parcel's nearest stretch of river to the nearest tributary junction." },
+  m_junc_path: { n: "Distance to a tributary junction", u: " ft", d: 0, hi: false, t: "Distance from the parcel to the active channel, plus the distance along the river from there to the nearest tributary junction: the path water and fish would travel. A parcel with 100 ft or more of tributary inside it scores as 0. Junctions bring cold water, wood and off channel habitat, so closer scores higher in scheme B." },
   m_temp_mean: { n: "Water temperature", u: " C", d: 1, hi: false, t: "Mean of the 2003 FLIR water temperature surface over the CMZ." },
-  m_ac_tl_near: { n: "Treeless acres, near river", u: " ac", d: 1, hi: true, t: "Acres in the near river zone with canopy under 10 ft and not mapped as trees." },
-  m_ac_tl_far: { n: "Treeless acres, farther out", u: " ac", d: 1, hi: true, t: "Acres beyond the near river zone with canopy under 10 ft and not mapped as trees." },
+  m_ac_tl_near: { n: "Treeless acres, within 100 ft", u: " ac", d: 1, hi: true, t: "Acres in the near river zone with canopy under 10 ft and not mapped as trees." },
+  m_ac_tl_far: { n: "Treeless acres, rest of CMZ", u: " ac", d: 1, hi: true, t: "Acres beyond the near river zone with canopy under 10 ft and not mapped as trees." },
   m_mat60_near: { n: "Functional riparian cover", u: " ac", d: 2, hi: true, t: "Acres within 100 ft of the active channel where the canopy surface is 60 ft or higher: the crowns of tall trees that shade the channel, deliver large wood and hold the bank. A canopy height model measures the crown surface, which sits below the treetop on all but the apex, so a 60 ft threshold captures most of the crown area of trees about 70 to 75 ft tall and up." },
-  m_ac_tree_near: { n: "Tree acres, near river", u: " ac", d: 1, hi: true, t: "Acres in the near river zone with canopy at or above 10 ft." },
-  m_ac_tree_far: { n: "Tree acres, farther out", u: " ac", d: 1, hi: true, t: "Acres beyond the near river zone with canopy at or above 10 ft." }
+  m_ac_tree_near: { n: "Tree acres, within 100 ft", u: " ac", d: 1, hi: true, t: "Acres in the near river zone with canopy at or above 10 ft." },
+  m_ac_tree_far: { n: "Tree acres, rest of CMZ", u: " ac", d: 1, hi: true, t: "Acres beyond the near river zone with canopy at or above 10 ft." }
 };
-const LOWCOMP = [["m_hyd_pct", "hyd", 0.1, "hyd"], ["m_hyd_ff", "hyd", 0.5, "ff"], ["m_wet", "hyd", 0.4, "wet"], ["m_rem_mean", "rem", 1], ["m_rem_ratio", "ratio", 1], ["m_w9", "width", 1]];
+const LOWCOMP = [["m_hyd_pct", "hyd", 0.25, "hyd"], ["m_hyd_ff", "hyd", 0.5, "ff"], ["m_wet", "hyd", 0.25, "wet"], ["m_rem_mean", "rem", 1], ["m_rem_ratio", "ratio", 1], ["m_w9", "width", 1]];
 function isPctl() { const Q = data.metadata && data.metadata.params && data.metadata.params[code]; return !!(Q && Q.options && Q.options.method === "percentile"); }
 function distStrip(p) {
   const v = data.features.map(P).filter(q => q["Rank_" + code] && q["Score_" + code] != null).map(q => q["Score_" + code] * 20);
@@ -766,11 +788,12 @@ function passF(p) {
     if (st.hi.length && !st.hi.every(c => p["Pctl_" + c] != null && p["Pctl_" + c] >= 66.7)) return false;
     if (st.river && !((p.m_front || 0) > 0 || (p.BankLen_ft || 0) > 0)) return false;
     if (st.fw && !inFloodway(p)) return false;
-    if (st.clu && !(p["CL_" + code] === 1)) return false;
+    if (st.clu && !((p["GN_" + code] > 1 || p["CL_" + code] === 1 && p["GN_" + code] == null))) return false;
     if (st.multi && !(OWNN[okey(p)] > 1)) return false;
     if (st.pn && p.PN !== 1) return false;
     if (st.nriv && !(p.m_chan_dist != null && p.m_chan_dist <= 300)) return false;
     if (st.ntrib && !(p.m_trib_dist != null && p.m_trib_dist <= 100)) return false;
+    if (st.fish && !p.m_fish_spp) return false;
     if (st.tier.length && st.tier.indexOf(tierOf(p)) < 0) return false;
     if (st.minAc && !(p.Ac_CMZ >= st.minAc)) return false;
     if (st.minMs && !(measAc(p) >= st.minMs)) return false;
@@ -800,6 +823,7 @@ function activeFilters() {
   if (st.pn) a.push(["pn", "Next to a partner"]);
   if (st.nriv) a.push(["nriv", "Within 300 ft of the river"]);
   if (st.ntrib) a.push(["ntrib", "Near a tributary"]);
+  if (st.fish) a.push(["fish", "Fish bearing tributary"]);
   if (st.hideNR) a.push(["hideNR", "Ranked only"]);
   return a;
 }
@@ -811,7 +835,7 @@ function clearFilter(k) {
   else st[k] = false;
   syncFilterUI(); renderList();
 }
-const FCLEAR = () => ({ nriv: false, ntrib: false, stat: [], minAc: 0, minMs: 0, hi: [], river: false, fw: false, clu: false, multi: false, pn: false, tier: [], hideNR: false });
+const FCLEAR = () => ({ fish: false, nriv: false, ntrib: false, stat: [], minAc: 0, minMs: 0, hi: [], river: false, fw: false, clu: false, multi: false, pn: false, tier: [], hideNR: false });
 const TCOL = { "Tier 1": "#1e7d3a", "Tier 2": "#8fd19e", "Tier 3": "#ffe08a", "Tier 4": "#c9d3d9" };
 const FOPEN = { tier: true };
 const FDEF = () => [
@@ -819,8 +843,9 @@ const FDEF = () => [
   ["hi", "Top third in", ["A1", "A2", "B"].map(c => ["hi", c, "Scheme " + c, p => p["Pctl_" + c] != null && p["Pctl_" + c] >= 66.7])],
   ["size", "Size", [5, 10, 25].map(v => ["minAc", v, v + "+ acres in the CMZ", p => p.Ac_CMZ >= v]).concat([1, 5, 10].map(v => ["minMs", v, v + "+ " + ({ A1: "tree", A2: "treeless", B: "disconnected" }[code] || "") + " acres", p => measAc(p) >= v]))],
   ["site", "Site", [["river", true, "On the river", p => (p.m_front || 0) > 0 || (p.BankLen_ft || 0) > 0], ["nriv", true, "Within 300 ft of the river", p => p.m_chan_dist != null && p.m_chan_dist <= 300],
-    ["ntrib", true, "Within 100 ft of a tributary", p => p.m_trib_dist != null && p.m_trib_dist <= 100]]],
-  ["feas", "Feasibility", [["pn", true, "Next to a partner or willing landowner", p => p.PN === 1], ["clu", true, "In a top third cluster", p => p["CL_" + code] === 1],
+    ["ntrib", true, "Within 100 ft of a tributary", p => p.m_trib_dist != null && p.m_trib_dist <= 100],
+    ["fish", true, "Fish bearing tributary within 100 ft (SWIFD)", p => !!p.m_fish_spp]]],
+  ["feas", "Feasibility", [["pn", true, "Next to a partner or willing landowner", p => p.PN === 1], ["clu", true, "In an outreach group", p => (p["GN_" + code] > 1 || p["CL_" + code] === 1 && p["GN_" + code] == null)],
     ["multi", true, "Owner has several parcels", p => OWNN[okey(p)] > 1], ["fw", true, "In the FEMA floodway", p => inFloodway(p)]]],
   ["stat", "Outreach status", [["stat", "none", "No status", p => !stOf(p.ParcelID)]].concat(STATUS.map(x => ["stat", x, x, p => stOf(p.ParcelID) === x]))],
   ["show", "Display", [["hideNR", true, "Ranked parcels only", p => !!rank(p)]]]
@@ -902,8 +927,8 @@ function SCHEME_FIT(p, hi) {
   return "";
 }
 function highIn(p) { return ["A1", "A2", "B"].filter(c => (p["Pctl_" + c] != null && p["Pctl_" + c] >= 66.7)); }
-const TIER_TXT = { "Tier 1": "Top third, a large parcel, and in the FEMA floodway or next to a partner or willing landowner. Start here.", "Tier 2": "Top third and a large parcel.",
-  "Tier 3": "Top third, but a small parcel, under 1 acre of what this scheme looks for, or (scheme A1) under 75% of the near river zone treed.", "Tier 4": "Not in the top third of this scheme.", "Unscored": "No score in this scheme.", "No REM": "No REM data, left unranked.", "Excluded": "Public, trust or other excluded parcel." };
+const TIER_TXT = { "Tier 1": "Top third, large on its own or as a group of touching small top third parcels, and in the FEMA floodway or next to a partner or willing landowner. Start here.", "Tier 2": "Top third and large, on its own or as a group of touching small top third parcels.",
+  "Tier 3": "Top third, but a small parcel, or under 1 acre of what this scheme looks for.", "Tier 4": "Not in the top third of this scheme.", "Unscored": "No score in this scheme.", "No REM": "No REM data, left unranked.", "Excluded": "Public, trust or other excluded parcel." };
 const LARGE = {};
 function largeCut(c) {
   if (LARGE[c] != null) return LARGE[c];
@@ -926,15 +951,18 @@ function strongWeak(p, rows) {
 function tierWhy(p) {
   const t = tierOf(p), x = pct(p), ac = p.Ac_CMZ || 0, ms = measAc(p), cut = largeCut(code), hi = x != null && x >= 66.7;
   const mn = { A1: "tree cover", A2: "treeless ground", B: "disconnected floodplain" }[code], fwA = p.Floodway_Pct == null ? null : p.Floodway_Pct / 100 * ac;
-  const large = cut != null && ac >= cut || (p.BankLen_ft != null && false);
+  const gA = p["GA_" + code], gN = p["GN_" + code];
+  const bigSelf = cut != null && ac >= cut, byGroup = !bigSelf && cut != null && gN > 1 && gA >= cut;
+  const large = bigSelf || byGroup, msG = Math.max(ms, 0);
+  const lgTxt = byGroup ? "large as a group (" + gN + " touching small top third parcels, " + num(gA, 1) + " ac)" : "large (" + num(ac, 1) + " ac)";
   const bits = [], fwTxt = fwA == null ? null : (inFloodway(p) ? num(fwA, 1) + " ac (" + num(p.Floodway_Pct, 0) + "%) in the FEMA floodway" : "not enough of it in the FEMA floodway");
   let guess = null;
   if (!hi) { guess = "Tier 4"; bits.push(ord(x) + " percentile, below the top third"); }
-  else if (ms < 1) { guess = "Tier 3"; bits.push("top third (" + ord(x) + ")", "but only " + num(ms, 1) + " ac of " + mn + ", under the 1 acre minimum"); }
-  else if (code === "A1" && p.m_ac_tree_near != null && p.m_ac_tl_near != null && (p.m_ac_tree_near + p.m_ac_tl_near) > 0.25 && 100 * p.m_ac_tree_near / (p.m_ac_tree_near + p.m_ac_tl_near) < 75 && large) { guess = "Tier 3"; bits.push("top third (" + ord(x) + ")", "but only " + num(100 * p.m_ac_tree_near / (p.m_ac_tree_near + p.m_ac_tl_near), 0) + "% of its near river zone is treed, under the 75% a stronghold needs"); }
+  else if (ms < 1 && !byGroup && !(gN > 1)) { guess = "Tier 3"; bits.push("top third (" + ord(x) + ")", "but only " + num(ms, 1) + " ac of " + mn + ", under the 1 acre minimum"); }
+  else if (false) { guess = "Tier 3"; bits.push("top third (" + ord(x) + ")", "but only " + num(100 * p.m_ac_tree_near / (p.m_ac_tree_near + p.m_ac_tl_near), 0) + "% of its near river zone is treed, under the 75% a stronghold needs"); }
   else if (!large) { guess = "Tier 3"; bits.push("top third (" + ord(x) + ")", "but smaller (" + num(ac, 1) + " ac) than half of the top third parcels (" + num(cut, 1) + " ac)"); }
-  else if (inFloodway(p) || p.PN === 1) { guess = "Tier 1"; bits.push("top third (" + ord(x) + ")", "large (" + num(ac, 1) + " ac)", inFloodway(p) ? fwTxt : (p.PNm && p.PNm !== "Willing landowner" ? "next to " + p.PNm : "next to a willing landowner")); }
-  else { guess = "Tier 2"; bits.push("top third (" + ord(x) + ")", "large (" + num(ac, 1) + " ac)"); if (fwTxt) bits.push(fwTxt); }
+  else if (inFloodway(p) || p.PN === 1) { guess = "Tier 1"; bits.push("top third (" + ord(x) + ")", lgTxt, inFloodway(p) ? fwTxt : (p.PNm && p.PNm !== "Willing landowner" ? "next to " + p.PNm : "next to a willing landowner")); }
+  else { guess = "Tier 2"; bits.push("top third (" + ord(x) + ")", lgTxt); if (fwTxt) bits.push(fwTxt); }
   if (guess !== t) return esc(TIER_TXT[t] || "");
   return esc(t + " because: " + bits.join(" \u00b7 ") + ".") + (t === "Tier 1" ? " Start here." : "");
 }
@@ -957,7 +985,7 @@ function layerRows(p) {
   }).sort((a, b) => b.w - a.w);
 }
 function drow(k, v) { return (v === null || v === undefined || v === "" || v === "n/a") ? "" : '<div class="drow"><span class="k">' + k + '</span><span class="v">' + v + "</span></div>"; }
-const SCHEME_USE = { mat_near: ["A1"], tl_near: ["A2"], tl_far: ["A2"], tree_near: ["A1"], tree_far: ["A1"], disc: ["B"], low: ["B"], junc: ["B"], temp: ["A1", "A2", "B"] };
+const SCHEME_USE = { intact: ["A1"], gaps: ["A2"], mat_near: ["A1"], tl_near: ["A2"], tl_far: ["A2"], tree_near: ["A1"], tree_far: ["A1"], disc: ["B"], low: ["B"], junc: ["B"], temp: ["A1", "A2", "B"] };
 function mrow(label, v, lk, lrows, note) {
   if (v === null || v === undefined || v === "" || v === "n/a") return "";
   const sch = lk ? SCHEME_USE[lk].filter(s => { const W_ = data.metadata && data.metadata.params && data.metadata.params[s] && data.metadata.params[s].weights; return !W_ || (W_[lk] || 0) > 0; }) : null;
@@ -976,23 +1004,25 @@ function pctOfVal(f, v) {
 function feasList(p) {
   const out = [];
   if (p.PN === 1) out.push(p.PNm && p.PNm !== "Willing landowner" ? "Next to " + p.PNm : "Next to a willing landowner");
-  if (p["CL_" + code] === 1) out.push("In a top third cluster");
+  if ((p["GN_" + code] > 1 || p["CL_" + code] === 1 && p["GN_" + code] == null)) out.push("In an outreach group");
   if (OWNN[okey(p)] > 1) out.push("Owner has " + OWNN[okey(p)] + " parcels");
   if (inFloodway(p)) out.push("In the FEMA floodway");
   if (useTxt(p)) out.push("Current use tax program");
   if (p.m_trib_dist != null && p.m_trib_dist <= 100) out.push("Near a tributary");
+  if (p.m_fish_spp) out.push("Fish bearing tributary: " + p.m_fish_spp);
   return out;
 }
 function tribThrough(p) { const S = ((((data.metadata || {}).params || {}).B || {}).options || {}).shares || {}; return !!(S.trib_min && p.m_trib_ft != null && p.m_trib_ft >= S.trib_min); }
 let DERIVED = false;
 function ensureDerived() {
   if (DERIVED) return; DERIVED = true;
-  data.features.forEach(g => { const q = P(g), t = q.m_ac_tree_near, l = q.m_ac_tl_near; q.m_near_treed = (t != null && l != null && t + l > 0.25) ? 100 * t / (t + l) : null;
+  data.features.forEach(g => { const q = P(g), t = q.m_ac_tree_near, l = q.m_ac_tl_near; q.m_near_treed = (t != null && l != null && t + l > 0.25) ? 100 * t / (t + l) : null; q.m_near_gap = q.m_near_treed == null ? null : 100 - q.m_near_treed;
     q.m_spth_pct = (q.m_can_mean != null && q.m_spth) ? 100 * q.m_can_mean / q.m_spth : null;
     q.m_disc_share = (q.m_ac_disc != null && q.Ac_CMZ > 0.25) ? Math.min(100, 100 * q.m_ac_disc / q.Ac_CMZ) : null; });
 }
 const MX = {
-  m_near_treed: { n: "Near river zone treed", u: "%", d: 0, t: "Proportion of the 100 ft near river zone (measured from the active channel) with canopy at or above 10 ft. Scheme A1 requires at least 75% for Tier 1 or 2, so parcels with large tree acreage but an open riparian edge are not classed as strongholds." },
+  m_near_treed: { n: "Intactness", u: "%", d: 0, t: "Share of the 100 ft near river zone (measured from the active channel) with canopy 10 ft and up. Scheme A1 scores it as a gap penalty: a parcel with breaks in its riverside canopy scores lower than one with continuous cover. A near zone under 0.25 ac scores 0." },
+  m_near_gap: { n: "Riparian gaps", u: "%", d: 0, t: "Share of the 100 ft near river zone (measured from the active channel) without canopy 10 ft and up; 100 minus intactness. Scheme A2 scores it so open, gappy riverbanks rank higher, which keeps A2 from simply repeating A1's big parcels. A near zone under 0.25 ac scores 0." },
   m_can_mean: { n: "Mean canopy height", u: " ft", d: 0, t: "Mean of the lidar canopy height model across the parcel's CMZ area. Context only, not scored." },
   m_spth: { n: "Site potential tree height", u: " ft", d: 0, t: "WDFW site potential tree height (SPTH200): the expected height of dominant trees at age 200 for the mapped soil. WDFW sets the riparian management zone width at one SPTH. Context only, not scored." },
   m_fband: { n: "Forest by distance from the river", t: "Canopy cover in 50 ft rings out from the active channel: share at or above 10 ft (forest), then share at or above 60 ft (functional riparian cover). Shows whether forest is concentrated at the bank or set back from it. Context only, not scored." },
@@ -1003,11 +1033,12 @@ const MX = {
   m_spth_pct: { n: "Canopy as share of site potential", u: "%", d: 0, t: "Mean canopy height divided by the WDFW site potential tree height. A rough maturity index: about 100% means the stand is near the height this site can grow. Context only, not scored." },
   m_chan_dist: { n: "Distance to the active channel", u: " ft", d: 0, t: "Straight line distance from the parcel to the edge of the active channel polygon; 0 when the parcel reaches it. It catches parcels close to the river with no mapped bank frontage. Flag only, not scored: REM height already covers how far the floodplain sits above the river." },
   m_trib_dist: { n: "Distance to the nearest tributary", u: " ft", d: 0, t: "Straight line distance from the parcel to the nearest traced tributary line; 0 when one crosses or touches the parcel. Flag only, not scored. A tributary through the parcel already counts as a junction in scheme B." },
+  m_fish_spp: { n: "Fish bearing streams within 100 ft", t: "Species mapped by WDFW's Statewide Washington Integrated Fish Distribution (SWIFD) on streams within 100 ft of the parcel, leaving out the Deschutes mainstem. SWIFD lines are mapped at a coarse scale and can sit off the lidar channel, so read this as which tributaries carry fish, not exact location. Context and filter only, not scored." },
   m_side_ft: { n: "Side channels inside the parcel", u: " ft", d: 0, t: "Length of side channel (stream lines that start and end inside the CMZ) within the parcel's CMZ area. Side channels mark old flow paths and are prime reconnection features. Exploratory in scheme B, not in the official score." },
   m_disc_share: { n: "Disconnected share of the CMZ", u: "%", d: 0, t: "Disconnected acres (REM 9 ft up to the terrace ceiling) as a share of the parcel's CMZ area. Measures how much of the parcel is cut off, independent of parcel size. Exploratory only." },
   m_imp_pct: { n: "Impervious share", u: "%", d: 0, t: "Impervious cover (roofs, pavement) as a share of the parcel's CMZ area, from Ecopia. Used to flag developed parcels; not scored." }
 };
-const MSRC = { m_ac_tl_near: "Lidar canopy height model with buildings removed, HDLC land cover and the active channel polygon.", m_ac_tl_far: "Lidar canopy height model with buildings removed, HDLC land cover.", m_ac_tree_near: "Lidar canopy height model with buildings removed.", m_ac_tree_far: "Lidar canopy height model with buildings removed.", m_mat60_near: "Lidar canopy height model with buildings removed.", m_near_treed: "Lidar canopy height model with buildings removed.", m_can_mean: "Lidar canopy height model.", m_spth: "WDFW site potential tree height (SPTH200).", m_fband: "Lidar canopy height model, buffered out from the active channel in 50 ft rings.", m_ac_disc: "Relative elevation model from lidar.", m_rem_mean: "Relative elevation model from lidar.", m_w9: "Relative elevation model from lidar, valley transects.", m_rem_ratio: "Relative elevation model from lidar.", m_hyd_ff: "NRCS gSSURGO.", m_wet: "NRCS gSSURGO.", m_hyd_pct: "NRCS gSSURGO.", m_junc_dist: "Tributary junctions on the mainstem, distance along the active channel.", m_trib_ft: "Traced tributary lines.", m_trib_dist: "Traced tributary lines.", m_chan_dist: "Active channel polygon from the REM (3 ft).", m_side_ft: "Classified stream lines (Classify_StreamLines.py).", m_temp_mean: "2003 FLIR survey, spread across the CMZ.", m_front: "NAIP digitized bank line.", m_rip_buf: "NAIP digitized riparian buffer.", Floodway_Pct: "FEMA National Flood Hazard Layer.", m_imp_pct: "Ecopia impervious surfaces." };
+const MSRC = { m_ac_tl_near: "Lidar canopy height model with buildings removed, HDLC land cover and the active channel polygon.", m_ac_tl_far: "Lidar canopy height model with buildings removed, HDLC land cover.", m_ac_tree_near: "Lidar canopy height model with buildings removed.", m_ac_tree_far: "Lidar canopy height model with buildings removed.", m_mat60_near: "Lidar canopy height model with buildings removed.", m_near_treed: "Lidar canopy height model with buildings removed.", m_can_mean: "Lidar canopy height model.", m_spth: "WDFW site potential tree height (SPTH200).", m_fband: "Lidar canopy height model, buffered out from the active channel in 50 ft rings.", m_ac_disc: "Relative elevation model from lidar.", m_rem_mean: "Relative elevation model from lidar.", m_w9: "Relative elevation model from lidar, valley transects.", m_rem_ratio: "Relative elevation model from lidar.", m_hyd_ff: "NRCS gSSURGO.", m_wet: "NRCS gSSURGO.", m_hyd_pct: "NRCS gSSURGO.", m_junc_dist: "Tributary junctions on the mainstem, distance along the active channel.", m_junc_path: "Tributary junction points, active channel polygon, traced tributary lines.", m_trib_ft: "Traced tributary lines.", m_trib_dist: "Traced tributary lines.", m_fish_spp: "WDFW SWIFD.", m_chan_dist: "Active channel polygon from the REM (3 ft).", m_side_ft: "Classified stream lines (Classify_StreamLines.py).", m_temp_mean: "2003 FLIR survey, spread across the CMZ.", m_front: "NAIP digitized bank line.", m_rip_buf: "NAIP digitized riparian buffer.", Floodway_Pct: "FEMA National Flood Hazard Layer.", m_imp_pct: "Ecopia impervious surfaces." };
 function metricInfo(f, lk, p) {
   const I = Object.assign({ n: f, t: "" }, MINFO[f] || {}, MX[f] || {});
   const scF = lk ? (lk === "low" ? "c" + code + "_" + f : "s" + code + "_" + lk) : null;
@@ -1032,7 +1063,7 @@ function rawRows(p) {
   ensureDerived();
   const R = (label, v, lk, sub, f, ik) => { if (v === null || v === undefined || v === "" || v === "n/a") return "";
     const pv = f && p[f] != null ? pctOfVal(f, p[f]) : null;
-    const lowGood = used(lk) && f && (f === "m_rem_mean" || f === "m_junc_dist" || f === "m_rem_ratio" || (f === "m_temp_mean" && !tempHi(code)));
+    const lowGood = used(lk) && f && (f === "m_rem_mean" || f === "m_junc_dist" || f === "m_junc_path" || f === "m_rem_ratio" || (f === "m_temp_mean" && !tempHi(code)));
     return '<div class="mr m4' + (used(lk) ? " on" : "") + (sub ? " sub" : "") + '"><span class="k">' + label + '</span><span class="v">' + v + (lowGood ? ' <span class="dn" title="Lower values score higher in this scheme">\u2193</span>' : "") + "</span>" +
       (pv != null ? '<span class="pm" title="Higher than ' + num(pv, 0) + '% of parcels"><i style="width:' + Math.max(3, pv) + '%"></i></span>' : '<span></span>') +
       ((ik || f) ? '<button class="ibtn mib" type="button" data-mi="' + (ik || f) + '" data-lk="' + (lk || "") + '" aria-label="About this measure">i</button>' : "<span></span>") + "</div>"; };
@@ -1056,9 +1087,12 @@ function rawRows(p) {
       R("Valley width below 9 ft", p.m_w9 == null ? null : f0(p.m_w9) + " ft", "low", false, "m_w9") + R("Share below Q2 (B screen)", pc(p.m_rem_ratio == null ? null : p.m_rem_ratio * 100), null, false, null, "m_rem_ratio")) +
     G("Soils", R("Soil flooding frequency", p.m_hyd_ff == null ? null : num(p.m_hyd_ff, 1), "low", false, "m_hyd_ff") + R("Wet soil rating", p.m_wet == null ? null : num(p.m_wet, 1), "low", false, "m_wet") +
       R("Hydric soil share", pc(p.m_hyd_pct), "low", false, "m_hyd_pct")) +
-    G("Location", R("Distance to a junction", p.m_junc_dist == null ? null : f0(p.m_junc_dist) + " ft" + (tribThrough(p) ? " (tributary runs through, scored as 0)" : ""), "junc", false, "m_junc_dist") +
+    G("Location", (p.m_junc_path != null ? R("Distance to a junction", f0(p.m_junc_path) + " ft" + (p.m_junc_path === 0 && tribThrough(p) ? " (tributary runs through)" : ""), "junc", false, "m_junc_path") +
+        R("of which along the river", p.m_junc_dist == null ? null : f0(p.m_junc_dist) + " ft", null, true, "m_junc_dist")
+      : R("Distance to a junction", p.m_junc_dist == null ? null : f0(p.m_junc_dist) + " ft" + (tribThrough(p) ? " (tributary runs through, scored as 0)" : ""), "junc", false, "m_junc_dist")) +
       R("Tributary inside the parcel", p.m_trib_ft == null ? null : f0(p.m_trib_ft) + " ft", null, false, "m_trib_ft") +
       R("Distance to the nearest tributary", p.m_trib_dist == null ? null : f0(p.m_trib_dist) + " ft", null, false, "m_trib_dist") +
+      R("Fish bearing streams within 100 ft", p.m_fish_spp ? esc(p.m_fish_spp) : null, null, false, null, "m_fish_spp") +
       R("Distance to the active channel", p.m_chan_dist == null ? null : f0(p.m_chan_dist) + " ft", null, false, "m_chan_dist") +
       R("Side channels inside the parcel", p.m_side_ft == null ? null : f0(p.m_side_ft) + " ft", null, false, "m_side_ft") + R("Water temperature", p.m_temp_mean == null ? null : num(p.m_temp_mean, 1) + " C", "temp", false, "m_temp_mean")) +
     G("River frontage and other", R("River frontage, both banks", p.m_front == null ? null : f0(p.m_front) + " ft", null, false, "m_front") +
@@ -1092,6 +1126,15 @@ function nearRings(A, B, tol) {
   for (const ra of A) for (const p of ra) for (const rb of B) for (let i = 0; i < rb.length - 1; i++) if (segDist(p, rb[i], rb[i + 1]) < tol) return true;
   return false;
 }
+/* county lines often meet in the middle of the river, so two parcels that "touch" along a shared line inside the active
+   channel are really facing each other across the river: those go to the across the river list instead */
+const ACRX = {};
+function sharedInChan(A, B, T) {
+  if (!CHAN.length) return false;
+  let n = 0, w = 0;
+  for (const ra of A) for (const p of ra) { if (n >= 40) break; if (nearRings([[p]], B, T)) { n++; if (inChan(p[0], p[1])) w++; } }
+  return n > 0 && w / n > 0.5;
+}
 function neighborsOf(id) {
   if (NB[id]) return NB[id];
   const T = 3, a = prep(id), out = [];
@@ -1100,7 +1143,7 @@ function neighborsOf(id) {
     if (o === id) return;
     const b = prep(o);
     if (!b.r.length || b.b[0] > a.b[2] + T || b.b[2] < a.b[0] - T || b.b[1] > a.b[3] + T || b.b[3] < a.b[1] - T) return;
-    if (nearRings(a.r, b.r, T) || nearRings(b.r, a.r, T)) out.push(o);
+    if (nearRings(a.r, b.r, T) || nearRings(b.r, a.r, T)) { if (sharedInChan(a.r, b.r, T)) (ACRX[id] = ACRX[id] || []).push(o); else out.push(o); }
   });
   return (NB[id] = out);
 }
@@ -1113,10 +1156,10 @@ function closest(A, B) {
 }
 function acrossOf(id) {
   if (ACR[id]) return ACR[id];
-  const D = 80, a = prep(id), dir = new Set(neighborsOf(id)), out = [];
+  const D = 80, a = prep(id), dir = new Set(neighborsOf(id)), out = (ACRX[id] || []).slice();
   if (!a.r.length || !CHAN.length) return (ACR[id] = out);
   Object.keys(feat).forEach(o => {
-    if (o === id || dir.has(o)) return;
+    if (o === id || dir.has(o) || out.indexOf(o) >= 0) return;
     const b = prep(o);
     if (!b.r.length || b.b[0] > a.b[2] + D || b.b[2] < a.b[0] - D || b.b[1] > a.b[3] + D || b.b[3] < a.b[1] - D) return;
     const c = closest(a.r, b.r);
@@ -1143,26 +1186,32 @@ function nbHtml(p) {
   const hi = ps.filter(q => rank(q) && pct(q) >= 66.7).length, owners = new Set(ps.map(q => q.Owner).filter(Boolean)), same = ps.filter(q => q.Owner && q.Owner === p.Owner).length;
   const all = [p].concat(ps), sum = f => all.reduce((s, q) => s + (+q[f] || 0), 0);
   let h = '<div class="scorecard"><div class="big"><div><div class="n">' + ps.length + '</div><div class="of">parcels touch this one</div></div><div><div><b>' + hi + '</b> in the top third</div><div class="mut">' + owners.size + " other owner" + (owners.size === 1 ? "" : "s") + "</div></div></div></div>";
-  h += "<h3>This parcel and its neighbors together</h3>" + drow("CMZ acres", num(sum("Ac_CMZ"), 1)) + drow("Treeless acres", num(sum("m_ac_tl_near") + sum("m_ac_tl_far"), 1)) + drow("Tree acres", num(sum("m_ac_tree_near") + sum("m_ac_tree_far"), 1)) +
+  h += "<!--GRP-->";
+  let tot_ = "<h3>Together with the touching parcels</h3>" + drow("CMZ acres", num(sum("Ac_CMZ"), 1)) + drow("Treeless acres", num(sum("m_ac_tl_near") + sum("m_ac_tl_far"), 1)) + drow("Tree acres", num(sum("m_ac_tree_near") + sum("m_ac_tree_far"), 1)) +
     drow("Disconnected acres", num(sum("m_ac_disc"), 1)) + (all.some(q => q.m_front != null) ? drow("River frontage", num(sum("m_front"), 0).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + " ft") : "");
   if (same) h += '<p class="mut" style="margin-top:8px">' + same + " of the touching parcels belong to the same owner.</p>";
-  h += '<p class="mut" style="margin:6px 0 0"><span style="display:inline-block;width:14px;height:4px;background:#ffd400;outline:2px solid #111;vertical-align:middle"></span> touching &nbsp; <span style="display:inline-block;width:14px;height:4px;background:#00e5ff;outline:2px solid #111;vertical-align:middle"></span> across the river &nbsp; <span style="display:inline-block;width:14px;border-top:3px dashed #fff;outline:1px solid #111;vertical-align:middle"></span> top third cluster. Hover a parcel below to find it.</p>';
+  h += '<p class="mut" style="margin:6px 0 0"><span style="display:inline-block;width:14px;height:4px;background:#ff2bd6;outline:2px solid #111;vertical-align:middle"></span> this parcel &nbsp; <span style="display:inline-block;width:14px;height:4px;background:#ffd400;outline:2px solid #111;vertical-align:middle"></span> touching &nbsp; <span style="display:inline-block;width:14px;height:4px;background:#c08cff;outline:2px solid #111;vertical-align:middle"></span> across the river &nbsp; <span style="display:inline-block;width:14px;border-top:3px dashed #fff;outline:1px solid #111;vertical-align:middle"></span> outreach group. Hover a parcel below to find it.</p>';
   h += "<h3>Touching parcels</h3>" + (ps.length ? ps.map(q => '<button class="item nbi" data-id="' + esc(q.ParcelID) + '" style="grid-template-columns:30px 1fr auto"><span class="rk">' + (rank(q) || "") + '</span><span class="nm">' + esc(q.Owner || q.ParcelID) + '</span><span class="sc">' +
     rankTag(q) + '</span><span class="sub">' + esc(q.ParcelID) + " · " + num(q.Ac_CMZ, 1) + " ac" + (q.Owner && q.Owner === p.Owner ? " · same owner" : "") + "</span></button>").join("") : '<p class="mut">No other ranked parcels touch this one.</p>');
   const acr = acrossOf(p.ParcelID).map(i => P(feat[i])).sort((x, y) => (rank(x) || 1e9) - (rank(y) || 1e9));
   if (acr.length) h += "<h3>Across the river</h3><p class=\"mut\" style=\"margin:0 0 4px\">Parcels facing this one across the active channel, within about 250 ft.</p>" + acr.map(q => '<button class="item nbi" data-id="' + esc(q.ParcelID) + '" style="grid-template-columns:30px 1fr auto"><span class="rk">' + (rank(q) || "") + '</span><span class="nm">' + esc(q.Owner || q.ParcelID) + '</span><span class="sc">' + rankTag(q) + '</span><span class="sub">' + esc(q.ParcelID) + " \u00b7 " + num(q.Ac_CMZ, 1) + " ac" + (q.Owner && q.Owner === p.Owner ? " \u00b7 same owner" : "") + "</span></button>").join("");
   else if (CHAN.length) h += '<p class="mut" style="margin-top:8px">No ranked parcels face this one across the river.</p>';
-  const top3 = q => rank(q) && pct(q) >= 66.7;
-  const gid = top3(p) ? groupOf(p.ParcelID, top3) : [p.ParcelID];
-  if (!top3(p)) h += '<p class="mut" style="margin-top:10px">This parcel is not in the top third, so it is not part of a top third cluster.</p>';
-  else if (gid.length > 1) {
-    const gp = gid.map(i => P(feat[i])).sort((x, y) => (rank(x) || 1e9) - (rank(y) || 1e9)), g = f => gp.reduce((s, q) => s + (+q[f] || 0), 0);
-    h += "<h3>Top third cluster</h3><p class=\"mut\" style=\"margin:0 0 6px\">Top third parcels linked in a chain, each touching the next. A group of neighbors that could be approached together.</p>" +
-      drow("Parcels in the group", gp.length) + drow("Owners", new Set(gp.map(q => q.Owner).filter(Boolean)).size) + 
-      drow("CMZ acres", num(g("Ac_CMZ"), 1)) + drow("Disconnected acres", num(g("m_ac_disc"), 1));
-    h += gp.filter(q => q.ParcelID !== p.ParcelID && ps.indexOf(q) < 0).slice(0, 25).map(q => '<button class="item nbi" data-id="' + esc(q.ParcelID) + '" style="grid-template-columns:30px 1fr auto"><span class="rk">' + (rank(q) || "") + '</span><span class="nm">' + esc(q.Owner || q.ParcelID) + '</span><span class="sc">' + rankTag(q) + '</span><span class="sub">' + esc(q.ParcelID) + " \u00b7 " + num(q.Ac_CMZ, 1) + " ac \u00b7 further along the chain</span></button>").join("");
-    if (gp.length > 26) h += '<p class="mut">Showing 25 of the ' + (gp.length - 1 - ps.length) + " further parcels.</p>";
-  } else h += '<p class="mut" style="margin-top:10px">No other top third parcels touch this one.</p>';
+  const top3 = q => rank(q) && pct(q) >= 66.7, cutG = largeCut(code), small = q => top3(q) && cutG != null && (q.Ac_CMZ || 0) < cutG;
+  let grpH = "";
+  if (!top3(p)) grpH = '<p class="mut" style="margin:0">Not in the top third in scheme ' + code + ", so it is not part of an outreach group.</p>";
+  else if (!small(p)) grpH = '<p class="mut" style="margin:0">Large enough on its own (' + num(p.Ac_CMZ, 1) + " ac, the cutoff is " + num(cutG, 1) + " ac), so it is not grouped.</p>";
+  else {
+    const gid = groupOf(p.ParcelID, small);
+    if (gid.length > 1) {
+      const gp = gid.map(i => P(feat[i])).sort((x, y) => (rank(x) || 1e9) - (rank(y) || 1e9)), g = f => gp.reduce((s, q) => s + (+q[f] || 0), 0);
+      const own = new Set(gp.map(q => q.Owner).filter(Boolean)).size, ga = g("Ac_CMZ");
+      grpH = '<p class="mut" style="margin:0 0 6px">Small top third parcels that touch, counted together as one project when tool 4 decides whether they are large (cutoff ' + num(cutG, 1) + " ac). " + (ga >= cutG ? "Together they clear it." : "Together they still fall short.") + "</p>" +
+        drow("Parcels", gp.length) + drow("Owners", own) + drow("CMZ acres together", num(ga, 1)) +
+        gp.filter(q => q.ParcelID !== p.ParcelID).map(q => '<button class="item nbi" data-id="' + esc(q.ParcelID) + '" style="grid-template-columns:30px 1fr auto"><span class="rk">' + (rank(q) || "") + '</span><span class="nm">' + esc(q.Owner || q.ParcelID) + '</span><span class="sc">' + rankTag(q) + '</span><span class="sub">' + esc(q.ParcelID) + " \u00b7 " + num(q.Ac_CMZ, 1) + " ac" + (ps.indexOf(q) >= 0 ? " \u00b7 touching" : " \u00b7 via the group") + "</span></button>").join("");
+    } else grpH = '<p class="mut" style="margin:0">Small (' + num(p.Ac_CMZ, 1) + " ac) and no other small top third parcel touches it, so it stands alone.</p>";
+  }
+  h = h.replace("<!--GRP-->", "<h3>Outreach group (scheme " + code + ")</h3>" + grpH);
+  if (ps.length) h += tot_;
   const u = unrankedTouching(p.ParcelID);
   h += '<p class="mut" style="margin-top:10px">' + (u ? u + " more touching parcel" + (u === 1 ? "" : "s") + " (public land, trusts or parcels outside the scored set) are not listed. " : "") + "Parcels count as touching when their boundaries are within about 3 meters.</p>";
   return h;
@@ -1170,17 +1219,20 @@ function nbHtml(p) {
 function drawNbr(p) {
   if (NBR.layer) { map.removeLayer(NBR.layer); NBR.layer = null; }
   if (tab !== "nb" || !p) return;
-  const top3 = q => rank(q) && pct(q) >= 66.7;
-  const dir = new Set(neighborsOf(p.ParcelID)), acr = new Set(acrossOf(p.ParcelID)), clu = top3(p) ? groupOf(p.ParcelID, top3) : [];
+  const cutG = largeCut(code), small = q => rank(q) && pct(q) >= 66.7 && cutG != null && (q.Ac_CMZ || 0) < cutG;
+  const dir = new Set(neighborsOf(p.ParcelID)), acr = new Set(acrossOf(p.ParcelID)), clu = small(p) ? groupOf(p.ParcelID, small) : [];
   const ids = Array.from(new Set(Array.from(dir).concat(Array.from(acr), clu))).filter(i => i !== p.ParcelID);
   if (!ids.length) return;
   NBR.layer = L.featureGroup().addTo(map);
   NBR.by = {};
   ids.forEach(i => { const f = fullGeo[i] || feat[i]; if (!f) return;
-    const col = dir.has(i) ? "#ffd400" : acr.has(i) ? "#00e5ff" : "#ffffff", dash = (dir.has(i) || acr.has(i)) ? null : "7 5";
+    const col = dir.has(i) ? "#ffd400" : acr.has(i) ? "#c08cff" : "#ffffff", dash = (dir.has(i) || acr.has(i)) ? null : "7 5";
     L.geoJSON(f, { style: { color: "#111", weight: 8, opacity: 0.55, fill: false }, interactive: false, smoothFactor: 0 }).addTo(NBR.layer);
     const g = L.geoJSON(f, { style: { color: col, weight: 4, opacity: 1, dashArray: dash, fillColor: col, fillOpacity: dir.has(i) || acr.has(i) ? 0.2 : 0.06 }, interactive: false, smoothFactor: 0 }).addTo(NBR.layer);
     NBR.by[i] = g; });
+  { const sf0 = fullGeo[p.ParcelID] || feat[p.ParcelID];
+    if (sf0) { L.geoJSON(sf0, { style: { color: "#111", weight: 10, opacity: 0.6, fill: false }, interactive: false, smoothFactor: 0 }).addTo(NBR.layer);
+      L.geoJSON(sf0, { style: { color: "#ff2bd6", weight: 5, opacity: 1, fillColor: "#ff2bd6", fillOpacity: 0.28 }, interactive: false, smoothFactor: 0 }).addTo(NBR.layer); } }
   if (NBR.fitFor !== p.ParcelID) {
     NBR.fitFor = p.ParcelID;
     const sf = fullGeo[p.ParcelID] || feat[p.ParcelID], all = L.featureGroup([NBR.layer].concat(sf ? [L.geoJSON(sf)] : []));
@@ -1257,7 +1309,8 @@ function renderDetail() {
   const p = P(f), r = rank(p), x = pct(p);
   const ranked = data.features.filter(g => P(g)["Rank_" + code]).length;
   const rows = layerRows(p), isSaved = saved.indexOf(p.ParcelID) >= 0;
-  let h = '<div class="detail-head"><h2>' + esc(p.Owner || "Parcel " + p.ParcelID) + "</h2><p>" + (p.Owner ? "Parcel " + esc(p.ParcelID) + " · " : "") + num(p.Ac_CMZ, 1) + " acres in the CMZ" + (p.Address ? "<br>" + esc(p.Address) : "") + "</p>" +
+  const tH = tierOf(p), tHm = tH && /^Tier (\d)/.exec(tH);
+  let h = '<div class="detail-head"><h2>' + esc(p.Owner || "Parcel " + p.ParcelID) + "</h2><p>" + (tHm ? '<span class="dtier" style="margin:0 6px 0 0;background:' + TCOL[tH] + ";color:" + (tHm[1] === "1" ? "#fff" : "#1d2a33") + '" title="' + esc(TIER_TXT[tH] || "") + '">Tier ' + tHm[1] + " \u00b7 " + code + "</span>" : "") + (p.Owner ? "Parcel " + esc(p.ParcelID) + " · " : "") + num(p.Ac_CMZ, 1) + " acres in the CMZ" + (p.Address ? "<br>" + esc(p.Address) : "") + "</p>" +
     '<div class="dctl"><button class="ib" id="dStar" aria-label="Save" style="color:' + (isSaved ? "#e0a526" : "#8a98a4") + '">' + (isSaved ? "★" : "☆") + '</button><button class="ib" id="dPrev" aria-label="Previous">&#8249;</button><button class="ib" id="dNext" aria-label="Next">&#8250;</button><button class="ib" id="dClose" aria-label="Close">&#10005;</button></div></div>';
   h += '<div class="tabs" role="tablist">' + [["ov", "Overview"], ["sc", "Score"], ["me", "Metrics"], ["nb", "Neighbors"], ["nt", "Notes"]].map(t => '<button class="tab" role="tab" data-t="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + (t[0] === "nt" && hasNote(p.ParcelID) ? " •" : "") + "</button>").join("") + "</div>";
   h += '<div class="detail-body">';
@@ -1281,7 +1334,7 @@ function renderDetail() {
     const hi0 = highIn(p);
     h += '<p class="mut" style="margin:6px 0 0">' + (hi0.length ? "Top third in " + hi0.join(" and ") + ". " : "Not in the top third of any scheme. ") + SCHEME_FIT(p, hi0) + "</p>";
     if (tierOf(p)) h += '<h3>' + esc(tierOf(p)) + " in scheme " + code + "</h3><p style=\"margin:2px 0 4px\">" + tierWhy(p) + "</p>" +
-      (p["OR_" + code] != null ? '<p class="mut" style="margin:0">Number ' + p["OR_" + code] + " in the outreach order" + (stOf(p.ParcelID) ? " \u00b7 status: <b>" + esc(stOf(p.ParcelID)) + "</b>" : "") + ".</p>" : "");
+      (p["OR_" + code] != null ? '<p class="mut" style="margin:0">' + orderTxt(p) + (stOf(p.ParcelID) ? " Status: <b>" + esc(stOf(p.ParcelID)) + "</b>." : "") + "</p>" : "");
     // tile shade: darker when the parcel is higher than more of the other parcels on that value
     const T = (k, v, pf, pv, inv) => { if (v === null || v === undefined || v === "" || v === "n/a") return "";
       const x = pf && pv != null ? pctOfVal(pf, pv) : null, q = x == null ? null : (inv ? 100 - x : x);
@@ -1305,7 +1358,7 @@ function renderDetail() {
       const OPT = (data.metadata && data.metadata.params && data.metadata.params[code] && data.metadata.params[code].options) || {}, SH = OPT.shares || {};
       rows.forEach(c => {
         const rawF = RAWKEY[c.k], scF = "s" + code + "_" + c.k;
-        const subs = (code === "B" && c.k === "low") ? LOWCOMP.map(x => ({ f: x[0], sh: CSUB.B ? (CSUB.B[x[0]] || 0) : (SH[x[1]] == null ? 0 : +SH[x[1]]) * x[2] })).filter(x => x.sh > 0 && p["c" + code + "_" + x.f] != null) : [];
+        const subs = (code === "B" && c.k === "low") ? LOWCOMP.map(x => ({ f: x[0], sh: CSUB.B ? (CSUB.B[x[0]] || 0) : (SH[x[1]] == null ? 0 : +SH[x[1]]) * (x[3] && SH.soilsplit && SH.soilsplit[x[3]] != null ? +SH.soilsplit[x[3]] : x[2]) })).filter(x => x.sh > 0 && p["c" + code + "_" + x.f] != null) : [];
         if (subs.length) {
           const S = subs.reduce((a, x) => a + x.sh, 0);
           h += '<div class="srow g" title="Earns ' + shareTxt(c.s) + " of its " + c.w.toFixed(0) + ' points"><span>' + esc(lab(c.k)) + '</span><span class="sv"></span><span class="sp">' + (c.pts == null ? "n/a" : c.pts.toFixed(1)) + " / " + c.w.toFixed(0) + "</span></div>";
@@ -1370,6 +1423,40 @@ function renderDetail() {
     document.querySelectorAll(".ntdel").forEach(b => b.onclick = () => { if (!confirm("Delete this note?")) return; const e = (notes[p.ParcelID] || []).find(x => x.id === b.dataset.n); if (e) { e.d = 1; store("w13_notes", notes); scheduleSave(); renderDetail(); renderList(); } });
   }
 }
+const ORDER_HTML = "<p>The outreach order is the list sorted three ways, in this sequence:</p><ol>" +
+  "<li><b>Tier.</b> Every Tier 1 parcel comes before every Tier 2 parcel, and so on. The tier decides whether a project is worth pursuing: a high score, enough area and a clear path in (floodway or partner).</li>" +
+  "<li><b>Feasibility, inside a tier.</b> A 0 to 100 score from tool 4 for how easy a first conversation is likely to be: closeness to a project partner or willing landowner (50%), touching other top third parcels (30%), and enrollment in a current use tax program (20%). Area, frontage and floodway are left out here because the score and the tier already count them.</li>" +
+  "<li><b>Score, as the tiebreaker.</b> Parcels with the same feasibility stay in score order.</li></ol>" +
+  "<p>So a Tier 2 parcel ranked 5th by score can sit below a Tier 1 parcel ranked 60th, and within Tier 1 a parcel next to County Parks land can come before a higher scoring parcel with no neighbor ties. Rank is the habitat score alone; outreach order is who to call first.</p>";
+document.addEventListener("click", e => { const a = e.target.closest && e.target.closest(".ordHow"); if (a) { e.preventDefault(); openModal("How the outreach order works", ORDER_HTML); } });
+/* outreach order: tier first, then the tool 4 feasibility score, then the percentile */
+function orderTxt(p) {
+  const t = tierOf(p), o = p["OR_" + code], fs = p["FS_" + code];
+  const nT = data.features.filter(f => tierOf(P(f)) === t && P(f)["OR_" + code] != null), inT = nT.filter(f => P(f)["OR_" + code] < o).length + 1;
+  const why = [];
+  if (p.PN === 1) why.push(p.PNm && p.PNm !== "Willing landowner" ? "next to " + p.PNm : "next to a willing landowner");
+  if (p["NH_" + code] > 0) why.push("touches " + p["NH_" + code] + " other top third parcel" + (p["NH_" + code] === 1 ? "" : "s"));
+  if (useTxt(p)) why.push("in a current use program");
+  return "Number " + o + " in the outreach order, " + ord(inT) + " of " + nT.length + " in " + esc(t) + "." +
+    (fs != null ? " Feasibility " + num(fs * 100, 0) + " of 100" + (why.length ? " (" + esc(why.join(", ")) + ")" : " (no partner nearby, no top third neighbor, no current use program)") + "." : "") +
+    ' <a href="#" class="ordHow">How the order works</a>';
+}
+function renderLegend() {
+  const lg = $("legend"); if (!lg || !data) return;
+  const seg = '<span class="lgseg"><button type="button" data-cb="score" aria-pressed="' + (colorBy === "score") + '">Score</button><button type="button" data-cb="tier" aria-pressed="' + (colorBy === "tier") + '">Tier</button></span>';
+  let items;
+  if (colorBy === "tier") {
+    const n = {}; data.features.forEach(f => { const t = tierOf(P(f)); if (t) n[t] = (n[t] || 0) + 1; });
+    items = ["Tier 1", "Tier 2", "Tier 3", "Tier 4"].map(t => '<span title="' + esc(TIER_TXT[t] || "") + '"><i class="sw" style="background:' + TCOL[t] + (t === "Tier 4" ? ";opacity:.5" : "") + '"></i>' + t + ' <b>' + (n[t] || 0) + "</b></span>").join("");
+    lg.title = "Outreach tier in scheme " + code + ", parcel counts";
+  } else {
+    items = BANDS.map(b => '<span><i class="sw" style="background:' + b[1] + '"></i>' + b[0] + "</span>").join("") + '<span><i class="sw" style="background:#fff;border:1px solid #c9d3d8"></i>Not ranked</span>';
+    lg.title = "In Owners view each owner is colored by their best parcel";
+  }
+  lg.innerHTML = seg + items + '<button class="ibtn" id="lgInfo" type="button" aria-label="About the map colors">i</button>';
+  lg.querySelectorAll("[data-cb]").forEach(b => b.onclick = () => { colorBy = b.dataset.cb; drawStyle(); renderLegend(); });
+  $("lgInfo").onclick = () => window._lgInfo && window._lgInfo();
+}
 function drawStyle() { if (layer) layer.setStyle(styleFor); const l = byId[sel]; if (l) l.bringToFront(); showSelOutline(); }
 let lastSel = 0;
 function select(id, zoom, keep) {
@@ -1382,7 +1469,7 @@ function select(id, zoom, keep) {
 }
 // ---------- Blind review: no scores, ranks, tiers or score colors; ratings stay in this browser ----------
 const REV = { on: false, who: "", ids: [], i: 0, r: {} };
-const REV_SCH = [["A1", "A1 Intact", "Mature, intact riparian forest worth protecting"], ["A2", "A2 Degraded", "Open or degraded ground near the river worth planting"], ["B", "B Floodplain", "Low ground the river could be reconnected to"]];
+const REV_SCH = [["A1", "A1 Intact", "Intact riparian forest with functional cover, worth protecting"], ["A2", "A2 Degraded", "Open or degraded ground near the river worth planting"], ["B", "B Floodplain", "Low ground the river could be reconnected to"]];
 const REV_LEV = ["High", "Medium", "Low", "Not sure"];
 const REV_WHY = ["Tributary through it", "Side channel or wetland", "Functional riparian cover", "Open pasture or lawn at the river", "Levee, berm or road", "Developed", "Bank armoring", "Data looks wrong", "Other"];
 function revKey() { return "wria13_review_v1_" + REV.who.toLowerCase().replace(/[^a-z0-9]+/g, "_"); }
@@ -1496,11 +1583,20 @@ function paramsHtml() {
   if (o.shares && code === "B") {
     const S = o.shares, parts = [["Soils (hydric share, flooding frequency, wet soil rating)", +S.hyd || 0], ["Low ground, mean REM", +S.rem || 0], ["Valley width below 9 ft", +S.width || 0], ["Share of CMZ below Q2", +S.ratio || 0]].filter(x => x[1] > 0);
     const tt = parts.reduce((a, x) => a + x[1], 0) || 1, lw = (w.low || 0) / tot * 100;
-    const SS_ = (o.shares || {}).soilsplit || { ff: 0.5, wet: 0.4, hyd: 0.1 };
+    const SS_ = (o.shares || {}).soilsplit || { ff: 0.5, wet: 0.25, hyd: 0.25 };
     h += "<p>The floodplain setting is made of: " + parts.map(x => esc(x[0]) + " " + num(lw * x[1] / tt, 0) + " points").join(", ") + ". Inside soils, flooding frequency counts " + num(SS_.ff * 100, 0) + "%, the wet soil rating " + num(SS_.wet * 100, 0) + "% and hydric share " + num(SS_.hyd * 100, 0) + "%.</p>";
   }
-  h += "<h3 style='margin:14px 0 4px'>What each scheme asks</h3><p><b>A1 Intact:</b> which parcels hold the most functional riparian cover (canopy 60 ft and up) within 100 ft of the channel and the most tree cover beyond it; Tier 1 and 2 also need at least 75% of the near river zone treed. <b>A2 Degraded:</b> which have the most open ground that could be planted, weighted toward the near river zone, with warmer reaches scoring slightly higher. <b>B Floodplain:</b> which have the most floodplain cut off from the river that could be reconnected. Acres drive all three on purpose, so a big parcel can score high in more than one.</p>";
-  h += "<p>Tiers come from tool 4. Tier 1 is a high score on a large parcel. Tiers 2 to 4 step down by score and size. Tier 1 and 2 also need at least 1 acre of the scheme's measure (tree, treeless or disconnected acres), because there is no project on a fraction of an acre.</p>";
+  h += "<h3 style='margin:14px 0 4px'>What each scheme asks</h3><p><b>A1 Intact:</b> which parcels hold the most functional riparian cover (canopy 60 ft and up) within 100 ft of the channel and the most tree cover beyond it; intactness adds a gap penalty, so breaks in the riverside canopy lower the score. <b>A2 Degraded:</b> which have the most open ground that could be planted, weighted toward the near river zone; riparian gaps (the open share of the near zone, the mirror of intactness) push open, gappy riverbanks up, and warmer reaches score slightly higher. <b>B Floodplain:</b> which have the most floodplain cut off from the river that could be reconnected. Acres drive all three on purpose, so a big parcel can score high in more than one.</p>";
+  { const n_ = {}; data.features.forEach(f => { const t = tierOf(P(f)); if (t) n_[t] = (n_[t] || 0) + 1; });
+    const cg = largeCut(code), mm = code === "A1" ? "tree acres" : code === "A2" ? "treeless acres" : "disconnected acres";
+    const TR = [["Tier 1", "Top third score (66.7th percentile and up), large, and either in the FEMA floodway (at least 10% or 1 ac of the parcel) or within 150 ft of a project partner or willing landowner. Start here."],
+      ["Tier 2", "Top third and large, but neither in the floodway nor next to a partner."],
+      ["Tier 3", "Top third but small, or under 1 ac of " + mm + "" + "."],
+      ["Tier 4", "Not in the top third."]];
+    h += "<h3 style='margin:14px 0 4px'>Outreach tiers (tool 4)</h3><p>Tiers turn the score into an outreach sequence. The score says how much habitat value a parcel holds; the tier adds whether a project there is big enough and feasible.</p>" +
+      '<table class="dtab"><thead><tr><th>Tier</th><th>Rule, scheme ' + code + '</th><th>Parcels</th></tr></thead><tbody>' +
+      TR.map(r => '<tr><td><span class="dtier" style="margin:0;background:' + TCOL[r[0]] + ";color:" + (r[0] === "Tier 1" ? "#fff" : "#1d2a33") + '">' + r[0] + "</span></td><td>" + esc(r[1]) + "</td><td>" + (n_[r[0]] || 0) + "</td></tr>").join("") + "</tbody></table>" +
+      "<p><b>Large</b> means at or above the median CMZ acres of the top third parcels in this scheme (" + (cg != null ? num(cg, 1) + " ac" : "n/a") + "). <b>Outreach groups:</b> small top third parcels that touch each other are counted together, so a row of small lots can clear the large cutoff and the 1 ac minimum as one project. Large parcels never join a group, which keeps whole reaches from chaining together. Conservation partner parcels are excluded.</p><h3 style='margin:14px 0 4px'>Outreach order</h3>" + ORDER_HTML; }
   if (code === "B" && (o.p1_ac !== undefined || o.p1_ratio !== undefined)) h += "<p>First screen for B: the parcel needs CMZ acres at or above the " + o.p1_ac + "th percentile, and either a share of CMZ below Q2 at or below the " + o.p1_ratio + "th percentile (mostly high ground) or disconnected acres at or above the " + (o.p1_disc == null ? 85 : o.p1_disc) + "th percentile. " + (o.rank_all_b ? "Every parcel is still scored and ranked. Passing the screen is required for Tier 1." : "Only parcels passing it are ranked.") + "</p>";
   h += "<p>Colors show percentile among ranked parcels: top 10%, top third, middle third and lower third.</p>";
   h += checksHtml(code, w);
@@ -1539,6 +1635,7 @@ const METH_SRC = (function () {
     ["Active channel", "Channel polygon from the REM (3 ft)", "SPSSEG", "Near river zone origin; excluded from treeless acres; distance to channel"],
     ["Soils", "gSSURGO", "NRCS", "Hydric share, flooding frequency, wet soil rating"],
     ["Tributaries", "Junction points and traced tributary lines", "SPSSEG, from the lidar stream network", "Junction distance, tributary through parcel, distance to tributary"],
+    ["Fish distribution", "Statewide Washington Integrated Fish Distribution (SWIFD)", "WDFW", "Fish bearing tributaries and species near each parcel (context, filter)"],
     ["Water temperature", "FLIR stream temperature, interpolated across the CMZ", "2003 survey", "Temperature class"],
     ["Floodway", "Regulatory floodway", "FEMA NFHL", "Tier 1 qualifier (&ge;10% or &ge;1 ac)"],
     ["Bank line and buffer", "Bank line and riparian buffer, digitized", "SPSSEG, from NAIP", "River frontage, narrowest buffer (context)"],
@@ -1556,7 +1653,7 @@ const METH_SRC = (function () {
       ["Q2 and disconnected ground", "Q2 taken as REM 9 ft. Disconnected ground: REM 9 to {CEIL} ft; higher ground treated as terrace."],
       ["Valley width", "Width of ground below REM 9 ft at stations along the valley."],
       ["Soils", "Within the floodplain setting: flooding frequency 50%; wet ground 50%, split equally between hydric share and the wet soil rating. Every hydric parcel also rates wet (the rating adds 12 mildly wet parcels); the rating adds gradation (1 to 5 from drainage class, April to June water table and ponding) where hydric is mapped present or absent per soil unit."],
-      ["Tributary junction", "Distance along the active channel to the nearest junction. &ge;100 ft of tributary inside the parcel's CMZ scores as distance 0."],
+      ["Tributary junction", "Distance from the parcel to the active channel plus the distance along the channel to the nearest junction. &ge;100 ft of tributary inside the parcel's CMZ scores as distance 0."],
       ["Water temperature", "Three classes: cool &lt;18.5 C, mid 18.5 to 19.5 C, warm &gt;19.5 C. Warmer scores higher in A2 and B (restore where temperature limits habitat); cooler scores higher in A1 (protect cold water)."],
       ["Partner proximity", "Within 150 ft of a partner or willing landowner parcel (reaches across the river)."]
     ].map(r => "<tr><td><b>" + r[0] + "</b></td><td>" + r[1] + "</td></tr>").join("") + "</tbody></table>";
@@ -1573,7 +1670,7 @@ const METH_LIM = "<h3 style='margin:14px 0 4px'>Assumptions</h3><ul class='msrc'
   "<li><b>Partners.</b> Parcels within 150 ft of a partner or willing landowner are more feasible to work on.</li></ul>" +
   "<h3 style='margin:14px 0 4px'>Limitations</h3><ul class='msrc'>" +
   "<li><b>Relative scores.</b> Percentiles compare parcels within this study area only; a high score is high here, not everywhere.</li>" +
-  "<li><b>Area weighted by design.</b> Acre based measures favor large parcels. Tiers 1 and 2 require at least 1 ac of the scheme's measure; A1 also requires &ge;75% of the near river zone treed.</li>" +
+  "<li><b>Area weighted by design.</b> Acre based measures favor large parcels. Tiers 1 and 2 require at least 1 ac of the scheme's measure. Intactness (A1) and riparian gaps (A2) are shares, not acres, so they are the one counterweight to size in those schemes. Touching top third parcels count together toward size and the 1 acre minimum, so a row of small lots can reach Tier 1 or 2 as one project.</li>" +
   "<li><b>Professional judgment.</b> Thresholds and weights are not calibrated against field outcomes; the weight checks above show how much they matter, and a blind staff review tests the rankings.</li>" +
   "<li><b>Temperature.</b> Parcel means span about 17.5 to 21 C with the middle half within about 0.6 C, near survey accuracy; hence three classes rather than percentiles.</li>" +
   "<li><b>Soils.</b> Map units are coarse; adjacent small parcels often share values.</li>" +
@@ -1581,13 +1678,26 @@ const METH_LIM = "<h3 style='margin:14px 0 4px'>Assumptions</h3><ul class='msrc'
   "<li><b>Data dates.</b> Inputs span 2003 (temperature) to recent lidar and parcels; land cover and ownership change faster than the model is rerun.</li>" +
   "<li><b>Partners.</b> The table is staff maintained and incomplete by nature. Partner organizations are named; private willing landowners are never named in this viewer.</li></ul>";
 function tableHtml() {
-  const cols = [["rank", "Rank", p => rank(p)], ["own", "Owner", p => p.Owner || ""], ["id", "Parcel", p => p.ParcelID], ["ac", "CMZ ac", p => p.Ac_CMZ], ["tier", "Tier", p => p["Tier_" + code] || ""], ["sc", "Points", p => pts100(p)], ["pc", "Pctl", p => pct(p)],
-    ["tl", "Treeless ac", p => (p.m_ac_tl_near || 0) + (p.m_ac_tl_far || 0)], ["tr", "Tree ac", p => (p.m_ac_tree_near || 0) + (p.m_ac_tree_far || 0)], ["dc", "Disconn. ac", p => p.m_ac_disc], ["use", "Current use", p => useTxt(p) ? "Yes" : ""]];
-  window._tcols = cols; window._tsort = window._tsort || 0;
+  const tn = t => { const m = t && /^Tier (\d)/.exec(t); return m ? +m[1] : 9; };
+  const chip = (t, c) => { const n = tn(t); return n < 9 ? '<span class="tier t' + n + '" title="' + esc(t + (c ? " in " + c : "")) + '">T' + n + "</span>" : '<span class="mut">' + (t ? esc(t) : "n/r") + "</span>"; };
+  const avS = ["A1", "A2", "B"].filter(c => data.features.some(g => P(g)["Tier_" + c]));
+  const best = p => { const ns = avS.map(c => tn(p["Tier_" + c])), b = Math.min.apply(null, ns); return b + (avS.filter((c, i) => ns[i] === b).length > 1 ? -0.1 * avS.filter((c, i) => ns[i] === b).length : 0); };
+  const bestH = p => { const ns = avS.map(c => tn(p["Tier_" + c])), b = Math.min.apply(null, ns); if (b === 9) return '<span class="mut">n/r</span>'; return chip("Tier " + b) + ' <span class="mut">' + avS.filter((c, i) => ns[i] === b).join(" ") + "</span>"; };
+  const allH = p => avS.map(c => '<span class="tcomp' + (c === code ? " on" : "") + '">' + c + " " + chip(p["Tier_" + c], c) + "</span>").join("");
+  const feas = p => { const f = []; if (p.PN === 1) f.push("Partner"); if (p["GN_" + code] > 1) f.push("Group"); if (inFloodway(p)) f.push("Floodway"); if (useTxt(p)) f.push("Current use"); return f; };
+  const SM = { A1: [["fc", "Functional ac", p => p.m_mat60_near], ["tr", "Tree ac", p => (p.m_ac_tree_near || 0) + (p.m_ac_tree_far || 0)], ["in", "Intact %", p => p.m_near_treed]],
+    A2: [["tl", "Treeless ac", p => (p.m_ac_tl_near || 0) + (p.m_ac_tl_far || 0)], ["tn", "Treeless near", p => p.m_ac_tl_near], ["gp", "Gaps %", p => p.m_near_gap]],
+    B: [["dc", "Disconn. ac", p => p.m_ac_disc], ["jn", "Junction ft", p => p.m_junc_path != null ? p.m_junc_path : p.m_junc_dist], ["rm", "Mean REM ft", p => p.m_rem_mean]] };
+  const cols = [["or", "Order", p => p["OR_" + code]], ["rank", "Rank", p => rank(p)], ["own", "Owner", p => p.Owner || ""], ["id", "Parcel", p => p.ParcelID], ["ac", "CMZ ac", p => p.Ac_CMZ],
+    ["tier", "Tier " + code, p => tn(p["Tier_" + code]), p => chip(p["Tier_" + code], code)],
+    ["best", "Best tier", best, bestH], ["all", "All schemes", p => avS.reduce((a, c) => a + tn(p["Tier_" + c]), 0), allH],
+    ["pc", "Pctl", p => pct(p)]].concat(SM[code] || []).concat([["fe", "Feasibility", p => -feas(p).length, p => feas(p).map(x => '<span class="fbadge">' + x + "</span>").join("")]]);
+  window._tcols = cols; window._tsort = window._tsort != null && window._tsort < cols.length ? window._tsort : 0;
   const k = window._tsort, rev = window._trev;
-  const a = view.slice().sort((x, y) => { const u = cols[k][2](x), v = cols[k][2](y); const c = (u == null ? 1e12 : u) > (v == null ? 1e12 : v) ? 1 : -1; return rev ? -c : c; });
-  return "<table class='t'><thead><tr>" + cols.map((c, i) => "<th data-c='" + i + "'>" + c[1] + (i === k ? (rev ? " ▴" : " ▾") : "") + "</th>").join("") + "</tr></thead><tbody>" +
-    a.map(p => "<tr class='r' data-id='" + esc(p.ParcelID) + "'>" + cols.map((c, i) => { const v = c[2](p); return "<td>" + (typeof v === "number" ? (i === 0 ? v : num(v, c[0] === "pc" ? 0 : 1)) : esc(v)) + "</td>"; }).join("") + "</tr>").join("") + "</tbody></table>";
+  const a = view.slice().sort((x, y) => { const u = cols[k][2](x), v = cols[k][2](y); const c = (u == null || u === "" ? 1e12 : u) > (v == null || v === "" ? 1e12 : v) ? 1 : -1; return rev ? -c : c; });
+  const dec = { ac: 1, pc: 0, fc: 1, tr: 1, in: 0, tl: 1, tn: 1, gp: 0, dc: 1, jn: 0, rm: 1 };
+  return "<p class='mut' style='margin:0 0 6px'>Best tier is the parcel's highest tier in any scheme, with the schemes where it reaches it. Click a column to sort, a row to open the parcel.</p><table class='t tt2'><thead><tr>" + cols.map((c, i) => "<th data-c='" + i + "'>" + c[1] + (i === k ? (rev ? " ▴" : " ▾") : "") + "</th>").join("") + "</tr></thead><tbody>" +
+    a.map(p => "<tr class='r' data-id='" + esc(p.ParcelID) + "'>" + cols.map(c => { if (c[3]) return "<td>" + c[3](p) + "</td>"; const v = c[2](p); return "<td" + (c[0] === "own" ? " class='own'" : "") + ">" + (v == null || v === "" ? "" : typeof v === "number" ? (dec[c[0]] == null ? v : num(v, dec[c[0]])) : esc(v)) + "</td>"; }).join("") + "</tr>").join("") + "</tbody></table>";
 }
 function bindTable() {
   document.querySelectorAll("th[data-c]").forEach(th => th.onclick = () => { const c = +th.dataset.c; window._trev = window._tsort === c ? !window._trev : false; window._tsort = c; $("mBody").innerHTML = tableHtml(); bindTable(); });
@@ -1649,7 +1759,7 @@ document.querySelectorAll("#viewSeg button").forEach(b => b.onclick = () => {
 $("sortSel").onchange = e => { st.sort = e.target.value; renderList(); };
 
 function setScheme(c) {
-  code = c;
+  code = c; setTimeout(renderLegend, 0);
   document.querySelectorAll("#schemes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === c));
   $("snote").textContent = SCHEMES[c].note;
   if (sel) location.hash = "p=" + encodeURIComponent(sel) + "&s=" + c;
@@ -1669,6 +1779,8 @@ const OV_STYLE = {
   "CMZ boundary": { color: "#ffd60a", weight: 4, opacity: 0.95, fill: false },
   "WRIA 13 boundary": { color: "#ff7ad9", weight: 3, opacity: 0.9, fill: false, dashArray: "10 6" },
   "Tributary junctions": { radius: 6, color: "#ffffff", weight: 2, fillColor: "#e0115f", fillOpacity: 1 },
+  "Tributaries": { color: "#5ec8ff", weight: 1.5, opacity: 0.9 },
+  "Fish streams (SWIFD)": { color: "#3ddc97", weight: 2.5, opacity: 0.85, dashArray: "6 4" },
   "FEMA floodway": { color: "#2a6fdb", weight: 1, fillColor: "#2a6fdb", fillOpacity: 0.25 },
   "Active channel": { color: "#41c7f0", weight: 1, fillColor: "#41c7f0", fillOpacity: 0.45 },
   "River centerline": { color: "#7fd3ff", weight: 2 },
@@ -1845,16 +1957,18 @@ function loadOverlays() {
   fetch("data/overlays.geojson").then(r => r.json()).then(g => {
     const FULL = "Full parcel boundaries";
     g.features.filter(f => f.properties.layer === FULL).forEach(f => { fullGeo[f.properties.ParcelID] = f; });
-    Object.keys(NB).forEach(k => delete NB[k]); Object.keys(ACR).forEach(k => delete ACR[k]);
+    Object.keys(NB).forEach(k => delete NB[k]); Object.keys(ACR).forEach(k => delete ACR[k]); Object.keys(ACRX).forEach(k => delete ACRX[k]);
     CHAN.length = 0;
     g.features.filter(f => f.properties.layer === "Active channel").forEach(f => { const r = ringsOf(f).map(rg => rg.map(c => [c[0] * KX, c[1] * KY])); let x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18; r.forEach(rg => rg.forEach(c => { if (c[0] < x0) x0 = c[0]; if (c[0] > x1) x1 = c[0]; if (c[1] < y0) y0 = c[1]; if (c[1] > y1) y1 = c[1]; })); CHAN.push({ r, b: [x0, y0, x1, y1] }); });
     NBR.other = g.features.filter(f => f.properties.layer === "Other parcels").map(f => { const r = ringsOf(f).map(rg => rg.map(c => [c[0] * KX, c[1] * KY])); let x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18; r.forEach(rg => rg.forEach(c => { if (c[0] < x0) x0 = c[0]; if (c[0] > x1) x1 = c[0]; if (c[1] < y0) y0 = c[1]; if (c[1] > y1) y1 = c[1]; })); return { r, b: [x0, y0, x1, y1] }; });
-    [...new Set(g.features.map(f => f.properties.layer))].forEach(nm => {
+    [...new Set(g.features.map(f => f.properties.layer))].forEach(nm => { try {
       const lyr = L.geoJSON({ type: "FeatureCollection", features: g.features.filter(f => f.properties.layer === nm).map(smoothFeat) },
         { smoothFactor: 0, pointToLayer: (f, ll) => L.circleMarker(ll, OV_STYLE[nm] || { radius: 5, color: "#fff", weight: 1.5, fillColor: "#e0115f", fillOpacity: 1 }), style: () => OV_STYLE[nm] || { color: "#888888", weight: 1, fillColor: "#888888", fillOpacity: 0.35 }, interactive: false });
-      reg(nm === FULL ? "Full outlines of ranked parcels" : nm === "Other parcels" ? "Other parcels (zoom 14 and closer)" : nm, lyr, "Context", ["CMZ boundary", "Other parcels", "Active channel", "River centerline", "Tributary junctions"].includes(nm), nm === "Other parcels" ? 14 : 0);
+      const SHOWN = { "CMZ boundary": "Middle Deschutes CMZ", "Other parcels": "Other parcels (zoom 15 and closer)" };
+      SHOWN[FULL] = "Full outlines of ranked parcels";
+      reg(SHOWN[nm] || nm, lyr, "Context", ["CMZ boundary", "Other parcels", "Active channel", "River centerline", "Tributary junctions", "Tributaries"].includes(nm) || /^WRIA/.test(nm), nm === "Other parcels" ? 15 : 0);
       lyr.eachLayer(l => l.bringToBack && l.bringToBack());
-    });
+    } catch (e) { console.warn("Overlay failed: " + nm, e); } });
     if (layer) layer.bringToFront();
     showSelOutline();
   }).catch(() => {});
@@ -1956,7 +2070,7 @@ function wtRender() {
       discCeils().map(c => '<button type="button" data-dc="' + c + '" aria-pressed="' + (c === cur) + '">' + c + " ft" + (c === run ? " *" : "") + "</button>").join("") + '</div><p class="mut" style="margin:6px 0 0">* the official run. The first pass screen is not redone here.</p></details>';
   }
   keys.forEach((k, ki) => {
-    if (xk.length && k === xk[0]) t += '<div class="wbar"><button type="button" id="wtEq">Equal weights</button><button type="button" id="wtUnlock">Unlock all</button></div>' + lowH + dH + '<details class="adv xdet"' + (xk.some(x => (cur[x] || 0) > 0) ? " open" : "") + '><summary>Exploratory measures</summary><p class="mut" style="margin:4px 0 6px">Not in the official score. Scored here by percentile, starting at 0. Tiers do not change.</p>';
+    if (xk.length && k === xk[0]) t += '<div class="wbar"><button type="button" id="wtEq">Equal weights</button><button type="button" id="wtUnlock">Unlock all</button></div>' + lowH + dH + '<details class="adv xdet"' + (xk.some(x => (cur[x] || 0) > 0) ? " open" : "") + '><summary>Exploratory measures</summary><p class="mut" style="margin:4px 0 6px">Not in the official score. Scored here by percentile, starting at 0. Moving one keeps the unlocked official measures in the same balance with each other, and leaves locked weights and the other exploratory measures alone, so you see only its effect. Tiers do not change.</p>';
     t += '<div class="wrow" data-r="' + k + '"><div class="wl"><span>' + esc(lab(k)) + '</span><span class="wwas" id="ww_' + k + '"></span></div>' +
       '<div class="wctl"><div class="wtrack"><input type="range" min="0" max="100" step="1" data-k="' + k + '" aria-label="' + esc(lab(k)) + ' weight"><i class="wtick" title="Original weight" style="left:calc(8px + ' + (O[k] / 100).toFixed(4) + ' * (100% - 16px))"></i></div>' +
       '<label class="wnum"><input type="number" min="0" max="100" step="any" inputmode="decimal" data-n="' + k + '" aria-label="' + esc(lab(k)) + ' weight percent"><span>%</span><span class="wstep"><button type="button" data-u="' + k + '" aria-label="Increase ' + esc(lab(k)) + '" tabindex="-1"><svg width="10" height="7" viewBox="0 0 10 7"><path d="M1 6l4-4.5L9 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" data-d="' + k + '" aria-label="Decrease ' + esc(lab(k)) + '" tabindex="-1"><svg width="10" height="7" viewBox="0 0 10 7"><path d="M1 1l4 4.5L9 1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></label>' +
@@ -1994,6 +2108,20 @@ function wtRender() {
     return base;
   }
   function setW(k0, v) {
+    if (xk.indexOf(k0) >= 0) {
+      // exploratory measure: the other exploratory weights hold, and the official measures shrink or grow together,
+      // so their balance with each other never changes and only this measure's effect shows
+      // locked official weights hold too; only the unlocked official measures scale, together
+      const off = keys.filter(k => xk.indexOf(k) < 0 && !LK[k]);
+      const held = keys.filter(k => k !== k0 && (xk.indexOf(k) >= 0 || LK[k])).reduce((s_, k) => s_ + (W[k] || 0), 0);
+      const offSum = off.reduce((s_, k) => s_ + W[k], 0), room_ = off.length ? 100 - held : W[k0];
+      v = isFinite(v) ? Math.min(Math.max(0, Math.round(v * 2) / 2), room_) : W[k0];
+      W[k0] = v;
+      const rest_ = room_ - v;
+      const raw_ = {}; off.forEach(k => { raw_[k] = offSum > 0 ? W[k] * rest_ / offSum : rest_ / off.length; });
+      Object.assign(W, intShare(off, rest_, raw_));   // whole numbers, the balance between them kept as close as whole numbers allow
+      commit(); return;
+    }
     const others = keys.filter(k => k !== k0), free = others.filter(k => !LK[k]);
     const room = 100 - others.reduce((s, k) => s + (LK[k] ? W[k] : 0), 0);
     v = isFinite(v) ? Math.min(Math.max(0, Math.round(v * 2) / 2), room) : W[k0];   // typed values snap to the nearest half point
@@ -2050,6 +2178,7 @@ $("btnWts").onclick = () => { const c = $("wtPanel"), on = !c.classList.contains
 function start(g) {
   fsInit();
   data = g; renumber(); snapOrig(); scoreExp();
+  if (data.features.some(f => f.properties.m_junc_path != null)) RAWKEY.junc = "m_junc_path";
   if (revParam() !== null) setTimeout(revAsk, 400); $("lock").style.display = "none";
   g.features.forEach(f => feat[P(f).ParcelID] = f);
   if (g.metadata && g.metadata.test) $("banner").style.display = "block";
@@ -2063,9 +2192,8 @@ function start(g) {
   const avail = Object.keys(SCHEMES).filter(k => g.features.some(f => P(f)["Rank_" + k]));
   $("schemes").innerHTML = avail.map(k => '<button data-c="' + k + '" aria-pressed="false">' + SCHEMES[k].tab + "</button>").join("");
   document.querySelectorAll("#schemes button").forEach(b => b.onclick = () => setScheme(b.dataset.c));
-  $("legend").title = "In Owners view each owner is colored by their best parcel";
-  $("legend").innerHTML = BANDS.map(b => '<span><i class="sw" style="background:' + b[1] + '"></i>' + b[0] + "</span>").join("") + '<span><i class="sw" style="background:#fff;border:1px solid #c9d3d8"></i>Not ranked</span><button class="ibtn" id="lgInfo" type="button" aria-label="About the map colors">i</button>';
-  $("lgInfo").onclick = () => openModal("Map and list", "<p>Colors show the percentile of each parcel among ranked parcels in the scheme: top 10%, top third, middle third and lower third.</p><p>T1 to T4 is the outreach tier from tool 4. Tier 1 is a high score on a large parcel. The list is sorted by outreach order, tier first, unless you change the sort.</p><p>Color fills the part of each parcel inside the CMZ. The dashed white line is the full parcel when selected. Grey lines are other parcels (zoom in to see them).</p>");
+  renderLegend();
+  window._lgInfo = () => openModal("Map colors", "<p><b>Score</b> (default) colors each parcel by its percentile among ranked parcels: top 10%, top third, middle third and lower third.</p><p><b>Outreach tier</b> colors each parcel by its tier in the current scheme. Tier 1 is dark green, Tier 2 light green, Tier 3 yellow and Tier 4 is left faint. See Methodology for the tier rules.</p><p>The list is sorted by outreach order, tier first, unless you change the sort. Color fills the part of each parcel inside the CMZ. The dashed white line is the full parcel when selected. Grey lines are other parcels (zoom 15 and closer). Parcel lines turn thin at zoom 18.</p>");
   const m = /p=([^&]+)/.exec(location.hash), s = /s=(\w+)/.exec(location.hash);
   code = (s && avail.indexOf(s[1]) >= 0) ? s[1] : (avail.indexOf("A2") >= 0 ? "A2" : avail[0]);
   drawMap(); loadOverlays(); loadRasters(); loadRest();
