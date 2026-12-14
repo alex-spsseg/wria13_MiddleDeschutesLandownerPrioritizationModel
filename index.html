@@ -350,6 +350,7 @@ table.tt3{border-collapse:separate;border-spacing:0;font-size:.83rem;width:max-c
 .pslug{display:inline-block;min-width:44px;text-align:center;border-radius:999px;padding:2px 7px;font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums}
 .lhead{display:grid;grid-template-columns:28px 1fr auto;column-gap:8px;padding:4px 22px 0 14px;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#8a98a4}
 .lhead .rtg{justify-items:center}
+.tier.tAct{background:#5b3aa6;color:#fff}.tier.tDec{background:#9aa5ad;color:#fff}
 </style>
 </head>
 <body>
@@ -531,7 +532,39 @@ async function fsWrite() {
   } catch (e) { fstate = "err"; fmsg = "Could not save: " + e.message; }
   refreshFileUI();
 }
-function scheduleSave() { if (!fh || fstate === "unsupported") return; clearTimeout(saveT); saveT = setTimeout(fsWrite, 800); }
+function scheduleSave(noSync) { if (!noSync) scheduleSync(); if (!fh || fstate === "unsupported") return; clearTimeout(saveT); saveT = setTimeout(fsWrite, 800); }
+/* ---- Shared notes: an Apps Script web app on a Google Sheet. The link and its token come only from the encrypted data. ---- */
+const SY = { url: "", st: "off", msg: "", at: 0, t: null, busy: false, again: false };
+function syncInit() { SY.url = (data && data.metadata && data.metadata.notes_link) || ""; SY.st = SY.url ? "wait" : "off"; if (SY.url) syncNow(); }
+function scheduleSync() { if (!SY.url) return; clearTimeout(SY.t); SY.t = setTimeout(syncNow, 1500); }
+async function syncNow() {
+  if (!SY.url) return;
+  if (SY.busy) { SY.again = true; return; }
+  SY.busy = true;
+  try {
+    const u = new URL(SY.url), tok = u.searchParams.get("t"); u.search = "";
+    const ids = new Set(Object.keys(notes).concat(Object.keys(status), Object.keys(stamps).filter(k => k.indexOf("s:") === 0).map(k => k.slice(2)))), own = {};
+    ids.forEach(id => { const f = feat[id]; if (f && P(f).Owner) own[id] = P(f).Owner; });
+    const r = await fetch(u.toString(), { method: "POST", body: JSON.stringify({ t: tok, notes, status, stamps, owners: own }) });
+    const j = await r.json();
+    if (j.error) throw new Error(j.error === "denied" ? "the shared notes link was refused (old token?)" : j.error);
+    const ch = mergeIn({ notes: j.notes || {}, status: j.status || {}, stamps: j.stamps || {} });
+    SY.st = "ok"; SY.at = Date.now(); SY.msg = "";
+    if (ch) { scheduleSave(true); afterMerge(); } else refreshFileUI();
+  } catch (e) { SY.st = "err"; SY.msg = (e && e.message) || String(e); refreshFileUI(); }
+  SY.busy = false;
+  if (SY.again) { SY.again = false; scheduleSync(); }
+}
+window.addEventListener("focus", () => { if (SY.url && !SY.busy) syncNow(); });
+setInterval(() => { if (SY.url && !document.hidden) syncNow(); }, 60000);
+function syncUI() {
+  if (!SY.url) return "";
+  const dot = SY.st === "ok" ? "#2e9e55" : SY.st === "err" ? "#d7263d" : "#e0a526";
+  const t = SY.st === "ok" ? "Shared with the team · synced " + new Date(SY.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
+    : SY.st === "err" ? "Shared notes could not sync: " + esc(SY.msg) + ". Notes stay here and go out on the next try."
+    : "Connecting to the shared notes…";
+  return '<div class="frow" style="margin-bottom:6px"><i class="fdot" style="background:' + dot + '"></i><span>' + t + '</span><button class="nbtn" id="syNow" type="button" style="margin-left:auto">Sync</button></div>';
+}
 async function fsChoose() {
   try {
     const hnd = await window.showSaveFilePicker({ suggestedName: "wria13_outreach_notes.json", types: [{ description: "JSON file", accept: { "application/json": [".json"] } }] });
@@ -556,13 +589,14 @@ function fileUI() {
   else if (fstate === "need") { dot = "#e0a526"; t = "Reconnect to keep saving to <b>" + esc(fname) + "</b>"; btns = '<button class="nbtn main" id="fsRe" type="button">Reconnect file</button><button class="nbtn" id="fsStop" type="button">Stop</button>'; }
   else if (fstate === "err") { dot = "#d7263d"; t = esc(fmsg); btns = '<button class="nbtn main" id="fsChoose" type="button">Choose file</button>'; }
   else { t = "Not saving to a file. Notes stay in this browser only."; btns = '<button class="nbtn main" id="fsChoose" type="button">Save to a file automatically</button>'; }
-  return '<div class="fbox" id="fileBox"><div class="frow"><i class="fdot" style="background:' + dot + '"></i><span>' + t + '</span></div><div class="fbtns">' + btns +
+  return '<div class="fbox" id="fileBox">' + syncUI() + '<div class="frow"><i class="fdot" style="background:' + dot + '"></i><span>' + t + '</span></div><div class="fbtns">' + btns +
     '<button class="nbtn" id="fsExp" type="button">Export</button><label class="nbtn" style="cursor:pointer">Import<input type="file" id="fsImp" accept=".json,application/json" hidden></label></div>' +
-    '<details class="fhelp"><summary>How this works</summary><p class="mut">Pick a file on a shared drive. Everyone who connects to the same file sees the same notes and status, and new notes from different people are combined. Needs Chrome or Edge.</p></details></div>';
+    '<details class="fhelp"><summary>How this works</summary><p class="mut">' + (SY.url ? "Notes and status go to SPSSEG's shared outreach sheet as soon as you add them, and everyone's notes come back here every minute. The link to the sheet is inside the encrypted data, so only people with the passphrase can reach it. " : "") + 'Saving to a file keeps a copy on this computer or a shared drive. Pick a file on a shared drive and everyone who connects to it sees the same notes; notes from different people are combined. Needs Chrome or Edge.</p></details></div>';
 }
 function wireFileUI() {
   const g = id => document.getElementById(id);
   if (g("fsChoose")) g("fsChoose").onclick = fsChoose;
+  if (g("syNow")) g("syNow").onclick = syncNow;
   if (g("fsRe")) g("fsRe").onclick = fsReconnect;
   if (g("fsStop")) g("fsStop").onclick = fsStop;
   if (g("fsExp")) g("fsExp").onclick = () => { const b = new Blob([JSON.stringify(payload(), null, 1)], { type: "application/json" }), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "wria13_outreach_notes.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
@@ -753,15 +787,15 @@ const MINFO = {
   m_hyd_pct: { n: "Hydric soil share", u: "%", d: 0, hi: true, t: "Share of the parcel's CMZ part mapped as hydric soil (gSSURGO). Hydric soils form where the ground stays wet. It shares the wet ground half of the soil weight with the wet soil rating; the two mark nearly the same parcels, and the wet rating adds gradation from somewhat wet to very wet." },
   m_wet: { n: "Wet soil rating", u: "", d: 1, hi: true, t: "The wettest of three soil signals for the map unit: drainage class (poorly drained scores high), the shallowest April to June water table, and ponding. 1 is dry soil, 5 is very wet soil. Every hydric parcel also rates wet; the rating adds gradation, separating somewhat wet ground from very wet ground." },
   m_hyd_ff: { n: "Soil flooding frequency", u: "", d: 1, hi: true, t: "NRCS flooding frequency of the soils in the parcel's CMZ part, averaged: None or rare 1, Occasional 3, Frequent 5. More frequent flooding scores higher." },
-  m_rem_mean: { n: "Low ground (mean REM)", u: " ft", d: 1, hi: false, t: "Average height of the CMZ ground above the river water surface. Lower ground is more floodplain like, so a lower value scores higher." },
+  m_rem_mean: { n: "Low ground (mean REM)", u: " ft", d: 1, hi: false, t: "Average height of the CMZ ground above the river water surface, with terrace above the disconnected acres ceiling (15 ft) counted as 15 ft so high ground the scheme ignores does not drag a parcel down. Lower ground is more floodplain like, so a lower value scores higher." },
   m_rem_ratio: { n: "Share of CMZ below Q2", u: "%", mult: 100, d: 0, hi: false, t: "Share of the parcel's CMZ that is lower than the Q2 flood height (9 ft above the river). Used for the first screen and, when weighted, scored lower is better." },
   m_w3: { n: "Valley width below 3 ft", u: " ft", d: 0, t: "Width of ground less than 3 ft above the river, averaged over the river stations the parcel touches; roughly the active channel width. Context only." },
   m_w6: { n: "Valley width below 6 ft", u: " ft", d: 0, t: "Width of ground less than 6 ft above the river, averaged over the river stations the parcel touches. Context only." },
   m_cmzw: { n: "CMZ width", u: " ft", d: 0, t: "Width of the channel migration zone, averaged over the river stations the parcel touches. Context only." },
   m_w9: { n: "Valley width below 9 ft", u: " ft", d: 0, hi: true, t: "Width of valley floor lower than 9 ft above the river, averaged over the river stations the parcel touches. A wide low valley has more floodplain to reconnect." },
-  m_ac_disc: { n: "Disconnected acres", u: " ac", d: 1, hi: true, t: "Acres of the parcel's CMZ at or above 9 ft above the river (Q2). Ground that is cut off from the river and could be reconnected." },
+  m_ac_disc: { n: "Disconnected acres", u: " ac", d: 1, hi: true, t: "Acres of the parcel's CMZ that the river does not reach in a 2 year flood and could be reconnected: ground from 9 ft (Q2) up to the 15 ft terrace ceiling, plus low ground under 9 ft that is cut off from the river by a road, berm or levee (patches of low ground the river centerline does not run through, 0.1 ac or larger)." },
   m_junc_dist: { n: "Distance along the river to a junction", u: " ft", d: 0, hi: false, t: "Distance along the active channel from the parcel's nearest stretch of river to the nearest tributary junction." },
-  m_junc_path: { n: "Distance to a tributary junction", u: " ft", d: 0, hi: false, t: "Distance from the parcel to the active channel, plus the distance along the river from there to the nearest tributary junction: the path water and fish would travel. A parcel with 100 ft or more of tributary inside it scores as 0. Junctions bring cold water, wood and off channel habitat, so closer scores higher in scheme B." },
+  m_junc_path: { n: "Distance to a tributary junction", u: " ft", d: 0, hi: false, t: "Distance from the parcel to the active channel, plus the distance along the river from there to the nearest tributary junction: the path water and fish would travel. It is measured from the parcel's closest tenth, so one far corner does not count against a parcel and one near corner does not carry a big one. A junction on the parcel, or within 50 ft, scores as 0, as does a parcel with 100 ft or more of tributary inside it. Junctions bring cold water, wood and off channel habitat, so closer scores higher in scheme B." },
   m_temp_mean: { n: "Water temperature", u: " C", d: 1, hi: false, t: "Mean of the 2003 FLIR water temperature surface over the CMZ." },
   m_ac_tl_near: { n: "Treeless acres, within 100 ft", u: " ac", d: 1, hi: true, t: "Acres in the near river zone with canopy under 10 ft and not mapped as trees." },
   m_ac_tl_far: { n: "Treeless acres, rest of CMZ", u: " ac", d: 1, hi: true, t: "Acres beyond the near river zone with canopy under 10 ft and not mapped as trees." },
@@ -807,6 +841,13 @@ function scoreInfo(raw, sc, p, mx) {
     let t2 = "<p>" + esc(i.t) + "</p><p class='mut'>Scored in three classes, not by percentile: parcel means span only about 3 C, and the middle half sits within about 0.6 C, close to the accuracy of the 2003 survey. Parcels in the same class earn the same points.</p>";
     t2 += "<table class='stbl'><tr><th>Class</th><th>Share of points</th><th>Parcels</th></tr>" + [0, 1, 2].map(k => "<tr" + (k === me ? " class='me'" : "") + "><td>" + lab_[k] + "</td><td>" + (hi_ ? [0, 50, 100][k] : [100, 50, 0][k]) + "%</td><td>" + cnt[k] + "</td></tr>").join("") + "</table>";
     if (me >= 0) t2 = "<p class='ihead'>This parcel: <b>" + fmtM(raw, p[raw]) + "</b>, " + ["cool", "mid", "warm"][me] + " class, " + ptsTxt(p[sc], mx) + ".</p>" + t2;
+    return { title: i.n, html: t2 };
+  }
+  if (raw === "m_hyd_pct" && p && p["c" + code + "_m_hyd_pct"] != null && [0, 5].indexOf(Math.round(p["c" + code + "_m_hyd_pct"] * 100) / 100) >= 0) {
+    // scored present or absent (tool 3 sets 5 or 0), not by percentile
+    const yes = data.features.filter(g => (P(g).m_hyd_pct || 0) >= 5).length, no_ = data.features.length - yes, me = (p.m_hyd_pct || 0) >= 5;
+    let t2 = "<p class='ihead'>This parcel: <b>" + fmtM(raw, p[raw]) + "</b>, hydric soil " + (me ? "present" : "absent") + ".</p><p>" + esc(i.t) + "</p><p class='mut'>Scored present or absent, not by percentile: 86% of parcels have no hydric soil, so a percentile only ever said yes or no. Present means at least 5% of the parcel's CMZ part; slivers below that count as absent.</p>" +
+      "<table class='stbl'><tr><th>Hydric soil</th><th>Share of points</th><th>Parcels</th></tr><tr" + (me ? " class='me'" : "") + "><td>Present, 5% or more</td><td>100%</td><td>" + yes + "</td></tr><tr" + (!me ? " class='me'" : "") + "><td>Absent or under 5%</td><td>0%</td><td>" + no_ + "</td></tr></table>";
     return { title: i.n, html: t2 };
   }
   const B = vbins(raw, sc), v = p ? p[raw] : null, s_ = p ? p[sc] : null;
@@ -890,7 +931,7 @@ function clearFilter(k) {
   syncFilterUI(); renderList();
 }
 const FCLEAR = () => ({ fish: false, nriv: false, ntrib: false, stat: [], minAc: 0, minMs: 0, hi: [], river: false, fw: false, clu: false, multi: false, pn: false, tier: [], hideNR: false });
-const TCOL = { "Tier 1": "#1e7d3a", "Tier 2": "#8fd19e", "Tier 3": "#ffe08a", "Tier 4": "#c9d3d9" };
+const TCOL = { "Tier 1": "#1e7d3a", "Tier 2": "#8fd19e", "Tier 3": "#ffe08a", "Tier 4": "#c9d3d9", "Active": "#5b3aa6", "Declined": "#9aa5ad" };
 const FOPEN = { tier: true };
 const FDEF = () => [
   ["tier", "Outreach tier", ["Tier 1", "Tier 2", "Tier 3", "Tier 4"].map(t => ["tier", t, t, p => tierOf(p) === t, TCOL[t]])],
@@ -959,7 +1000,7 @@ function hoverWire(root) {
 }
 function useTxt(p) { const v = p.CurUse; if (v == null || v === "") return ""; const s = String(v).trim(); if (/^(n|no|false|0)$/i.test(s)) return ""; if (/^(y|yes|true|1)$/i.test(s)) return "Current use program"; return s; }
 function ord(x) { if (x == null || isNaN(x)) return ""; const n = Math.round(x), t = n % 100; return n + ((t > 10 && t < 14) ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th")); }
-function tierShort(p, c) { const t = p["Tier_" + (c || code)]; const m = t && /^Tier (\d)/.exec(t); return m ? "T" + m[1] : null; }
+function tierShort(p, c) { const t = p["Tier_" + (c || code)]; const m = t && /^Tier (\d)/.exec(t); return m ? "T" + m[1] : t === "Active" ? "Act" : t === "Declined" ? "Dec" : null; }
 function isExcl(p) { return p.Excluded === 1 || p.Tier_B === "Excluded" || p["Tier_" + code] === "Excluded"; }
 function exReason(p) {
   const o = String(p.Owner || "").toUpperCase(), u = String(p.CurUse || "").toUpperCase();
@@ -992,8 +1033,10 @@ function SCHEME_FIT(p, hi) {
   return "";
 }
 function highIn(p) { return ["A1", "A2", "B"].filter(c => (p["Pctl_" + c] != null && p["Pctl_" + c] >= 66.7)); }
-const TIER_TXT = { "Tier 1": "Top third, large on its own or as a group of touching small top third parcels, and in the FEMA floodway or next to a partner or willing landowner. Start here.", "Tier 2": "Top third and large, on its own or as a group of touching small top third parcels.",
-  "Tier 3": "Top third, but a small parcel, or under 1 acre of what this scheme looks for.", "Tier 4": "Not in the top third of this scheme.", "Unscored": "No score in this scheme.", "No REM": "No REM data, left unranked.", "Excluded": "Public, trust or other excluded parcel." };
+const TIER_TXT = { "Tier 1": "Warm lead: eligible and within 150 ft of a partner or willing landowner on the same side of the river (score floor lowered to the 33rd percentile), or the owner expressed interest. Start here.",
+  "Tier 2": "Efficient ask: eligible and the owner holds 10 ac or more in the CMZ, so one conversation covers a lot of ground.",
+  "Tier 3": "Eligible (top half of the score with at least 1 ac of the scheme's measure), but no partner nearby and a smaller owner.", "Tier 4": "Not eligible: score below the top half, or under 1 ac of the scheme's measure across the owner's parcels.",
+  "Active": "The owner is already a project partner: grow the project rather than make a first call.", "Declined": "The owner declined: off the call list, kept visible so nobody calls by mistake.", "Unscored": "No score in this scheme.", "No REM": "No REM data, left unranked.", "Excluded": "Public, trust or other excluded parcel." };
 const LARGE = {};
 function largeCut(c) {
   if (LARGE[c] != null) return LARGE[c];
@@ -1014,6 +1057,8 @@ function strongWeak(p, rows) {
   return (st_.length ? "Strong on " + esc(j(st_)) + "." : "") + (wk.length ? (st_.length ? " " : "") + "Weak on " + esc(j(wk)) + "." : "");
 }
 function tierWhy(p) {
+  // tool 4 writes the reason with the tier; older exports fall back to the guess below
+  if (p["TW_" + code]) return esc(tierOf(p) + ": " + p["TW_" + code]) + (p.WS ? ' <span class="mut">Owner status: ' + esc(p.WS) + ".</span>" : "");
   const t = tierOf(p), x = pct(p), ac = p.Ac_CMZ || 0, ms = measAc(p), cut = largeCut(code), hi = x != null && x >= 66.7;
   const mn = { A1: "tree cover", A2: "treeless ground", B: "disconnected floodplain" }[code], fwA = p.Floodway_Pct == null ? null : p.Floodway_Pct / 100 * ac;
   const gA = p["GA_" + code], gN = p["GN_" + code];
@@ -1074,7 +1119,7 @@ function feasList(p) {
   if (inFloodway(p)) out.push("In the FEMA floodway");
   if (useTxt(p)) out.push("Current use tax program");
   if (p.m_trib_dist != null && p.m_trib_dist <= 100) out.push("Near a tributary");
-  if (p.m_fish_spp) out.push("Fish bearing tributary: " + p.m_fish_spp);
+  if (p.m_fish_spp) { const n_ = String(p.m_fish_spp).split(/\s*[,;]\s*/).filter(Boolean).length; out.push("Fish bearing stream" + (n_ > 1 ? ", " + n_ + " species" : "")); }
   return out;
 }
 function tribThrough(p) { const S = ((((data.metadata || {}).params || {}).B || {}).options || {}).shares || {}; return !!(S.trib_min && p.m_trib_ft != null && p.m_trib_ft >= S.trib_min); }
@@ -1100,7 +1145,7 @@ const MX = {
   m_trib_dist: { n: "Distance to the nearest tributary", u: " ft", d: 0, t: "Straight line distance from the parcel to the nearest traced tributary line; 0 when one crosses or touches the parcel. Flag only, not scored. A tributary through the parcel already counts as a junction in scheme B." },
   m_fish_spp: { n: "Fish bearing streams within 100 ft", t: "Species mapped by WDFW's Statewide Washington Integrated Fish Distribution (SWIFD) on streams within 100 ft of the parcel, leaving out the Deschutes mainstem. SWIFD lines are mapped at a coarse scale and can sit off the lidar channel, so read this as which tributaries carry fish, not exact location. Context and filter only, not scored." },
   m_side_ft: { n: "Side channels inside the parcel", u: " ft", d: 0, t: "Length of side channel (stream lines that start and end inside the CMZ) within the parcel's CMZ area. Side channels mark old flow paths and are prime reconnection features. Exploratory in scheme B, not in the official score." },
-  m_disc_share: { n: "Disconnected share of the CMZ", u: "%", d: 0, t: "Disconnected acres (REM 9 ft up to the terrace ceiling) as a share of the parcel's CMZ area. Measures how much of the parcel is cut off, independent of parcel size. Exploratory only." },
+  m_disc_share: { n: "Disconnected share of the CMZ", u: "%", d: 0, t: "Disconnected acres (REM 9 ft up to the terrace ceiling, plus cut off low ground) as a share of the parcel's CMZ area. Measures how much of the parcel is cut off, independent of parcel size. Exploratory only." },
   m_imp_pct: { n: "Impervious share", u: "%", d: 0, t: "Impervious cover (roofs, pavement) as a share of the parcel's CMZ area, from Ecopia. Used to flag developed parcels; not scored." }
 };
 const MSRC = { m_ac_tl_near: "Lidar canopy height model with buildings removed, HDLC land cover and the active channel polygon.", m_ac_tl_far: "Lidar canopy height model with buildings removed, HDLC land cover.", m_ac_tree_near: "Lidar canopy height model with buildings removed.", m_ac_tree_far: "Lidar canopy height model with buildings removed.", m_mat60_near: "Lidar canopy height model with buildings removed.", m_near_treed: "Lidar canopy height model with buildings removed.", m_can_mean: "Lidar canopy height model.", m_spth: "WDFW site potential tree height (SPTH200).", m_fband: "Lidar canopy height model, buffered out from the active channel in 50 ft rings.", m_ac_disc: "Relative elevation model from lidar.", m_rem_mean: "Relative elevation model from lidar.", m_w9: "Relative elevation model from lidar, valley transects.", m_rem_ratio: "Relative elevation model from lidar.", m_hyd_ff: "NRCS gSSURGO.", m_wet: "NRCS gSSURGO.", m_hyd_pct: "NRCS gSSURGO.", m_junc_dist: "Tributary junctions on the mainstem, distance along the active channel.", m_junc_path: "Tributary junction points, active channel polygon, traced tributary lines.", m_trib_ft: "Traced tributary lines.", m_trib_dist: "Traced tributary lines.", m_fish_spp: "WDFW SWIFD.", m_chan_dist: "Active channel polygon from the REM (3 ft).", m_side_ft: "Classified stream lines (Classify_StreamLines.py).", m_temp_mean: "2003 FLIR survey, spread across the CMZ.", m_front: "NAIP digitized bank line.", m_rip_buf: "NAIP digitized riparian buffer.", Floodway_Pct: "FEMA National Flood Hazard Layer.", m_imp_pct: "Ecopia impervious surfaces." };
@@ -1149,7 +1194,7 @@ function rawRows(p) {
     tree_far: ["Tree acres", num(p.m_ac_tree_far, 1), "m_ac_tree_far"],
     tl_far: ["Treeless acres", num(p.m_ac_tl_far, 1), "m_ac_tl_far"],
     disc: ["Disconnected acres", num(p.m_ac_disc, 1), "m_ac_disc"],
-    junc: ["Distance to a junction", jp == null ? null : f0(jp) + " ft" + (jp === 0 && tribThrough(p) ? " (tributary runs through)" : ""), p.m_junc_path != null ? "m_junc_path" : "m_junc_dist"],
+    junc: ["Distance to a junction", jp == null ? null : f0(jp) + " ft" + (p.m_junc_on === 1 ? " (junction on the parcel)" : jp === 0 && tribThrough(p) ? " (tributary runs through)" : ""), p.m_junc_path != null ? "m_junc_path" : "m_junc_dist"],
     temp: ["Water temperature", p.m_temp_mean == null ? null : num(p.m_temp_mean, 1) + " C", "m_temp_mean"],
     m_hyd_pct: ["Hydric soil share", pc(p.m_hyd_pct), "m_hyd_pct"], m_hyd_ff: ["Soil flooding frequency", p.m_hyd_ff == null ? null : num(p.m_hyd_ff, 1), "m_hyd_ff"],
     m_wet: ["Wet soil rating", p.m_wet == null ? null : num(p.m_wet, 1), "m_wet"], m_rem_mean: ["Height above river (mean REM)", p.m_rem_mean == null ? null : num(p.m_rem_mean, 1) + " ft", "m_rem_mean"],
@@ -1180,9 +1225,12 @@ function rawRows(p) {
     const ceil = discRun() || 15, cls = (lo) => lo < ceil ? "disc" : "terr";
     const tot = p.m_ac_rem != null ? p.m_ac_rem : p.Ac_CMZ;
     const b9 = p.m_ac_b9 != null ? p.m_ac_b9 : (p.m_rem_ratio != null ? p.m_rem_ratio * tot : null);
-    const d12 = p.m_disc12, d15 = p.m_disc15, d20 = p.m_disc20;
+    // cut off low ground (below 9 ft but not touching the river) is stored on its own and is also inside every m_disc value
+    const iso = p.m_ac_iso || 0;
+    const d12 = p.m_disc12 - iso, d15 = p.m_disc15 - iso, d20 = p.m_disc20 - iso;
     const chan = p.m_ac_b3 != null ? p.m_ac_b3 : p.m_ac_chan;   // active channel: the 3 ft REM channel polygon
-    const bands = (chan != null && b9 != null ? [["0 to 3 ft", chan, "act"], ["3 to 9 ft", Math.max(0, b9 - chan), "conn"]] : [["under 9 ft", b9, "conn"]])
+    const bands = (chan != null && b9 != null ? [["0 to 3 ft", chan, "act"], ["3 to 9 ft", Math.max(0, b9 - chan - iso), "conn"]] : [["under 9 ft", b9 == null ? null : Math.max(0, b9 - iso), "conn"]])
+      .concat(p.m_ac_iso != null ? [["under 9 ft, cut off", iso, "disc"]] : [])
       .concat([["9 to 12 ft", d12, cls(9)], ["12 to 15 ft", d15 - d12, cls(12)], ["15 to 20 ft", d20 - d15, cls(15)], ["20 ft and up", b9 == null ? null : Math.max(0, tot - b9 - d20), "terr"]])
       .filter(b => b[1] != null);
     const mx = Math.max.apply(null, bands.map(b => b[1])) || 1;
@@ -1258,18 +1306,65 @@ function sharedInChan(A, B, T) {
   for (const ra of A) for (const p of ra) { if (n >= 40) break; if (nearRings([[p]], B, T)) { n++; if (inChan(p[0], p[1])) w++; } }
   return n > 0 && w / n > 0.5;
 }
-function neighborsOf(id) {
-  if (NB[id]) return NB[id];
-  const T = 3, a = prep(id), out = [];
-  if (!a.r.length) return (NB[id] = out);
+/* river centerline segments, to keep neighbors on the same side of the river: two parcels are across the river when the
+   line between their centers crosses the centerline */
+const CLINE = [];
+function segX(p1, p2, p3, p4) {
+  const d = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  const d1 = d(p3, p4, p1), d2 = d(p3, p4, p2), d3 = d(p1, p2, p3), d4 = d(p1, p2, p4);
+  return ((d1 > 0) !== (d2 > 0)) && ((d3 > 0) !== (d4 > 0));
+}
+function ctr(pr) { let x = 0, y = 0, n = 0; pr.r.forEach(rg => rg.forEach(c => { x += c[0]; y += c[1]; n++; })); return n ? [x / n, y / n] : null; }
+function distCL(pt) {
+  let d = 1e18;
+  for (const ln of CLINE) { if (pt[0] < ln.b[0] - d || pt[0] > ln.b[2] + d || pt[1] < ln.b[1] - d || pt[1] > ln.b[3] + d) continue;
+    for (let i = 0; i < ln.c.length - 1; i++) { const q = segPt(pt, ln.c[i], ln.c[i + 1]), dd = Math.hypot(q[0] - pt[0], q[1] - pt[1]); if (dd < d) d = dd; } }
+  return d;
+}
+/* across the river: for parcels that touch, their shared line runs along the river centerline (county lines that meet in
+   the river); for parcels apart, the short line between their closest points crosses the centerline. Centers are not used,
+   because big parcels often straddle a river bend. */
+function acrossRiver(a, b) {
+  if (!CLINE.length) return false;
+  const c = closest(a.r, b.r);
+  if (!c.a) return false;
+  if (c.d <= 3) {
+    let n = 0, w = 0;
+    for (const ra of a.r) for (const pt of ra) { if (n >= 40) break; if (nearRings([[pt]], b.r, 3)) { n++; if (distCL(pt) < 15) w++; } }
+    return n > 0 && w / n > 0.5;
+  }
+  const p = c.a, q = c.b, x0 = Math.min(p[0], q[0]), x1 = Math.max(p[0], q[0]), y0 = Math.min(p[1], q[1]), y1 = Math.max(p[1], q[1]);
+  for (const ln of CLINE) { if (ln.b[0] > x1 || ln.b[2] < x0 || ln.b[1] > y1 || ln.b[3] < y0) continue;
+    for (let i = 0; i < ln.c.length - 1; i++) if (segX(p, q, ln.c[i], ln.c[i + 1])) return true; }
+  return false;
+}
+const NB150 = {};
+function nearOf(id, T, cache) {
+  if (cache[id]) return cache[id];
+  const a = prep(id), out = [];
+  if (!a.r.length) return (cache[id] = out);
   Object.keys(feat).forEach(o => {
     if (o === id) return;
     const b = prep(o);
     if (!b.r.length || b.b[0] > a.b[2] + T || b.b[2] < a.b[0] - T || b.b[1] > a.b[3] + T || b.b[3] < a.b[1] - T) return;
-    if (nearRings(a.r, b.r, T) || nearRings(b.r, a.r, T)) { if (sharedInChan(a.r, b.r, T)) (ACRX[id] = ACRX[id] || []).push(o); else out.push(o); }
+    if ((nearRings(a.r, b.r, T) || nearRings(b.r, a.r, T)) && !acrossRiver(a, b)) out.push(o);
   });
-  return (NB[id] = out);
+  return (cache[id] = out);
 }
+function neighborsOf(id) { return nearOf(id, 3, NB); }
+const NBX = {};
+/* within 150 ft but across the river centerline: shown for context, never counted as a neighbor */
+function acrossNear(id) {
+  if (NBX[id]) return NBX[id];
+  const a = prep(id), out = [], T = 45.7;
+  if (!a.r.length || !CLINE.length) return (NBX[id] = out);
+  Object.keys(feat).forEach(o => { if (o === id) return; const b = prep(o);
+    if (!b.r.length || b.b[0] > a.b[2] + T || b.b[2] < a.b[0] - T || b.b[1] > a.b[3] + T || b.b[3] < a.b[1] - T) return;
+    if ((nearRings(a.r, b.r, T) || nearRings(b.r, a.r, T)) && acrossRiver(a, b)) out.push(o); });
+  return (NBX[id] = out);
+}
+/* within 150 ft on the same side of the river: the distance tool 4 uses for partner neighbors */
+function nearbyOf(id) { const t = new Set(neighborsOf(id)); return nearOf(id, 45.7, NB150).filter(o => !t.has(o)); }
 const CHAN = [], ACR = {};
 function inChan(x, y) { return CHAN.some(c => x >= c.b[0] && x <= c.b[2] && y >= c.b[1] && y <= c.b[3] && inRings(x, y, c.r)); }
 function closest(A, B) {
@@ -1304,61 +1399,68 @@ function unrankedTouching(id) {
   og.forEach(o => { if (o.b[0] > a.b[2] + T || o.b[2] < a.b[0] - T || o.b[1] > a.b[3] + T || o.b[3] < a.b[1] - T) return; if (nearRings(a.r, o.r, T)) n++; });
   return n;
 }
+function sameOwnerOf(p) { const k = okey(p); return p.Owner ? Object.keys(feat).filter(i => i !== p.ParcelID && okey(P(feat[i])) === k) : []; }
+function nbItem(q, extra) {
+  return '<button class="item nbi" data-id="' + esc(q.ParcelID) + '" style="grid-template-columns:30px 1fr auto"><span class="rk">' + (rank(q) || "") + '</span><span class="nm">' + esc(q.Owner || q.ParcelID) + '</span><span class="sc">' +
+    rankTag(q) + '</span><span class="sub">' + esc(q.ParcelID) + " · " + num(q.Ac_CMZ, 1) + " ac" + (extra || "") + "</span></button>";
+}
 function nbHtml(p) {
-  const ids = neighborsOf(p.ParcelID), ps = ids.map(i => P(feat[i])).sort((x, y) => (rank(x) || 1e9) - (rank(y) || 1e9));
-  const hi = ps.filter(q => rank(q) && pct(q) >= 66.7).length, owners = new Set(ps.map(q => q.Owner).filter(Boolean)), same = ps.filter(q => q.Owner && q.Owner === p.Owner).length;
-  const all = [p].concat(ps), sum = f => all.reduce((s, q) => s + (+q[f] || 0), 0);
-  let h = '<div class="scorecard"><div class="big"><div><div class="n">' + ps.length + '</div><div class="of">parcels touch this one</div></div><div><div><b>' + hi + '</b> in the top third</div><div class="mut">' + owners.size + " other owner" + (owners.size === 1 ? "" : "s") + "</div></div></div></div>";
-  h += "<!--GRP-->";
-  let tot_ = "<h3>Together with the touching parcels</h3>" + drow("CMZ acres", num(sum("Ac_CMZ"), 1)) + drow("Treeless acres", num(sum("m_ac_tl_near") + sum("m_ac_tl_far"), 1)) + drow("Tree acres", num(sum("m_ac_tree_near") + sum("m_ac_tree_far"), 1)) +
-    drow("Disconnected acres", num(sum("m_ac_disc"), 1)) + (all.some(q => q.m_front != null) ? drow("River frontage", num(sum("m_front"), 0).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + " ft") : "");
-  if (same) h += '<p class="mut" style="margin-top:8px">' + same + " of the touching parcels belong to the same owner.</p>";
-  h += '<p class="mut" style="margin:6px 0 0"><span style="display:inline-block;width:14px;height:4px;background:#ff2bd6;outline:2px solid #111;vertical-align:middle"></span> this parcel &nbsp; <span style="display:inline-block;width:14px;height:4px;background:#ffd400;outline:2px solid #111;vertical-align:middle"></span> touching &nbsp; <span style="display:inline-block;width:14px;height:4px;background:#c08cff;outline:2px solid #111;vertical-align:middle"></span> across the river &nbsp; <span style="display:inline-block;width:14px;border-top:3px dashed #fff;outline:1px solid #111;vertical-align:middle"></span> outreach group. Hover a parcel below to find it.</p>';
-  h += "<h3>Touching parcels</h3>" + (ps.length ? ps.map(q => '<button class="item nbi" data-id="' + esc(q.ParcelID) + '" style="grid-template-columns:30px 1fr auto"><span class="rk">' + (rank(q) || "") + '</span><span class="nm">' + esc(q.Owner || q.ParcelID) + '</span><span class="sc">' +
-    rankTag(q) + '</span><span class="sub">' + esc(q.ParcelID) + " · " + num(q.Ac_CMZ, 1) + " ac" + (q.Owner && q.Owner === p.Owner ? " · same owner" : "") + "</span></button>").join("") : '<p class="mut">No other ranked parcels touch this one.</p>');
-  const acr = acrossOf(p.ParcelID).map(i => P(feat[i])).sort((x, y) => (rank(x) || 1e9) - (rank(y) || 1e9));
-  if (acr.length) h += "<h3>Across the river</h3><p class=\"mut\" style=\"margin:0 0 4px\">Parcels facing this one across the active channel, within about 250 ft.</p>" + acr.map(q => '<button class="item nbi" data-id="' + esc(q.ParcelID) + '" style="grid-template-columns:30px 1fr auto"><span class="rk">' + (rank(q) || "") + '</span><span class="nm">' + esc(q.Owner || q.ParcelID) + '</span><span class="sc">' + rankTag(q) + '</span><span class="sub">' + esc(q.ParcelID) + " \u00b7 " + num(q.Ac_CMZ, 1) + " ac" + (q.Owner && q.Owner === p.Owner ? " \u00b7 same owner" : "") + "</span></button>").join("");
-  else if (CHAN.length) h += '<p class="mut" style="margin-top:8px">No ranked parcels face this one across the river.</p>';
-  const top3 = q => rank(q) && pct(q) >= 66.7, cutG = largeCut(code), small = q => top3(q) && cutG != null && (q.Ac_CMZ || 0) < cutG;
-  let grpH = "";
-  if (!top3(p)) grpH = '<p class="mut" style="margin:0">Not in the top third in scheme ' + code + ", so it is not part of an outreach group.</p>";
-  else if (!small(p)) grpH = '<p class="mut" style="margin:0">Large enough on its own (' + num(p.Ac_CMZ, 1) + " ac, the cutoff is " + num(cutG, 1) + " ac), so it is not grouped.</p>";
-  else {
-    const gid = groupOf(p.ParcelID, small);
-    if (gid.length > 1) {
-      const gp = gid.map(i => P(feat[i])).sort((x, y) => (rank(x) || 1e9) - (rank(y) || 1e9)), g = f => gp.reduce((s, q) => s + (+q[f] || 0), 0);
-      const own = new Set(gp.map(q => q.Owner).filter(Boolean)).size, ga = g("Ac_CMZ");
-      grpH = '<p class="mut" style="margin:0 0 6px">Small top third parcels that touch, counted together as one project when tool 4 decides whether they are large (cutoff ' + num(cutG, 1) + " ac). " + (ga >= cutG ? "Together they clear it." : "Together they still fall short.") + "</p>" +
-        drow("Parcels", gp.length) + drow("Owners", own) + drow("CMZ acres together", num(ga, 1)) +
-        gp.filter(q => q.ParcelID !== p.ParcelID).map(q => '<button class="item nbi" data-id="' + esc(q.ParcelID) + '" style="grid-template-columns:30px 1fr auto"><span class="rk">' + (rank(q) || "") + '</span><span class="nm">' + esc(q.Owner || q.ParcelID) + '</span><span class="sc">' + rankTag(q) + '</span><span class="sub">' + esc(q.ParcelID) + " \u00b7 " + num(q.Ac_CMZ, 1) + " ac" + (ps.indexOf(q) >= 0 ? " \u00b7 touching" : " \u00b7 via the group") + "</span></button>").join("");
-    } else grpH = '<p class="mut" style="margin:0">Small (' + num(p.Ac_CMZ, 1) + " ac) and no other small top third parcel touches it, so it stands alone.</p>";
-  }
-  h = h.replace("<!--GRP-->", "<h3>Outreach group (scheme " + code + ")</h3>" + grpH);
-  if (ps.length) h += tot_;
+  const byRank = (x, y) => (rank(x) || 1e9) - (rank(y) || 1e9), Pm = i => P(feat[i]);
+  const same = new Set(sameOwnerOf(p.ParcelID ? p : p)), touchAll = neighborsOf(p.ParcelID);
+  const touch = touchAll.filter(i => !same.has(i)).map(Pm).sort(byRank);
+  const near = nearbyOf(p.ParcelID).filter(i => !same.has(i)).map(Pm).sort(byRank);
+  const across = acrossNear(p.ParcelID).filter(i => !same.has(i)).map(Pm).sort(byRank);
+  const own = [p].concat(Array.from(same).map(Pm)), osum = f => own.reduce((t, q) => t + (+q[f] || 0), 0);
+  const mm = code === "A1" ? "Tree acres" : code === "A2" ? "Treeless acres" : "Disconnected acres";
+  const otherOwners = new Set(touch.concat(near).map(okey));
+  const key = (c, t, dash) => '<span style="display:inline-block;width:14px;' + (dash ? "border-top:3px dashed " + c : "height:4px;background:" + c) + ';outline:' + (dash ? "1px" : "2px") + ' solid #111;vertical-align:middle"></span> ' + t;
+  let h = '<div class="scorecard"><div class="big"><div><div class="n">' + otherOwners.size + '</div><div class="of">other owner' + (otherOwners.size === 1 ? "" : "s") + ' touching or within 150 ft</div></div><div><div><b>' + own.length + '</b> parcel' + (own.length === 1 ? "" : "s") + ' with this owner</div><div class="mut">' + touch.length + " touching, " + near.length + " nearby</div></div></div></div>";
+  h += '<p class="mut" style="margin:6px 0 0">' + key("#ff2bd6", "this parcel") + " &nbsp; " + key("#3ee07a", "same owner") + " &nbsp; " + key("#ffd400", "touching") + " &nbsp; " + key("#7fd1ff", "nearby") + " &nbsp; " + key("#ffffff", "across the river", true) + " &nbsp; " + key("#00b7ff", "river centerline") + ". Hover a parcel below to find it.</p>";
+  h += "<h3>Same owner</h3>" + (same.size ? '<p class="mut" style="margin:0 0 4px">One conversation covers all of these. Tool 4 uses the owner totals below for eligibility and Tier 2.</p>' +
+      drow("Parcels", own.length) + drow("CMZ acres", num(osum("Ac_CMZ"), 1)) + drow(mm + " (scheme " + code + ")", num(own.reduce((t, q) => t + measAc(q), 0), 1)) +
+      own.filter(q => q !== p).sort(byRank).map(q => nbItem(q, touchAll.indexOf(q.ParcelID) >= 0 ? " · touching" : "")).join("")
+    : '<p class="mut">This owner has no other scored parcels.</p>');
+  h += "<h3>Other owners, touching</h3>" + (touch.length ? touch.map(q => nbItem(q)).join("") : '<p class="mut">No other owner’s scored parcel touches this one.</p>');
+  h += '<h3>Other owners, nearby within 150 ft</h3><p class="mut" style="margin:0 0 4px">Same side of the river, not touching: across a road or a gap. Touching and nearby parcels are the neighbors tool 4 checks for willing or partner landowners (Tier 1).</p>' +
+    (near.length ? near.map(q => nbItem(q)).join("") : '<p class="mut">None.</p>');
+  if (across.length) h += '<h3>Across the river</h3><p class="mut" style="margin:0 0 4px">Within 150 ft but on the other side of the river centerline (blue line on the map). Context only; they never count as neighbors for Tier 1.</p>' +
+    across.map(q => nbItem(q)).join("");
   const u = unrankedTouching(p.ParcelID);
   h += '<p class="mut" style="margin-top:10px">' + (u ? u + " more touching parcel" + (u === 1 ? "" : "s") + " (public land, trusts or parcels outside the scored set) are not listed. " : "") + "Parcels count as touching when their boundaries are within about 3 meters.</p>";
   return h;
 }
 function drawNbr(p) {
   if (NBR.layer) { map.removeLayer(NBR.layer); NBR.layer = null; }
+  if (NBR.cl) { NBR.cl.forEach(l => map.removeLayer(l)); NBR.cl = null; }
   if (tab !== "nb" || !p) return;
-  const cutG = largeCut(code), small = q => rank(q) && pct(q) >= 66.7 && cutG != null && (q.Ac_CMZ || 0) < cutG;
-  const dir = new Set(neighborsOf(p.ParcelID)), acr = new Set(acrossOf(p.ParcelID)), clu = small(p) ? groupOf(p.ParcelID, small) : [];
-  const ids = Array.from(new Set(Array.from(dir).concat(Array.from(acr), clu))).filter(i => i !== p.ParcelID);
-  if (!ids.length) return;
+  const same = new Set(sameOwnerOf(p)), dir = new Set(neighborsOf(p.ParcelID)), nby = new Set(nearbyOf(p.ParcelID)), acx = new Set(acrossNear(p.ParcelID));
+  const ids = Array.from(new Set([].concat(Array.from(same), Array.from(dir), Array.from(nby), Array.from(acx)))).filter(i => i !== p.ParcelID);
   NBR.layer = L.featureGroup().addTo(map);
   NBR.by = {};
+  // river centerline near this parcel, so the across the river test can be seen
+  { const a = prep(p.ParcelID), D = 400;
+    if (a.r.length) CLINE.forEach(ln => { if (ln.b[0] > a.b[2] + D || ln.b[2] < a.b[0] - D || ln.b[1] > a.b[3] + D || ln.b[3] < a.b[1] - D) return;
+      const ll = ln.c.map(q => [q[1] / KY, q[0] / KX]);
+      // only the stretch near the parcel, so it never widens the zoom
+      const lo = [(a.b[1] - D) / KY, (a.b[0] - D) / KX], hi = [(a.b[3] + D) / KY, (a.b[2] + D) / KX], segs = [];
+      let cur = [];
+      ll.forEach(q => { if (q[0] >= lo[0] && q[0] <= hi[0] && q[1] >= lo[1] && q[1] <= hi[1]) cur.push(q); else { if (cur.length > 1) segs.push(cur); cur = []; } });
+      if (cur.length > 1) segs.push(cur);
+      if (!segs.length) return;
+      if (!NBR.cl) NBR.cl = [];
+      NBR.cl.push(L.polyline(segs, { color: "#111", weight: 7, opacity: 0.5, interactive: false }).addTo(map), L.polyline(segs, { color: "#00b7ff", weight: 3.5, opacity: 1, interactive: false }).addTo(map)); }); }
+  const fitL = [];
   ids.forEach(i => { const f = fullGeo[i] || feat[i]; if (!f) return;
-    const col = dir.has(i) ? "#ffd400" : acr.has(i) ? "#c08cff" : "#ffffff", dash = (dir.has(i) || acr.has(i)) ? null : "7 5";
+    const col = same.has(i) ? "#3ee07a" : dir.has(i) ? "#ffd400" : nby.has(i) ? "#7fd1ff" : "#ffffff", dash = acx.has(i) && !same.has(i) && !dir.has(i) && !nby.has(i) ? "7 5" : null;
     L.geoJSON(f, { style: { color: "#111", weight: 8, opacity: 0.55, fill: false }, interactive: false, smoothFactor: 0 }).addTo(NBR.layer);
-    const g = L.geoJSON(f, { style: { color: col, weight: 4, opacity: 1, dashArray: dash, fillColor: col, fillOpacity: dir.has(i) || acr.has(i) ? 0.2 : 0.06 }, interactive: false, smoothFactor: 0 }).addTo(NBR.layer);
-    NBR.by[i] = g; });
+    const g = L.geoJSON(f, { style: { color: col, weight: 4, opacity: 1, dashArray: dash, fillColor: col, fillOpacity: dash ? 0.06 : 0.2 }, interactive: false, smoothFactor: 0 }).addTo(NBR.layer);
+    NBR.by[i] = g; if (dir.has(i) || nby.has(i) || acx.has(i)) fitL.push(g); });
   { const sf0 = fullGeo[p.ParcelID] || feat[p.ParcelID];
     if (sf0) { L.geoJSON(sf0, { style: { color: "#111", weight: 10, opacity: 0.6, fill: false }, interactive: false, smoothFactor: 0 }).addTo(NBR.layer);
       L.geoJSON(sf0, { style: { color: "#ff2bd6", weight: 5, opacity: 1, fillColor: "#ff2bd6", fillOpacity: 0.28 }, interactive: false, smoothFactor: 0 }).addTo(NBR.layer); } }
   if (NBR.fitFor !== p.ParcelID) {
     NBR.fitFor = p.ParcelID;
-    const sf = fullGeo[p.ParcelID] || feat[p.ParcelID], all = L.featureGroup([NBR.layer].concat(sf ? [L.geoJSON(sf)] : []));
+    const sf = fullGeo[p.ParcelID] || feat[p.ParcelID], all = L.featureGroup(fitL.concat(sf ? [L.geoJSON(sf)] : []));   // this parcel and its neighbors; same owner parcels elsewhere do not widen the zoom
     try { map.fitBounds(all.getBounds(), { maxZoom: 18, paddingTopLeft: [390, 70], paddingBottomRight: [410, 40] }); } catch (e) {}
   }
 }
@@ -1447,7 +1549,9 @@ function renderDetail() {
     h += '<div class="scorecard"><div class="big"><div><div class="n' + (tm ? "" : " sm") + '">' + (tm ? "Tier " + tm[1] : (r ? ord(x) : "n/a")) + '</div><div class="of">' + (pts100(p) != null ? num(pts100(p), 1) + " of 100 points" : "scheme " + code) + "</div></div><div>" +
       (r ? '<span class="chip" style="margin-top:0"><i class="dot" style="background:' + pcol(p) + '"></i>' + BANDS[band(x)][0] + ", " + ord(x) + " percentile</span><div class='mut' style='margin-top:6px'>Rank " + r + " of " + ranked + "</div>" : "<div><b>Not ranked</b> in this scheme</div><div class='mut' style='margin-top:4px'>" + notRankedWhy(p) + "</div>") + "</div></div>";
     if (rows.length && tab === "ov") {
-      h += '<ul class="cats">' + rows.map(c => '<li><span>' + esc(lab(c.k)) + '</span><div class="bar"><i style="width:' + (c.s == null ? 0 : c.s / 5 * 100) + '%"></i></div><span class="v">' + (c.pts == null ? "n/a" : c.pts.toFixed(0)) + " / " + c.w.toFixed(0) + "</span></li>").join("") + "</ul>";
+      const SHORTL = { mat_near: "Functional cover", tree_near: "Trees, near river", tree_far: "Trees, rest of CMZ", tl_near: "Treeless, near river", tl_far: "Treeless, rest of CMZ",
+        intact: "Intactness", gaps: "Riparian gaps", low: "Floodplain setting", disc: "Disconnected acres", junc: "Junction distance", temp: "Water temperature" };
+      h += '<ul class="cats">' + rows.map(c => '<li><span title="' + esc(lab(c.k)) + '">' + esc(SHORTL[c.k] || lab(c.k)) + '</span><div class="bar"><i style="width:' + (c.s == null ? 0 : c.s / 5 * 100) + '%"></i></div><span class="v">' + (c.pts == null ? "n/a" : c.pts.toFixed(0)) + " / " + c.w.toFixed(0) + "</span></li>").join("") + "</ul>";
     }
     h += "</div>";
   }
@@ -1476,12 +1580,19 @@ function renderDetail() {
       T("treeless acres", num(tlA, 1), "_tlA", tlA) + T("disconnected acres", num(p.m_ac_disc, 1), "m_ac_disc", p.m_ac_disc) +
       (riv ? T(riv[0], riv[1], riv[2], riv[3], riv[4]) : "") + T("in the FEMA floodway", p.Floodway_Pct == null ? null : num(p.Floodway_Pct, 0) + "%", "Floodway_Pct", p.Floodway_Pct) +
       "</div>";
+    if (fullGeo[p.ParcelID]) h += '<p class="mut" style="margin:6px 0 0"><span style="display:inline-block;width:14px;height:3px;background:#00e5ff;vertical-align:middle"></span> part of the parcel inside the CMZ (scored) &nbsp; <span style="display:inline-block;width:14px;border-top:2px dashed #fff;outline:1px solid #111;vertical-align:middle"></span> full parcel boundary. Only the CMZ part is scored.</p>';
     const fz = exP ? null : feasList(p);
-    if (!exP) h += '<h3>Feasibility</h3>' + (fz.length ? '<div class="fzb">' + fz.map(x => "<span>" + esc(x) + "</span>").join("") + "</div>" : '<p class="mut">No feasibility signals yet. They come from partners and willing landowners, clusters, owners with several parcels and the floodway.</p>');
+    if (!exP) h += '<h3>Feasibility</h3>' + (fz.length ? '<div class="fzb">' + fz.map(x => "<span" + (/^Fish bearing/.test(x) ? ' title="' + esc(p.m_fish_spp) + '"' : "") + ">" + esc(x) + "</span>").join("") + "</div>" : '<p class="mut">No feasibility signals yet. They come from partners and willing landowners, clusters, owners with several parcels and the floodway.</p>');
   } else if (tab === "sc" && !exP) {
     if (!rows.length) h += '<p class="mut">Scoring settings are not in this export.</p>';
     else {
       h += distStrip(p);
+      { const t25 = p["MC_T25_" + code], t50 = p["MC_T50_" + code], el = p["MC_El_" + code], lo = p["MC_RLo_" + code], hi = p["MC_RHi_" + code];
+        if (t25 != null) {
+          const rk = rank(p), lab_ = rk && rk <= 25 ? (t25 >= 0.9 ? ["Robust", "#1e7d3a"] : t25 < 0.5 ? ["Sensitive", "#b7791f"] : ["Fairly stable", "#4a6b8a"]) : null;
+          h += "<h3 style='margin-top:10px'>Weight robustness</h3><p style='margin:2px 0'>" + (lab_ ? "<span class='dtier' style='margin:0 6px 0 0;background:" + lab_[1] + ";color:#fff'>" + lab_[0] + "</span>" : "") +
+            "When every weight shifts at once (up to 25% each, 1,000 scenarios), this parcel ranks " + lo + " to " + hi + " in 90% of them. It is in the top 25 in " + num(t25 * 100, 0) + "%, the top 50 in " + num(t50 * 100, 0) + "%, and eligible (top half) in " + num(el * 100, 0) + "%.</p>";
+        } }
       h += "<h3 style='margin-top:10px'>Points by measure</h3>";
       const OPT = (data.metadata && data.metadata.params && data.metadata.params[code] && data.metadata.params[code].options) || {}, SH = OPT.shares || {};
       rows.forEach(c => {
@@ -1507,12 +1618,12 @@ function renderDetail() {
     h += nbHtml(p);
   } else {
     const sv = status[p.ParcelID] || {};
-    h += "<div class='who'><label>Your initials <input type='text' id='ntWho' placeholder='Initials' value='" + esc(WHO.v) + "'></label>" + (fstate === "ok" ? "" : "<p class='warn'>Notes and status are saved in this browser only. Clearing the browser loses them. Use Save to a file below.</p>") + "</div>";
+    h += "<div class='who'><label>Your initials <input type='text' id='ntWho' placeholder='Initials' value='" + esc(WHO.v) + "'></label>" + (fstate === "ok" || SY.url ? "" : "<p class='warn'>Notes and status are saved in this browser only. Clearing the browser loses them. Use Save to a file below.</p>") + "</div>";
     h += "<h3>Outreach status</h3><div class='stbox'><label>Status <select id='stPick'><option value=''>Not set</option>" + STATUS.map(s => "<option" + (sv.s === s ? " selected" : "") + ">" + s + "</option>").join("") + "</select></label><label>Date <input type='date' id='stDate' value='" + esc(sv.d || "") + "'></label></div>";
     const nl = noteList(p.ParcelID).slice().sort((x, y) => (y.t || 0) - (x.t || 0));
     h += "<h3>Notes</h3><textarea id='ntArea' placeholder='What happened, or what should be checked next?'></textarea><div class='ntrow'><button class='nbtn main' id='ntAdd' type='button'>Add note</button></div>" +
       (nl.length ? nl.map(e => "<div class='ntitem'><div class='ntm'>" + esc(fmtT(e.t)) + (e.b ? " · " + esc(e.b) : "") + (e.r ? " · Rank " + e.r + " (" + esc(e.c || "") + ")" : "") + "<button class='ntdel' data-n='" + esc(e.id) + "' type='button' aria-label='Delete note'>Delete</button></div><div class='ntx'>" + esc(e.x) + "</div></div>").join("") : "<p class='mut'>No notes yet. Each note keeps its date, time, your initials and the rank at the time.</p>") +
-      "<p class='mut'>Notes, status and saved stars are never stored in the repository.</p>" + fileUI();
+      "<p class='mut'>Notes, status and saved stars are never stored in the repository." + (SY.url ? " Stars stay in this browser; notes and status are shared." : "") + "</p>" + fileUI();
   }
   const cnt = p.Owner ? data.features.filter(g => P(g).Owner === p.Owner).length : 0;
   if (cnt > 1) h += '<p style="margin-top:14px"><button class="btn" id="dOwner">All ' + cnt + " parcels of this owner</button></p>";
@@ -1536,7 +1647,7 @@ function renderDetail() {
   const step = d => { const ids = view.map(v => v.ParcelID), i = ids.indexOf(sel), n = ids[i + d]; if (n) select(n, true); };
   if ($("dOwner")) $("dOwner").onclick = () => selectOwner(p.Owner, true);
   $("dPrev").onclick = () => step(-1); $("dNext").onclick = () => step(1);
-  const saveSt = () => { if ($("stPick").value && !$("stDate").value) $("stDate").value = new Date().toISOString().slice(0, 10); if ($("ntWho").value.trim()) WHO.v = $("ntWho").value.trim(); status[p.ParcelID] = { s: $("stPick").value, d: $("stDate").value, b: $("stBy").value }; if (!status[p.ParcelID].s && !status[p.ParcelID].d && !status[p.ParcelID].b) delete status[p.ParcelID]; store("w13_status", status); touch("s:" + p.ParcelID); renderList(); };
+  const saveSt = () => { if ($("stPick").value && !$("stDate").value) $("stDate").value = new Date().toISOString().slice(0, 10); if ($("ntWho").value.trim()) WHO.v = $("ntWho").value.trim(); status[p.ParcelID] = { s: $("stPick").value, d: $("stDate").value, b: WHO.v || "" }; if (!status[p.ParcelID].s) { delete status[p.ParcelID]; $("stDate").value = ""; } store("w13_status", status); touch("s:" + p.ParcelID); renderList(); };
   if ($("stPick")) { $("stPick").onchange = saveSt; $("stDate").onchange = saveSt; }
   wireFileUI();
   if ($("ntAdd")) {
@@ -1551,23 +1662,38 @@ function renderDetail() {
     document.querySelectorAll(".ntdel").forEach(b => b.onclick = () => { if (!confirm("Delete this note?")) return; const e = (notes[p.ParcelID] || []).find(x => x.id === b.dataset.n); if (e) { e.d = 1; store("w13_notes", notes); scheduleSave(); renderDetail(); renderList(); } });
   }
 }
-const ORDER_HTML = "<p>The outreach order is the list sorted three ways, in this sequence:</p><ol>" +
-  "<li><b>Tier.</b> Every Tier 1 parcel comes before every Tier 2 parcel, and so on. The tier decides whether a project is worth pursuing: a high score, enough area and a clear path in (floodway or partner).</li>" +
-  "<li><b>Feasibility, inside a tier.</b> A 0 to 100 score from tool 4 for how easy a first conversation is likely to be: closeness to a project partner or willing landowner (50%), touching other top third parcels (30%), and enrollment in a current use tax program (20%). Area, frontage and floodway are left out here because the score and the tier already count them.</li>" +
-  "<li><b>Score, as the tiebreaker.</b> Parcels with the same feasibility stay in score order.</li></ol>" +
-  "<p>So a Tier 2 parcel ranked 5th by score can sit below a Tier 1 parcel ranked 60th, and within Tier 1 a parcel next to County Parks land can come before a higher scoring parcel with no neighbor ties. Rank is the habitat score alone; outreach order is who to call first.</p>";
+const ORDER_HTML = "<p>The score ranks parcels by habitat. The outreach order is the call list: the tiers say who to call first, and within each tier the best habitat goes first.</p><ol>" +
+  "<li><b>Active</b> partners come first: projects to grow, not first calls.</li>" +
+  "<li><b>Tier 1, warm leads.</b> The owner expressed interest (top of the tier), or the parcel is within 150 ft of a partner or willing landowner on the same side of the river. \"Your neighbor is already working with us\" is the strongest opening there is.</li>" +
+  "<li><b>Tier 2, efficient asks.</b> The owner holds 10 ac or more in the CMZ, so one conversation covers a lot of ground.</li>" +
+  "<li><b>Tier 3</b>: eligible, with no partner nearby and a smaller owner. <b>Tier 4</b>: not eligible.</li>" +
+  "<li><b>Declined</b> owners sit at the end, off the call list.</li></ol>" +
+  "<p><b>Eligible</b> means a score in the top half of the scheme and at least 1 ac of what the scheme looks for, across the owner's parcels. Next to a partner, the score floor drops to the 33rd percentile, because extending a project next door is easier and worth more than the parcel's own score suggests.</p>" +
+  "<p>Willingness belongs to the owner, so a yes or a no on one parcel applies to all of their parcels. A no never lowers the neighbors. Owners contacted before with no response sort last within their tier. FEMA floodway, river frontage, fish streams and current use are shown as badges, not used for tiers.</p>";
 document.addEventListener("click", e => { const a = e.target.closest && e.target.closest(".ordHow"); if (a) { e.preventDefault(); openModal("How the outreach order works", ORDER_HTML); } });
 /* outreach order: tier first, then the tool 4 feasibility score, then the percentile */
 function orderTxt(p) {
-  const t = tierOf(p), o = p["OR_" + code], fs = p["FS_" + code];
+  const t = tierOf(p), o = p["OR_" + code];
   const nT = data.features.filter(f => tierOf(P(f)) === t && P(f)["OR_" + code] != null), inT = nT.filter(f => P(f)["OR_" + code] < o).length + 1;
-  const why = [];
-  if (p.PN === 1) why.push(p.PNm && p.PNm !== "Willing landowner" ? "next to " + p.PNm : "next to a willing landowner");
-  if (p["NH_" + code] > 0) why.push("touches " + p["NH_" + code] + " other top third parcel" + (p["NH_" + code] === 1 ? "" : "s"));
-  if (useTxt(p)) why.push("in a current use program");
-  return "Number " + o + " in the outreach order, " + ord(inT) + " of " + nT.length + " in " + esc(t) + "." +
-    (fs != null ? " Feasibility " + num(fs * 100, 0) + " of 100" + (why.length ? " (" + esc(why.join(", ")) + ")" : " (no partner nearby, no top third neighbor, no current use program)") + "." : "") +
-    ' <a href="#" class="ordHow">How the order works</a>';
+  return "Number " + o + " in the outreach order, " + ord(inT) + " of " + nT.length + " in " + esc(t) + ", ordered by score within the tier." +
+    (p.OA != null ? " The owner holds " + num(p.OA, 1) + " ac in the CMZ." : "") + ' <a href="#" class="ordHow">How the order works</a>';
+}
+/* weight sensitivity: what tool 5 found, carried in the export's metadata */
+function sensHtml(c) {
+  const S = data.metadata && data.metadata.sensitivity, sc = S && S.schemes && S.schemes[c];
+  let h = "<h3 style='margin:14px 0 4px'>Sensitivity analysis</h3><p>Two complementary checks on the weights. <b>Effective weights (variance decomposition)</b> show what each measure actually does at the chosen weights: its share of the spread in scores, which can differ from its set weight when a measure varies more or less than the others. <b>Monte Carlo weight uncertainty analysis</b> shows whether the ranking depends on getting the weights exactly right: the scheme is re-scored many times with every weight shifted at once, and each parcel's share of scenarios in the top 25 is recorded, in the spirit of SMAA rank acceptability. A one at a time test (one weight moved, the others rescaled) and a leave one out test (a measure dropped) round it out. These address weight uncertainty only; data and threshold uncertainty are handled separately (the gauge check of the 9 ft line, and the blind review).</p>";
+  if (!sc) return h + "<p class='mut'>Results appear here after tool 5 runs before the export.</p>";
+  const e = sc.eff || {}, k = Object.keys(e).sort((a, b) => a - b)[0];
+  if (k) h += "<p style='margin:8px 0 2px'><b>Effective weights, scheme " + c + "</b></p><table class='dtab'><thead><tr><th>Measure</th><th>Set</th><th>Effective</th><th>Top " + k + " kept if dropped</th></tr></thead><tbody>" +
+    e[k].map(r => "<tr><td>" + esc(r.measure.replace(/^setting: /, "\u2003")) + "</td><td>" + num(r.set, 1) + "%</td><td>" + (r.effective == null ? "n/a" : num(r.effective, 1) + "%") + "</td><td>" + r.top_kept + " of " + r.top + "</td></tr>").join("") + "</tbody></table>";
+  if (sc.mc) { const m = sc.mc;
+    h += "<p style='margin:10px 0 2px'><b>Monte Carlo, scheme " + c + "</b>: " + m.runs.toLocaleString() + " scenarios, each weight varied up to " + m.jitter + "%.</p><table class='dtab'><tbody>" +
+      "<tr><td>Top 25 robust (in the top 25 in 90% or more of scenarios)</td><td>" + m.robust + " of " + m.top25 + "</td></tr>" +
+      "<tr><td>Top 25 fairly stable (50 to 90%)</td><td>" + m.middle + "</td></tr><tr><td>Top 25 sensitive (under 50%)</td><td>" + m.sensitive + "</td></tr>" +
+      "<tr><td>Parcels near the eligibility line (eligible in 20 to 80% of scenarios)</td><td>" + m.near_eligible_line + " of " + m.ranked + "</td></tr></tbody></table>"; }
+  if (sc.oat && sc.oat.length) h += "<p style='margin:10px 0 2px'><b>One weight at a time, scheme " + c + "</b></p><table class='dtab'><thead><tr><th>Top set</th><th>Shift</th><th>Worst case kept</th><th>Average kept</th></tr></thead><tbody>" +
+    sc.oat.map(o => "<tr><td>" + o.top + "</td><td>" + o.shift + " points</td><td>" + num(o.worst * 100, 0) + "%</td><td>" + num(o.average * 100, 0) + "%</td></tr>").join("") + "</tbody></table>";
+  return h + "<p class='mut'>Tool 5 run " + esc(S.run || "") + ". Each parcel's own result is on its Score tab.</p>";
 }
 function renderLegend() {
   const lg = $("legend"); if (!lg || !data) return;
@@ -1718,17 +1844,15 @@ function paramsHtml() {
   h += "<h3 style='margin:14px 0 4px'>What each scheme asks</h3><p><b>A1 Intact:</b> which parcels hold the most functional riparian cover (canopy 60 ft and up) within 100 ft of the channel and the most tree cover beyond it; intactness adds a gap penalty, so breaks in the riverside canopy lower the score. <b>A2 Degraded:</b> which have the most open ground that could be planted, weighted toward the near river zone; riparian gaps (the open share of the near zone, the mirror of intactness) push open, gappy riverbanks up, and warmer reaches score slightly higher. <b>B Floodplain:</b> which have the most floodplain cut off from the river that could be reconnected. Acres drive all three on purpose, so a big parcel can score high in more than one.</p>";
   { const n_ = {}; data.features.forEach(f => { const t = tierOf(P(f)); if (t) n_[t] = (n_[t] || 0) + 1; });
     const cg = largeCut(code), mm = code === "A1" ? "tree acres" : code === "A2" ? "treeless acres" : "disconnected acres";
-    const TR = [["Tier 1", "Top third score (66.7th percentile and up), large, and either in the FEMA floodway (at least 10% or 1 ac of the parcel) or within 150 ft of a project partner or willing landowner. Start here."],
-      ["Tier 2", "Top third and large, but neither in the floodway nor next to a partner."],
-      ["Tier 3", "Top third but small, or under 1 ac of " + mm + "" + "."],
-      ["Tier 4", "Not in the top third."]];
-    h += "<h3 style='margin:14px 0 4px'>Outreach tiers (tool 4)</h3><p>Tiers turn the score into an outreach sequence. The score says how much habitat value a parcel holds; the tier adds whether a project there is big enough and feasible.</p>" +
-      '<table class="dtab"><thead><tr><th>Tier</th><th>Rule, scheme ' + code + '</th><th>Parcels</th></tr></thead><tbody>' +
-      TR.map(r => '<tr><td><span class="dtier" style="margin:0;background:' + TCOL[r[0]] + ";color:" + (r[0] === "Tier 1" ? "#fff" : "#1d2a33") + '">' + r[0] + "</span></td><td>" + esc(r[1]) + "</td><td>" + (n_[r[0]] || 0) + "</td></tr>").join("") + "</tbody></table>" +
-      "<p><b>Large</b> means at or above the median CMZ acres of the top third parcels in this scheme (" + (cg != null ? num(cg, 1) + " ac" : "n/a") + "). <b>Outreach groups:</b> small top third parcels that touch each other are counted together, so a row of small lots can clear the large cutoff and the 1 ac minimum as one project. Large parcels never join a group, which keeps whole reaches from chaining together. Conservation partner parcels are excluded.</p><h3 style='margin:14px 0 4px'>Outreach order</h3>" + ORDER_HTML; }
+    const TR = [["Active", TIER_TXT.Active], ["Tier 1", TIER_TXT["Tier 1"]], ["Tier 2", TIER_TXT["Tier 2"]], ["Tier 3", TIER_TXT["Tier 3"]], ["Tier 4", TIER_TXT["Tier 4"]], ["Declined", TIER_TXT.Declined]];
+    h += "<h3 style='margin:14px 0 4px'>Outreach tiers (tool 4)</h3><p>The score ranks habitat. The tiers rank feasibility: who to call first. They use relationships (partners and willing landowners nearby) and scale (acres per owner), and leave the habitat to the score. Scheme " + code + "'s measure is " + mm + ".</p>" +
+      '<table class="dtab"><thead><tr><th>Tier</th><th>Rule</th><th>Parcels</th></tr></thead><tbody>' +
+      TR.map(r => '<tr><td><span class="dtier" style="margin:0;background:' + TCOL[r[0]] + ";color:" + (/Tier 1|Active|Declined/.test(r[0]) ? "#fff" : "#1d2a33") + '">' + r[0] + "</span></td><td>" + esc(r[1]) + "</td><td>" + (n_[r[0]] || 0) + "</td></tr>").join("") + "</tbody></table>" +
+      "<p>Same side of the river: two parcels count as neighbors only when the short line between their closest points does not cross the river centerline, so a yes on one bank does not reach the other. Roads do not separate neighbors.</p>" + "<h3 style='margin:14px 0 4px'>Outreach order</h3>" + ORDER_HTML; }
   if (code === "B" && (o.p1_ac !== undefined || o.p1_ratio !== undefined)) h += "<p>First screen for B: the parcel needs CMZ acres at or above the " + o.p1_ac + "th percentile, and either a share of CMZ below Q2 at or below the " + o.p1_ratio + "th percentile (mostly high ground) or disconnected acres at or above the " + (o.p1_disc == null ? 85 : o.p1_disc) + "th percentile. " + (o.rank_all_b ? "Every parcel is still scored and ranked. Passing the screen is required for Tier 1." : "Only parcels passing it are ranked.") + "</p>";
   h += "<p>Colors show percentile among ranked parcels: top 10%, top third, middle third and lower third.</p>";
   h += checksHtml(code, w);
+  h += sensHtml(code);
   h += (METH_SRC + METH_LIM).replace(/\{CEIL\}/g, discRun() || 20);
   h += "<p class='mut'>Scoring run " + esc(Q.run) + ".</p>";
   return h;
@@ -1779,7 +1903,7 @@ const METH_SRC = (function () {
       ["Functional riparian cover", "Canopy surface &ge;60 ft within 100 ft of the active channel. The canopy height model records the crown surface, which is below the treetop everywhere but the apex, so 60 ft captures most of the crown area of trees about 70 to 75 ft tall and up: trees tall enough to shade the channel, deliver large wood and hold the bank."],
       ["Treeless ground", "Canopy &lt;10 ft, outside the HDLC tree class and outside the active channel."],
       ["Near river zone", "Within 100 ft of the active channel edge."],
-      ["Q2 and disconnected ground", "Q2 taken as REM 9 ft. Disconnected ground: REM 9 to {CEIL} ft; higher ground treated as terrace."],
+      ["Q2 and disconnected ground", "Q2 taken as REM 9 ft. Disconnected ground: REM 9 to {CEIL} ft, plus ground under 9 ft cut off from the river (patches of low ground, joined along cell edges, that the river centerline does not run through; 0.1 ac or larger). Higher ground treated as terrace. Ditches and culverts can join a pocket that is cut off in practice, so cut off ground is undercounted; confirm in the field."],
       ["Valley width", "Width of ground below REM 9 ft at stations along the valley."],
       ["Soils", "Within the floodplain setting: flooding frequency 50%; wet ground 50%, split equally between hydric share and the wet soil rating. Every hydric parcel also rates wet (the rating adds 12 mildly wet parcels); the rating adds gradation (1 to 5 from drainage class, April to June water table and ponding) where hydric is mapped present or absent per soil unit."],
       ["Tributary junction", "Distance from the parcel to the active channel plus the distance along the channel to the nearest junction. &ge;100 ft of tributary inside the parcel's CMZ scores as distance 0."],
@@ -1808,7 +1932,7 @@ const METH_LIM = "<h3 style='margin:14px 0 4px'>Assumptions</h3><ul class='msrc'
   "<li><b>Partners.</b> The table is staff maintained and incomplete by nature. Partner organizations are named; private willing landowners are never named in this viewer.</li></ul>";
 function tableHtml() {
   const tn = t => { const m = t && /^Tier (\d)/.exec(t); return m ? +m[1] : 9; };
-  const chip = (t, c) => { const n = tn(t); if (n === 4) return '<span class="tdot" title="Tier 4' + (c ? " in " + c : "") + '"></span>'; return n < 9 ? '<span class="tier t' + n + '" title="' + esc(t + (c ? " in " + c : "")) + '">T' + n + "</span>" : '<span class="mut" style="font-size:11px">' + (t === "Excluded" ? "excl" : "n/r") + "</span>"; };
+  const chip = (t, c) => { const n = tn(t); if (n === 4) return '<span class="tdot" title="Tier 4' + (c ? " in " + c : "") + '"></span>'; if (t === "Active" || t === "Declined") return '<span class="tier t' + t.slice(0, 3) + '" title="' + esc(t) + '">' + t.slice(0, 3) + "</span>"; return n < 9 ? '<span class="tier t' + n + '" title="' + esc(t + (c ? " in " + c : "")) + '">T' + n + "</span>" : '<span class="mut" style="font-size:11px">' + (t === "Excluded" ? "excl" : "n/r") + "</span>"; };
   const avS = ["A1", "A2", "B"].filter(c => data.features.some(g => P(g)["Tier_" + c]));
   const bestN = p => Math.min.apply(null, avS.map(c => tn(p["Tier_" + c])));
   const best = p => { const ns = avS.map(c => tn(p["Tier_" + c])), b = Math.min.apply(null, ns); return b - 0.1 * avS.filter((c, i) => ns[i] === b).length; };
@@ -2025,7 +2149,7 @@ map.on("click", e => {
   readRasters(e.latlng).then(t => { if (t) L.popup({ closeButton: false, className: "rpop" }).setLatLng(e.latlng).setContent(esc(t)).openOn(map); });
 });
 function loadRasters() {
-  fetch("data/rasters.json").then(r => r.json()).then(list => {
+  fetch("data/rasters.json", { cache: "no-cache" }).then(r => r.json()).then(list => {
     list.forEach((it, i) => {
       if (it.terrain) {
         const lyr = terrainRaster(it);
@@ -2117,11 +2241,17 @@ function smoothFeat(f) {
   return f;
 }
 function loadOverlays() {
-  fetch("data/overlays.geojson").then(r => r.json()).then(g => {
+  fetch("data/overlays.geojson", { cache: "no-cache" }).then(r => r.json()).then(g => {
+    // older exports wrote arcpy's own spelling (Multipoint), which Leaflet rejects
+    const GT = { multipoint: "MultiPoint", point: "Point", linestring: "LineString", multilinestring: "MultiLineString", polygon: "Polygon", multipolygon: "MultiPolygon" };
+    g.features.forEach(f => { if (f.geometry && f.geometry.type) f.geometry.type = GT[String(f.geometry.type).toLowerCase()] || f.geometry.type; });
     const FULL = "Full parcel boundaries";
     g.features.filter(f => f.properties.layer === FULL).forEach(f => { fullGeo[f.properties.ParcelID] = f; });
     Object.keys(NB).forEach(k => delete NB[k]); Object.keys(ACR).forEach(k => delete ACR[k]); Object.keys(ACRX).forEach(k => delete ACRX[k]);
     CHAN.length = 0;
+    g.features.filter(f => f.properties.layer === "River centerline").forEach(f => { const gm = f.geometry || {}, L_ = gm.type === "LineString" ? [gm.coordinates] : gm.type === "MultiLineString" ? gm.coordinates : [];
+      L_.forEach(ln => { const c = ln.map(q => [q[0] * KX, q[1] * KY]); let x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18; c.forEach(q => { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }); CLINE.push({ c, b: [x0, y0, x1, y1] }); }); });
+    Object.keys(NB150).forEach(k => delete NB150[k]); Object.keys(NBX).forEach(k => delete NBX[k]);
     g.features.filter(f => f.properties.layer === "Active channel").forEach(f => { const r = ringsOf(f).map(rg => rg.map(c => [c[0] * KX, c[1] * KY])); let x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18; r.forEach(rg => rg.forEach(c => { if (c[0] < x0) x0 = c[0]; if (c[0] > x1) x1 = c[0]; if (c[1] < y0) y0 = c[1]; if (c[1] > y1) y1 = c[1]; })); CHAN.push({ r, b: [x0, y0, x1, y1] }); });
     NBR.other = g.features.filter(f => f.properties.layer === "Other parcels").map(f => { const r = ringsOf(f).map(rg => rg.map(c => [c[0] * KX, c[1] * KY])); let x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18; r.forEach(rg => rg.forEach(c => { if (c[0] < x0) x0 = c[0]; if (c[0] > x1) x1 = c[0]; if (c[1] < y0) y0 = c[1]; if (c[1] > y1) y1 = c[1]; })); return { r, b: [x0, y0, x1, y1] }; });
     [...new Set(g.features.map(f => f.properties.layer))].forEach(nm => { try {
@@ -2344,6 +2474,7 @@ function start(g) {
   if (data.features.some(f => f.properties.m_junc_path != null)) RAWKEY.junc = "m_junc_path";
   if (revParam() !== null) setTimeout(revAsk, 400); $("lock").style.display = "none";
   g.features.forEach(f => feat[P(f).ParcelID] = f);
+  syncInit();
   if (g.metadata && g.metadata.test) $("banner").style.display = "block";
   const hasOwner = g.features.some(f => P(f).Owner);
   $("q").placeholder = hasOwner ? "Search owner, parcel #, or address" : "Search parcel #";
@@ -2366,7 +2497,7 @@ function start(g) {
 }
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 function setupReport(pw) {
-  fetch("data/report.enc.json").then(r => r.ok ? r.json() : null).then(pkg => {
+  fetch("data/report.enc.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(pkg => {
     if (!pkg || !pkg.ct) return;
     const b = $("btnReport");
     b.style.display = "";
@@ -2388,7 +2519,7 @@ async function decrypt(pkg, pass) {
   const buf = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(pkg.iv) }, key, b64(pkg.ct));
   return JSON.parse(new TextDecoder().decode(buf));
 }
-fetch("data/parcels.geojson").then(r => r.json()).then(pkg => {
+fetch("data/parcels.geojson", { cache: "no-cache" }).then(r => r.json()).then(pkg => {
   if (!pkg.ct) { start(pkg); return; }
   $("lock").style.display = "flex";
   const go = async () => { try { const pw = $("pw").value; const d = await decrypt(pkg, pw); setupReport(pw); start(d); } catch (e) { $("lockmsg").textContent = "That passphrase did not work."; } };
