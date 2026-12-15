@@ -1,0 +1,111 @@
+{
+  "type": "CIMLayerDocument",
+  "version": "3.3.0",
+  "build": 49743,
+  "layers": [
+    "CIMPATH=map/chm_classified.xml"
+  ],
+  "layerDefinitions": [
+    {
+      "type": "CIMRasterLayer",
+      "name": "CHM classified (ft)",
+      "uRI": "CIMPATH=map/chm_classified.xml",
+      "sourceModifiedTime": {
+        "type": "TimeInstance",
+        "start": null
+      },
+      "useSourceMetadata": true,
+      "description": "Canopy height model in feet. Class 1 (0 to 10 ft) is the treeless threshold used by the WRIA 13 landowner model.",
+      "layerElevation": {
+        "type": "CIMLayerElevationSurface",
+        "mapElevationID": "{00000000-0000-0000-0000-000000000000}"
+      },
+      "expanded": true,
+      "layerType": "Operational",
+      "showLegends": true,
+      "visibility": true,
+      "displayCacheType": "Permanent",
+      "maxDisplayCacheAge": 5,
+      "showPopups": true,
+      "serviceLayerID": -1,
+      "refreshRate": -1,
+      "refreshRateUnit": "esriTimeUnitsSeconds",
+      "blendingMode": "Alpha",
+      "allowDrapingOnIntegratedMesh": true,
+      "colorizer": {
+        "type": "CIMRasterClassifyColorizer",
+        "resamplingType": "NearestNeighbor",
+        "noDataColor": {
+          "type": "CIMRGBColor",
+          "values": [255, 255, 255, 0]
+        },
+        "normalizeMethod": "None",
+        "classificationMethod": "Manual",
+        "field": "Value",
+        "classBreaks": [
+          {
+            "type": "CIMRasterClassBreak",
+            "upperBound": 10,
+            "label": "0 to 10 ft (treeless)",
+            "color": {
+              "type": "CIMRGBColor",
+              "values": [235, 220, 180, 100]
+            }
+          },
+          {
+            "type": "CIMRasterClassBreak",
+            "upperBound": 30,
+            "label": "10 to 30 ft",
+            "color": {
+              "type": "CIMRGBColor",
+              "values": [186, 222, 138, 100]
+            }
+          },
+          {
+            "type": "CIMRasterClassBreak",
+            "upperBound": 60,
+            "label": "30 to 60 ft",
+            "color": {
+              "type": "CIMRGBColor",
+              "values": [112, 181, 90, 100]
+            }
+          },
+          {
+            "type": "CIMRasterClassBreak",
+            "upperBound": 100,
+            "label": "60 to 100 ft",
+            "color": {
+              "type": "CIMRGBColor",
+              "values": [47, 133, 64, 100]
+            }
+          },
+          {
+            "type": "CIMRasterClassBreak",
+            "upperBound": 250,
+            "label": "100 ft and taller",
+            "color": {
+              "type": "CIMRGBColor",
+              "values": [10, 80, 40, 100]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "elevationSurfaces": [
+    {
+      "type": "CIMMapElevationSurface",
+      "elevationMode": "BaseGlobeSurface",
+      "name": "Ground",
+      "verticalExaggeration": 1,
+      "mapElevationID": "{00000000-0000-0000-0000-000000000000}",
+      "color": {
+        "type": "CIMRGBColor",
+        "values": [255, 255, 255, 100]
+      },
+      "surfaceTINShadingMode": "Smooth",
+      "visibility": true,
+      "expanded": false
+    }
+  ]
+}
