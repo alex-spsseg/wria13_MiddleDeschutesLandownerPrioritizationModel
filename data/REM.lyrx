@@ -1,0 +1,925 @@
+{
+  "type" : "CIMLayerDocument",
+  "version" : "3.1.0",
+  "build" : 41833,
+  "layers" : [
+    "CIMPATH=wr_mb_basemap/2022_rem_upperwhite_composite_v9_20230605_tif.json"
+  ],
+  "layerDefinitions" : [
+    {
+      "type" : "CIMRasterLayer",
+      "name" : "Relative Elevation",
+      "uRI" : "CIMPATH=wr_mb_basemap/2022_rem_upperwhite_composite_v9_20230605_tif.json",
+      "sourceModifiedTime" : {
+        "type" : "TimeInstant"
+      },
+      "useSourceMetadata" : true,
+      "description" : "2022_REM_UpperWhite_Composite_v9_20230605.tif",
+      "layerElevation" : {
+        "type" : "CIMLayerElevationSurface",
+        "elevationSurfaceLayerURI" : "CIMPATH=map/ground.json"
+      },
+      "expanded" : true,
+      "layerType" : "Operational",
+      "showLegends" : true,
+      "transparency" : 50,
+      "visibility" : true,
+      "displayCacheType" : "Permanent",
+      "maxDisplayCacheAge" : 5,
+      "showPopups" : true,
+      "serviceLayerID" : -1,
+      "refreshRate" : -1,
+      "refreshRateUnit" : "esriTimeUnitsSeconds",
+      "blendingMode" : "Alpha",
+      "allowDrapingOnIntegratedMesh" : true,
+      "dataConnection" : {
+        "type" : "CIMStandardDataConnection",
+        "workspaceConnectionString" : "DATABASE=..\\..\\GIS\\data\\elevation\\outputs",
+        "workspaceFactory" : "Raster",
+        "dataset" : "2022_REM_UpperWhite_Composite_v9_20230605.tif",
+        "datasetType" : "esriDTAny"
+      },
+      "colorizer" : {
+        "type" : "CIMRasterClassifyColorizer",
+        "resamplingType" : "NearestNeighbor",
+        "noDataColor" : {
+          "type" : "CIMRGBColor",
+          "values" : [
+            255,
+            255,
+            255,
+            0
+          ]
+        },
+        "normalizationType" : "Nothing",
+        "classBreaks" : [
+          {
+            "type" : "CIMRasterClassBreak",
+            "upperBound" : 1,
+            "label" : "< 1",
+            "color" : {
+              "type" : "CIMLABColor",
+              "values" : [
+                24.289999999999999,
+                18.84,
+                -48.57,
+                100
+              ]
+            }
+          },
+          {
+            "type" : "CIMRasterClassBreak",
+            "upperBound" : 2,
+            "label" : "< 2",
+            "color" : {
+              "type" : "CIMLABColor",
+              "values" : [
+                37.560000000000002,
+                9.7400000000000002,
+                -42.840000000000003,
+                100
+              ]
+            }
+          },
+          {
+            "type" : "CIMRasterClassBreak",
+            "upperBound" : 3,
+            "label" : "< 3",
+            "color" : {
+              "type" : "CIMLABColor",
+              "values" : [
+                50.82,
+                0.64000000000000001,
+                -37.100000000000001,
+                100
+              ]
+            }
+          },
+          {
+            "type" : "CIMRasterClassBreak",
+            "upperBound" : 4,
+            "label" : "< 4",
+            "color" : {
+              "type" : "CIMLABColor",
+              "values" : [
+                64.090000000000003,
+                -8.4600000000000009,
+                -31.370000000000001,
+                100
+              ]
+            }
+          },
+          {
+            "type" : "CIMRasterClassBreak",
+            "upperBound" : 5,
+            "label" : "< 5",
+            "color" : {
+              "type" : "CIMHSVColor",
+              "values" : [
+                185.74000000000001,
+                54.57,
+                96,
+                100
+              ]
+            }
+          },
+          {
+            "type" : "CIMRasterClassBreak",
+            "upperBound" : 6,
+            "label" : "< 6",
+            "color" : {
+              "type" : "CIMHSVColor",
+              "values" : [
+                165.08000000000001,
+                53.479999999999997,
+                86,
+                100
+              ]
+            }
+          },
+          {
+            "type" : "CIMRasterClassBreak",
+            "upperBound" : 7,
+            "label" : "< 7",
+            "color" : {
+              "type" : "CIMHSVColor",
+              "values" : [
+                144.43000000000001,
+                52.390000000000001,
+                76,
+                100
+              ]
+            }
+          },
+          {
+            "type" : "CIMRasterClassBreak",
+            "upperBound" : 8,
+            "label" : "< 8",
+            "color" : {
+              "type" : "CIMHSVColor",
+              "values" : [
+                123.78,
+                51.299999999999997,
+                66,
+                100
+              ]
+            }
+          },
+          {
+            "type" : "CIMRasterClassBreak",
+            "upperBound" : 9,
+            "label" : "< 9",
+            "color" : {
+              "type" : "CIMHSVColor",
+              "values" : [
+                103.13,
+                50.219999999999999,
+                56,
+                100
+              ]
+            }
+          },
+          {
+            "type" : "CIMRasterClassBreak",
+            "upperBound" : 10,
+            "label" : "< 10",
+            "color" : {
+              "type" : "CIMHSVColor",
+              "values" : [
+                92.219999999999999,
+                45.649999999999999,
+                62,
+                100
+              ]
+            }
+          },
+          {
+            "type" : "CIMRasterClassBreak",
+            "upperBound" : 11,
+            "label" : "< 11",
+            "color" : {
+              "type" : "CIMHSVColor",
+              "values" : [
+                75.260000000000005,
+                34.780000000000001,
+                82,
+                100
+              ]
+            }
+          },
+          {
+            "type" : "CIMRasterClassBreak",
+            "upperBound" : 12,
+            "label" : "< 12",
+            "color" : {
+              "type" : "CIMHSVColor",
+              "values" : [
+                58.520000000000003,
+                27.390000000000001,
+                98.299999999999997,
+                100
+              ]
+            }
+          },
+          {
+            "type" : "CIMRasterClassBreak",
+            "upperBound" : 13,
+            "label" : "< 13",
+            "color" : {
+              "type" : "CIMHSVColor",
+              "values" : [
+                51.130000000000003,
+                39.350000000000001,
+                89.829999999999998,
+                100
+              ]
+            }
+          },
+          {
+            "type" : "CIMRasterClassBreak",
+            "upperBound" : 14,
+            "label" : "< 14",
+            "color" : {
+              "type" : "CIMHSVColor",
+              "values" : [
+                43.740000000000002,
+                51.299999999999997,
+                81.349999999999994,
+                100
+              ]
+            }
+          },
+          {
+            "type" : "CIMRasterClassBreak",
+            "upperBound" : 15,
+            "label" : "< 15",
+            "color" : {
+              "type" : "CIMHSVColor",
+              "values" : [
+                36.350000000000001,
+                63.259999999999998,
+                72.870000000000005,
+                100
+              ]
+            }
+          },
+          {
+            "type" : "CIMRasterClassBreak",
+            "upperBound" : 16,
+            "label" : "< 16",
+            "color" : {
+              "type" : "CIMHSVColor",
+              "values" : [
+                28.960000000000001,
+                75.219999999999999,
+                64.390000000000001,
+                100
+              ]
+            }
+          },
+          {
+            "type" : "CIMRasterClassBreak",
+            "upperBound" : 17,
+            "label" : "< 17",
+            "color" : {
+              "type" : "CIMLABColor",
+              "values" : [
+                52.100000000000001,
+                20.989999999999998,
+                38.640000000000001,
+                100
+              ]
+            }
+          },
+          {
+            "type" : "CIMRasterClassBreak",
+            "upperBound" : 18,
+            "label" : "< 18",
+            "color" : {
+              "type" : "CIMLABColor",
+              "values" : [
+                53.390000000000001,
+                18.280000000000001,
+                29.600000000000001,
+                100
+              ]
+            }
+          },
+          {
+            "type" : "CIMRasterClassBreak",
+            "upperBound" : 19,
+            "label" : "< 19",
+            "color" : {
+              "type" : "CIMLABColor",
+              "values" : [
+                54.689999999999998,
+                15.56,
+                20.550000000000001,
+                100
+              ]
+            }
+          },
+          {
+            "type" : "CIMRasterClassBreak",
+            "upperBound" : 20,
+            "label" : "< 20",
+            "color" : {
+              "type" : "CIMLABColor",
+              "values" : [
+                57.280000000000001,
+                10.130000000000001,
+                2.4700000000000002,
+                100
+              ]
+            }
+          }
+        ],
+        "classificationMethod" : "Manual",
+        "colorRamp" : {
+          "type" : "CIMMultipartColorRamp",
+          "colorRamps" : [
+            {
+              "type" : "CIMLinearContinuousColorRamp",
+              "colorSpace" : {
+                "type" : "CIMICCColorSpace",
+                "url" : "CIELAB"
+              },
+              "fromColor" : {
+                "type" : "CIMLABColor",
+                "values" : [
+                  57.282545572988809,
+                  10.12660155513756,
+                  2.4657022601045631,
+                  100
+                ]
+              },
+              "toColor" : {
+                "type" : "CIMLABColor",
+                "values" : [
+                  51.319598170360251,
+                  22.620783129852772,
+                  44.065496184136443,
+                  100
+                ]
+              }
+            },
+            {
+              "type" : "CIMPolarContinuousColorRamp",
+              "colorSpace" : {
+                "type" : "CIMICCColorSpace",
+                "url" : "Default RGB"
+              },
+              "fromColor" : {
+                "type" : "CIMHSVColor",
+                "values" : [
+                  26,
+                  80,
+                  61,
+                  100
+                ]
+              },
+              "toColor" : {
+                "type" : "CIMHSVColor",
+                "values" : [
+                  60,
+                  25,
+                  100,
+                  100
+                ]
+              },
+              "interpolationSpace" : "HSV",
+              "polarDirection" : "Auto"
+            },
+            {
+              "type" : "CIMPolarContinuousColorRamp",
+              "colorSpace" : {
+                "type" : "CIMICCColorSpace",
+                "url" : "Default RGB"
+              },
+              "fromColor" : {
+                "type" : "CIMHSVColor",
+                "values" : [
+                  60,
+                  25,
+                  100,
+                  100
+                ]
+              },
+              "toColor" : {
+                "type" : "CIMHSVColor",
+                "values" : [
+                  99,
+                  50,
+                  54,
+                  100
+                ]
+              },
+              "interpolationSpace" : "HSV",
+              "polarDirection" : "Auto"
+            },
+            {
+              "type" : "CIMPolarContinuousColorRamp",
+              "colorSpace" : {
+                "type" : "CIMICCColorSpace",
+                "url" : "Default RGB"
+              },
+              "fromColor" : {
+                "type" : "CIMHSVColor",
+                "values" : [
+                  99,
+                  50,
+                  54,
+                  100
+                ]
+              },
+              "toColor" : {
+                "type" : "CIMHSVColor",
+                "values" : [
+                  194,
+                  55,
+                  100,
+                  100
+                ]
+              },
+              "interpolationSpace" : "HSV",
+              "polarDirection" : "Auto"
+            },
+            {
+              "type" : "CIMLinearContinuousColorRamp",
+              "colorSpace" : {
+                "type" : "CIMICCColorSpace",
+                "url" : "CIELAB"
+              },
+              "fromColor" : {
+                "type" : "CIMLABColor",
+                "values" : [
+                  85.316453870253824,
+                  -23.014115356815967,
+                  -22.199819553601952,
+                  100
+                ]
+              },
+              "toColor" : {
+                "type" : "CIMLABColor",
+                "values" : [
+                  24.288951105664253,
+                  18.840476578673936,
+                  -48.566539009355083,
+                  100
+                ]
+              }
+            }
+          ],
+          "weights" : [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "exclusionColor" : {
+          "type" : "CIMRGBColor",
+          "values" : [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "exclusionRanges" : [
+          20.010000000000002,
+          2000
+        ],
+        "field" : "<VALUE>",
+        "minimumBreak" : -4.6196365356445312,
+        "showInAscendingOrder" : true,
+        "numberFormat" : {
+          "type" : "CIMNumericFormat",
+          "alignmentOption" : "esriAlignLeft",
+          "alignmentWidth" : 12,
+          "roundingOption" : "esriRoundNumberOfSignificantDigits",
+          "roundingValue" : 10,
+          "useSeparator" : true
+        },
+        "heading" : "ft"
+      }
+    }
+  ],
+  "rGBColorProfile" : "sRGB IEC61966-2-1 noBPC",
+  "cMYKColorProfile" : "U.S. Web Coated (SWOP) v2",
+  "elevationSurfaceLayerDefinitions" : [
+    {
+      "type" : "CIMElevationSurfaceLayer",
+      "name" : "Ground",
+      "uRI" : "CIMPATH=map/ground.json",
+      "sourceModifiedTime" : {
+        "type" : "TimeInstant"
+      },
+      "useSourceMetadata" : true,
+      "description" : "Ground",
+      "expanded" : true,
+      "layerType" : "Operational",
+      "showLegends" : false,
+      "visibility" : true,
+      "displayCacheType" : "Permanent",
+      "maxDisplayCacheAge" : 5,
+      "showPopups" : true,
+      "serviceLayerID" : -1,
+      "refreshRate" : -1,
+      "refreshRateUnit" : "esriTimeUnitsSeconds",
+      "blendingMode" : "Alpha",
+      "allowDrapingOnIntegratedMesh" : true,
+      "elevationSourceLayers" : [
+        "CIMPATH=lidar_processing_wip/2022_be_dtm_mos_tif.json"
+      ],
+      "elevationMode" : "BaseGlobeSurface",
+      "verticalExaggeration" : 1,
+      "color" : {
+        "type" : "CIMRGBColor",
+        "values" : [
+          255,
+          255,
+          255,
+          100
+        ]
+      },
+      "surfaceTINShadingMode" : "Smooth"
+    },
+    {
+      "type" : "CIMRasterLayer",
+      "name" : "2022_be_dtm_mos.tif",
+      "uRI" : "CIMPATH=lidar_processing_wip/2022_be_dtm_mos_tif.json",
+      "sourceModifiedTime" : {
+        "type" : "TimeInstant"
+      },
+      "useSourceMetadata" : true,
+      "description" : "2022_be_dtm_mos.tif",
+      "layerElevation" : {
+        "type" : "CIMLayerElevationSurface",
+        "elevationSurfaceLayerURI" : "CIMPATH=map/ground.json"
+      },
+      "expanded" : true,
+      "layerType" : "Operational",
+      "showLegends" : true,
+      "visibility" : true,
+      "displayCacheType" : "Permanent",
+      "maxDisplayCacheAge" : 5,
+      "showPopups" : true,
+      "serviceLayerID" : -1,
+      "refreshRate" : -1,
+      "refreshRateUnit" : "esriTimeUnitsSeconds",
+      "blendingMode" : "Alpha",
+      "allowDrapingOnIntegratedMesh" : true,
+      "dataConnection" : {
+        "type" : "CIMStandardDataConnection",
+        "workspaceConnectionString" : "DATABASE=..\\..\\GIS\\data\\elevation\\lidar\\2023_delivery",
+        "workspaceFactory" : "Raster",
+        "dataset" : "2022_be_dtm_mos.tif",
+        "datasetType" : "esriDTAny"
+      },
+      "colorizer" : {
+        "type" : "CIMRasterStretchColorizer",
+        "resamplingType" : "NearestNeighbor",
+        "noDataColor" : {
+          "type" : "CIMRGBColor",
+          "values" : [
+            255,
+            255,
+            255,
+            0
+          ]
+        },
+        "backgroundColor" : {
+          "type" : "CIMRGBColor",
+          "values" : [
+            255,
+            255,
+            255,
+            0
+          ]
+        },
+        "colorRamp" : {
+          "type" : "CIMPolarContinuousColorRamp",
+          "colorSpace" : {
+            "type" : "CIMICCColorSpace",
+            "url" : "Default RGB"
+          },
+          "fromColor" : {
+            "type" : "CIMHSVColor",
+            "values" : [
+              -1,
+              0,
+              0,
+              100
+            ]
+          },
+          "toColor" : {
+            "type" : "CIMHSVColor",
+            "values" : [
+              -1,
+              0,
+              100,
+              100
+            ]
+          },
+          "interpolationSpace" : "HSV",
+          "polarDirection" : "Auto"
+        },
+        "colorScheme" : "Black to White",
+        "customStretchMax" : 1,
+        "gammaValue" : 1,
+        "maxPercent" : 0.5,
+        "minPercent" : 0.5,
+        "standardDeviationParam" : 2,
+        "statsType" : "Dataset",
+        "stretchClasses" : [
+          {
+            "type" : "CIMRasterStretchClass",
+            "label" : "866.571",
+            "value" : 866.57135009766
+          },
+          {
+            "type" : "CIMRasterStretchClass",
+            "value" : 1966.7397766113299
+          },
+          {
+            "type" : "CIMRasterStretchClass",
+            "label" : "3066.91",
+            "value" : 3066.908203125
+          }
+        ],
+        "stretchStats" : {
+          "type" : "StatsHistogram",
+          "min" : 866.57135009766,
+          "max" : 3066.908203125,
+          "mean" : 1651.4897343891,
+          "stddev" : 333.01087801534999,
+          "limitMin" : 866.57135009765625,
+          "limitMax" : 3066.908203125,
+          "histogram" : [
+            9.1813018280447641e-05,
+            1.5927645595035346e-05,
+            3.0499279024823778e-05,
+            2.3598276573040173e-05,
+            4.0907588617529799e-05,
+            9.8329206469120636e-05,
+            0.00013247872364687935,
+            0.00019944373522361332,
+            0.00022714669726983333,
+            0.0003900330774979387,
+            0.00051603226193358412,
+            0.00067009723329209672,
+            0.00068005476046230178,
+            0.00063876235758166141,
+            0.00072486546517709638,
+            0.0009347798132550622,
+            0.00091255587333598849,
+            0.00089385756504655671,
+            0.0010435796325785353,
+            0.0011344581019342857,
+            0.0015221126607964264,
+            0.0027238069767404954,
+            0.0036544711098291461,
+            0.0030256736092131777,
+            0.0034111218996334841,
+            0.0034201558725722239,
+            0.0032959598178265823,
+            0.003500351165004475,
+            0.0032107765995648689,
+            0.0023999179737246548,
+            0.0023878311409652377,
+            0.0026218678459936232,
+            0.0031930384944843415,
+            0.0036662757454622823,
+            0.0037054351778559665,
+            0.0027881699109190529,
+            0.0027738804746155459,
+            0.0037175036861266642,
+            0.0030129234299621126,
+            0.0039316143421214075,
+            0.0043511461815600823,
+            0.0040322304447827284,
+            0.0046906952926356526,
+            0.004336988681575356,
+            0.0047507043282944443,
+            0.0049698322293006015,
+            0.0046886282903080877,
+            0.0055003115181406813,
+            0.0056057909401081712,
+            0.005470618516619518,
+            0.0053935603766560539,
+            0.0069679051600986938,
+            0.0097700566559107659,
+            0.012617913091487147,
+            0.012664449963039323,
+            0.014387934095272659,
+            0.019164673857139845,
+            0.020107637387057061,
+            0.018155170443784192,
+            0.025566194725201368,
+            0.015191858734581395,
+            0.011474318399477292,
+            0.0093059413354174194,
+            0.0092185151997364323,
+            0.0086976122887011918,
+            0.0070911886553061019,
+            0.005897091672385159,
+            0.0059654163610248839,
+            0.005352117712967913,
+            0.0058815818251329302,
+            0.0065253064542598457,
+            0.0056411865225188601,
+            0.005669893666546911,
+            0.0059104648842526891,
+            0.0061282147837071355,
+            0.0071938497709085249,
+            0.0076963329058828715,
+            0.007159014917852655,
+            0.0074623988179913156,
+            0.0078203970243097328,
+            0.0076116774328962812,
+            0.0072872277005256222,
+            0.0084390244336863488,
+            0.0078402534402862399,
+            0.0078764113214276621,
+            0.0070966969966151996,
+            0.0073523602632304006,
+            0.0081210285862427165,
+            0.0083145058679392429,
+            0.0099768118621334813,
+            0.0095828316897653507,
+            0.0087648814867906689,
+            0.0080384217910949712,
+            0.0071285156388278311,
+            0.006980446440178356,
+            0.0086443649893799147,
+            0.0084267470262442482,
+            0.0081403865761260526,
+            0.0085529844290332478,
+            0.0092300596276297508,
+            0.0092959581539630073,
+            0.010049369507667423,
+            0.0090282410386680837,
+            0.0092687242988280065,
+            0.010474266757403183,
+            0.010457521839611255,
+            0.013625496098424993,
+            0.014508036459238352,
+            0.015477933322675566,
+            0.015907499652137069,
+            0.01293136446572833,
+            0.012896540607365692,
+            0.010355787943138042,
+            0.010531003039376662,
+            0.011639209478771317,
+            0.011048090791860492,
+            0.0098228678324005173,
+            0.010065476733251909,
+            0.010670925170341423,
+            0.0088519667869814724,
+            0.010409130529800659,
+            0.011048024823701102,
+            0.010042358558283322,
+            0.0090350504186762683,
+            0.0079683122972539627,
+            0.006945179129188705,
+            0.0057526690469908758,
+            0.0055682843765969903,
+            0.0055771167801598152,
+            0.0047196846337899858,
+            0.0035361498861669932,
+            0.0031778364986426006,
+            0.0030044135374007524,
+            0.0029766995806613005,
+            0.0029523096861755757,
+            0.0030503200465409764,
+            0.0031456623613488098,
+            0.002876893420401384,
+            0.0027649967624843066,
+            0.0026246421735857633,
+            0.0025304176525898225,
+            0.002368066347432328,
+            0.0023228525039657032,
+            0.0021937528160387095,
+            0.002059273058223655,
+            0.001998300154458215,
+            0.0019410397921073561,
+            0.0018609068029367514,
+            0.0018618340220659607,
+            0.0018250347838193548,
+            0.0017246165856362051,
+            0.0017024073053081071,
+            0.001671427924678831,
+            0.0016792634760553118,
+            0.0015445345051936714,
+            0.0014512005543495009,
+            0.0014168421380003392,
+            0.0014066573871700117,
+            0.0012663541068398832,
+            0.0011890760730117851,
+            0.001042121003276459,
+            0.0010293928134118575,
+            0.0010014846170919784,
+            0.00099409251834251086,
+            0.00106043449730278,
+            0.00094044208026940396,
+            0.00083443857792453457,
+            0.00079856655880713794,
+            0.00079176450859443992,
+            0.00079590950794280275,
+            0.00082102505218182187,
+            0.00085644628887671765,
+            0.00086425618596899106,
+            0.00089677848854845341,
+            0.00092813901854309623,
+            0.00098621665309084707,
+            0.001055765417577038,
+            0.0010854474244049697,
+            0.0010933599386340725,
+            0.0011664196751589298,
+            0.0013573938316963658,
+            0.0013275725587541655,
+            0.0013764109860895178,
+            0.0014578230245727473,
+            0.001508567198734933,
+            0.0013680147053582187,
+            0.0011570412018322626,
+            0.0011120472522302726,
+            0.0011091556479103271,
+            0.0010055893025651583,
+            0.00085763371574574458,
+            0.00075576055315826243,
+            0.00070521794837199179,
+            0.00067796943364601672,
+            0.0006463157118318611,
+            0.0006152080597815481,
+            0.00066759777303074979,
+            0.00060598351216012522,
+            0.00067392338653673935,
+            0.00064784763908881573,
+            0.00053529129957783424,
+            0.00051015743085009552,
+            0.00048580052044406582,
+            0.00048540837638546739,
+            0.00045686981765363576,
+            0.00048769160767992369,
+            0.00045421643168704453,
+            0.0004942077958685967,
+            0.00052496361773549419,
+            0.00067511814320125429,
+            0.00069585779953404414,
+            0.00060161128915163986,
+            0.00048368587444582941,
+            0.00041214340558695119,
+            0.00039177023902855232,
+            0.00033761770996452967,
+            0.00036911384117569715,
+            0.00028594631667313452,
+            0.00023349430016228644,
+            0.00019890133035751456,
+            0.00017609833659490299,
+            0.00019675003538183904,
+            0.00019382544698219841,
+            0.00018738988654389143,
+            0.00018527524054565505,
+            0.00018978306477066505,
+            0.00021092585985528514,
+            0.00017918051559753177,
+            0.00015411994482467128,
+            0.00014279174589824369,
+            0.00012564002445674221,
+            0.00011885629873276375,
+            0.00012334946336679811,
+            0.00012170025938203835,
+            9.2641285170571438e-05,
+            8.1243453187009561e-05,
+            6.1680229030014916e-05,
+            5.7022143997504584e-05,
+            5.1308568414748007e-05,
+            4.4891332465160594e-05,
+            3.7682478602888497e-05,
+            2.9711326009883007e-05,
+            1.9999346988519992e-05,
+            1.6547013313756231e-05,
+            1.429310120125123e-05,
+            1.1368512801610593e-05,
+            7.0146142818448342e-06,
+            4.7936862490350281e-06,
+            4.3245793378144747e-06,
+            4.526148713729556e-06,
+            5.3397560128777034e-06,
+            4.9182927723279877e-06,
+            4.4638454520830766e-06,
+            4.1120152686676615e-06,
+            2.2245929305537171e-06,
+            3.6648977439105719e-09
+          ],
+          "nsamples" : 272858909,
+          "resolution" : 8.6287719726562493
+        },
+        "stretchType" : "PercentMinimumMaximum"
+      }
+    }
+  ]
+}

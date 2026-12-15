@@ -86,7 +86,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .detail-foot{display:flex;gap:8px;padding:10px 16px 12px;border-top:1px solid var(--line)}
 .btn{flex:1;text-align:center;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 8px;font-weight:600;font-size:.84rem}
 .btn.main{background:var(--brand);color:#fff;border-color:var(--brand)}
-.fbox{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}.frow{display:flex;gap:8px;align-items:flex-start;font-size:.82rem;line-height:1.35}.fdot{width:10px;height:10px;border-radius:50%;margin-top:4px;flex:none}.fbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.nfrow{display:flex;gap:8px;align-items:center;font-size:.82rem;line-height:1.35}.nfrow>span{flex:1;min-width:0}.nfsync{padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--line)}.nfdot{width:10px;height:10px;border-radius:50%;flex:none}.fbox{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}.frow{display:flex;gap:8px;align-items:flex-start;font-size:.82rem;line-height:1.35}.fdot{width:10px;height:10px;border-radius:50%;margin-top:4px;flex:none}.fbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .mrow{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center}.mrow.used{background:var(--tint);margin:0 -8px;padding-left:8px;padding-right:8px;border-radius:8px}
 .mcs{display:flex;gap:3px}.mc{font-style:normal;font-size:.66rem;font-weight:700;border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:1px 5px;background:#fff}.mc.me{background:var(--brand);color:#fff;border-color:var(--brand)}.mc.note{font-weight:600;background:var(--soft);color:var(--faint)}
 .ntrow{display:flex;gap:8px;margin:8px 0 12px}.ntrow input{width:90px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--soft)}.ntitem{border-left:3px solid var(--tint);padding:4px 0 4px 10px;margin:10px 0}.ntm{font-size:.74rem;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;align-items:center}.ntdel{margin-left:auto;background:none;border:0;color:var(--faint);font-size:.72rem}.ntx{white-space:pre-wrap;margin-top:2px}
@@ -145,7 +145,7 @@ body.review .opts{right:404px;top:12px}
 .revguide{font-size:.76rem;color:var(--ink);margin:6px 0 0}.revguide summary{cursor:pointer;color:var(--brand-ink);font-weight:600}.revguide p{margin:4px 0}
 body.review .mr.on{background:none}body.review .mr.on .k::after{content:""}
 .fzb{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 8px}.fzb span{background:#eaf5ec;color:#1e5e2e;border:1px solid #cde6d3;border-radius:999px;padding:2px 9px;font-size:.76rem;font-weight:600}
-.mr.m4{grid-template-columns:1fr auto 44px 20px;align-items:center;gap:8px}.mr.m4 .k{min-width:0}
+.mr.m4{grid-template-columns:1fr auto 44px 20px;align-items:center;gap:8px}.mr.m4 .k{min-width:0}.stbtns{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}.stb{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:.8rem;cursor:pointer}.stb.on{background:var(--brand);border-color:var(--brand);color:#fff}.stb.clr{border-style:dashed;color:var(--muted)}.stbox.nx input[type=text]{width:100%;box-sizing:border-box}.msec{margin-top:10px}.msec>summary{cursor:pointer;list-style:none;background:#eef3f8;border-radius:8px;padding:7px 10px;display:flex;align-items:center;gap:6px}.msec>summary::-webkit-details-marker{display:none}.msec>summary::before{content:"\25B8";color:#44535b;font-size:.8rem}.msec[open]>summary::before{content:"\25BE"}.msup2{font-weight:700;color:var(--brand);font-size:.86rem}.msup2>span{font-weight:400;color:var(--muted);font-size:.78rem}.nbkey{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 0 2px;font-size:.76rem;color:var(--muted)}.nbk{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.nbhead{display:flex;flex-wrap:wrap;gap:6px}.nbpill{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:.8rem;cursor:pointer;font:inherit;font-size:.8rem;color:inherit}.nbpill.on{background:var(--brand);border-color:var(--brand);color:#fff}.nbmore summary{cursor:pointer;color:var(--brand);font-size:.84rem;padding:6px 0}.mr.m4.mtxt{grid-template-columns:1fr 20px;row-gap:1px}.mr.m4.mtxt .k{grid-column:1;color:var(--muted);font-size:.78rem}.mr.m4.mtxt .v{grid-column:1;grid-row:2;text-align:left;max-width:none;white-space:normal}.mr.m4.mtxt>span:nth-child(3){display:none}.mr.m4.mtxt .ibtn,.mr.m4.mtxt>span:last-child{grid-column:2;grid-row:1/3;align-self:center}.tile.ttxt .tv{font-size:.92rem;line-height:1.2}.robx{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}.robx summary{cursor:pointer;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:.86rem}.robx .robr{font-weight:400;font-size:.78rem;margin-left:auto}.robg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 6px}.robg div{background:var(--soft);border-radius:8px;padding:6px 8px}.robg b{display:block;font-size:1rem}.robg span{font-size:.72rem;color:var(--muted)}.mr.m4{grid-template-columns:minmax(110px,1fr) auto 44px 20px}.mr.m4 .v{white-space:normal;text-align:right;max-width:170px;overflow-wrap:break-word}
 .pm{display:block;height:6px;border-radius:3px;background:#e3e9ee;overflow:hidden}.pm i{display:block;height:100%;background:#7d93ad;border-radius:3px}
 .mr.on .pm i{background:var(--brand)}
 .icard{position:fixed;z-index:1600;width:360px;max-height:70vh;display:none;flex-direction:column;background:#fff;border:1.5px solid #1f3f8f;border-radius:14px;box-shadow:0 10px 30px rgba(16,32,43,.25);font-size:.84rem}
@@ -339,10 +339,10 @@ table.tt3{border-collapse:separate;border-spacing:0;font-size:.83rem;width:max-c
 .tt3 .tgl{display:inline-block;font-weight:800;font-size:12px;border-radius:6px;padding:2px 8px;margin-right:10px}.tgl.t1{background:#1e7d3a;color:#fff}.tgl.t2{background:#8fd19e;color:#123}.tgl.t3{background:#ffe08a;color:#123}.tgl.t4{background:#c9d3d9;color:#123}.tgl.t0{background:#eef1f3;color:#445}
 .pm.good i{background:#1f4fa8}.mpts{font-size:11px;font-weight:600;color:#6b7a84;margin-left:4px}
 .mctx{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.mctx>summary{cursor:pointer;font-weight:700;font-size:.86rem;color:var(--brand-ink);list-style:revert}
-.hgt{display:flex;flex-direction:column;gap:4px;margin:4px 6px 2px}.hb{display:grid;grid-template-columns:82px 1fr 56px;gap:8px;align-items:center;font-size:.82rem}
+.hgt{display:flex;flex-direction:column;gap:4px;margin:4px 6px 2px}.hb{display:grid;grid-template-columns:104px 1fr 56px;gap:8px;align-items:center;font-size:.82rem}.hb .hl{white-space:nowrap}.hb .hv{text-align:right;font-variant-numeric:tabular-nums}
 .hl{color:#55656f}.ht{height:12px;background:#eef1f3;border-radius:4px;overflow:hidden}.ht i{display:block;height:100%;border-radius:4px}.hv{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 .hgt i.act,.hgk i.act{background:#1593c6}.hgt i.conn,.hgk i.conn{background:#8fdcf5}.hgt i.disc,.hgk i.disc{background:#1f4fa8}.hgt i.terr,.hgk i.terr{background:#c9b28a}
-.hgk{font-size:11.5px;margin:4px 6px 0}.hgk i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 8px;vertical-align:-1px}
+.hgk{font-size:11.5px;margin:6px 6px 0;display:flex;flex-wrap:wrap;gap:4px 12px}.hgk span{white-space:nowrap}.hgk i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 0;vertical-align:-1px}
 .msup{margin:16px 0 0;padding:6px 8px;border-radius:6px;background:#eef3f8;color:var(--brand-ink);font-weight:800;font-size:.8rem;letter-spacing:.02em}.msup span{font-weight:500;color:#6b7a84;margin-left:4px}
 .msup:first-of-type{margin-top:6px}
 .rtg{display:inline-grid;grid-template-columns:30px 48px;gap:6px;align-items:center;justify-items:center}
@@ -368,6 +368,7 @@ table.tt3{border-collapse:separate;border-spacing:0;font-size:.83rem;width:max-c
   <button class="mi" id="btnHelp" role="menuitem">Help</button>
   <button class="mi" id="btnShare" role="menuitem">Share link</button>
   <button class="mi" id="btnCsv" role="menuitem">Download Excel (this view)</button>
+  <button class="mi" id="btnCall" role="menuitem">Print call list (this view)</button>
   <button class="mi" id="btnReview" role="menuitem">Blind review</button>
   <button class="mi" id="btnReport" role="menuitem" style="display:none">Download full Excel report</button>
 </div>
@@ -479,6 +480,8 @@ const WHO = { get v() { return localStorage.getItem("w13_who") || ""; }, set v(x
 const fmtT = t => t ? new Date(t).toLocaleString([], { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }) : "Earlier note";
 const STATUS = ["Not contacted", "Contacted", "Responded", "Interested", "Declined", "Do not contact"];
 const stOf = id => (status[id] && status[id].s) || "";
+function todayLocal() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function nextDue(id) { const n = status[id]; if (!n || !n.n || !n.nd) return false; return new Date(n.nd + "T00:00:00") <= new Date(Date.now() + 7 * 864e5); }
 /* ---- Save to file (File System Access API, Chrome and Edge) ---- */
 let stamps = store("w13_stamps") || {};
 let fh = null, fstate = supportsFS() ? "off" : "unsupported", fname = "", fmsg = "", saveT = null;
@@ -534,18 +537,20 @@ async function fsWrite() {
 }
 function scheduleSave(noSync) { if (!noSync) scheduleSync(); if (!fh || fstate === "unsupported") return; clearTimeout(saveT); saveT = setTimeout(fsWrite, 800); }
 /* ---- Shared notes: an Apps Script web app on a Google Sheet. The link and its token come only from the encrypted data. ---- */
-const SY = { url: "", st: "off", msg: "", at: 0, t: null, busy: false, again: false };
+const SY = { url: "", st: "off", msg: "", at: 0, t: null, busy: false, again: false, paused: localStorage.getItem("w13_sync_off") === "1" };
 function syncInit() { SY.url = (data && data.metadata && data.metadata.notes_link) || ""; SY.st = SY.url ? "wait" : "off"; if (SY.url) syncNow(); }
 function scheduleSync() { if (!SY.url) return; clearTimeout(SY.t); SY.t = setTimeout(syncNow, 1500); }
 async function syncNow() {
-  if (!SY.url) return;
+  if (!SY.url || SY.paused) return;
   if (SY.busy) { SY.again = true; return; }
   SY.busy = true;
   try {
     const u = new URL(SY.url), tok = u.searchParams.get("t"); u.search = "";
     const ids = new Set(Object.keys(notes).concat(Object.keys(status), Object.keys(stamps).filter(k => k.indexOf("s:") === 0).map(k => k.slice(2)))), own = {};
     ids.forEach(id => { const f = feat[id]; if (f && P(f).Owner) own[id] = P(f).Owner; });
-    const r = await fetch(u.toString(), { method: "POST", body: JSON.stringify({ t: tok, notes, status, stamps, owners: own }) });
+    // private notes stay in this browser (and its backup file); everything else is shared
+    const pub = {}; Object.keys(notes).forEach(id => { const l = (notes[id] || []).filter(e => !e.p); if (l.length) pub[id] = l; });
+    const r = await fetch(u.toString(), { method: "POST", body: JSON.stringify({ t: tok, notes: pub, status, stamps, owners: own }) });
     const j = await r.json();
     if (j.error) throw new Error(j.error === "denied" ? "the shared notes link was refused (old token?)" : j.error);
     const ch = mergeIn({ notes: j.notes || {}, status: j.status || {}, stamps: j.stamps || {} });
@@ -559,11 +564,12 @@ window.addEventListener("focus", () => { if (SY.url && !SY.busy) syncNow(); });
 setInterval(() => { if (SY.url && !document.hidden) syncNow(); }, 60000);
 function syncUI() {
   if (!SY.url) return "";
+  if (SY.paused) return '<div class="nfrow nfsync"><i class="nfdot" style="background:#8a98a4"></i><span>Team sync is paused in this browser. Your notes and status stay here until you resume.</span><button class="nbtn main" id="syPause" type="button">Resume</button></div>';
   const dot = SY.st === "ok" ? "#2e9e55" : SY.st === "err" ? "#d7263d" : "#e0a526";
   const t = SY.st === "ok" ? "Shared with the team · synced " + new Date(SY.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
     : SY.st === "err" ? "Shared notes could not sync: " + esc(SY.msg) + ". Notes stay here and go out on the next try."
     : "Connecting to the shared notes…";
-  return '<div class="frow" style="margin-bottom:6px"><i class="fdot" style="background:' + dot + '"></i><span>' + t + '</span><button class="nbtn" id="syNow" type="button" style="margin-left:auto">Sync</button></div>';
+  return '<div class="nfrow nfsync"><i class="nfdot" style="background:' + dot + '"></i><span>' + t + '</span><button class="nbtn" id="syNow" type="button">Sync</button><button class="nbtn" id="syPause" type="button">Pause</button></div>';
 }
 async function fsChoose() {
   try {
@@ -588,15 +594,16 @@ function fileUI() {
   else if (fstate === "ok") { dot = "#2e9e55"; t = "Saving automatically to <b>" + esc(fname) + "</b>" + (fmsg ? " · " + esc(fmsg) : ""); btns = '<button class="nbtn" id="fsStop" type="button">Stop</button>'; }
   else if (fstate === "need") { dot = "#e0a526"; t = "Reconnect to keep saving to <b>" + esc(fname) + "</b>"; btns = '<button class="nbtn main" id="fsRe" type="button">Reconnect file</button><button class="nbtn" id="fsStop" type="button">Stop</button>'; }
   else if (fstate === "err") { dot = "#d7263d"; t = esc(fmsg); btns = '<button class="nbtn main" id="fsChoose" type="button">Choose file</button>'; }
-  else { t = "Not saving to a file. Notes stay in this browser only."; btns = '<button class="nbtn main" id="fsChoose" type="button">Save to a file automatically</button>'; }
-  return '<div class="fbox" id="fileBox">' + syncUI() + '<div class="frow"><i class="fdot" style="background:' + dot + '"></i><span>' + t + '</span></div><div class="fbtns">' + btns +
+  else { t = SY.url ? "No backup file on this computer (optional)." : "Not saving to a file. Notes stay in this browser only."; btns = '<button class="nbtn' + (SY.url ? '' : ' main') + '" id="fsChoose" type="button">' + (SY.url ? 'Also keep a backup file' : 'Save to a file automatically') + '</button>'; }
+  return '<div class="fbox" id="fileBox">' + syncUI() + '<div class="nfrow"><i class="nfdot" style="background:' + dot + '"></i><span>' + t + '</span></div><div class="fbtns">' + btns +
     '<button class="nbtn" id="fsExp" type="button">Export</button><label class="nbtn" style="cursor:pointer">Import<input type="file" id="fsImp" accept=".json,application/json" hidden></label></div>' +
-    '<details class="fhelp"><summary>How this works</summary><p class="mut">' + (SY.url ? "Notes and status go to SPSSEG's shared outreach sheet as soon as you add them, and everyone's notes come back here every minute. The link to the sheet is inside the encrypted data, so only people with the passphrase can reach it. " : "") + 'Saving to a file keeps a copy on this computer or a shared drive. Pick a file on a shared drive and everyone who connects to it sees the same notes; notes from different people are combined. Needs Chrome or Edge.</p></details></div>';
+    '<details class="fhelp"><summary>How this works</summary><p class="mut">' + (SY.url ? "<b>Team sync</b> sends notes and status to SPSSEG's outreach sheet within a few seconds and brings everyone else's back every minute; no page refresh needed. Only people with the passphrase can reach the sheet. Pause stops it for this browser. Tick Private on a note to keep it out of the sheet. " : "") + "<b>Backup file</b> (optional, Chrome or Edge) keeps a copy of everything, private notes included, on this computer or a shared drive.</p></details></div>";
 }
 function wireFileUI() {
   const g = id => document.getElementById(id);
   if (g("fsChoose")) g("fsChoose").onclick = fsChoose;
   if (g("syNow")) g("syNow").onclick = syncNow;
+  if (g("syPause")) g("syPause").onclick = () => { SY.paused = !SY.paused; try { localStorage.setItem("w13_sync_off", SY.paused ? "1" : "0"); } catch (e) {} if (!SY.paused) syncNow(); refreshFileUI(); };
   if (g("fsRe")) g("fsRe").onclick = fsReconnect;
   if (g("fsStop")) g("fsStop").onclick = fsStop;
   if (g("fsExp")) g("fsExp").onclick = () => { const b = new Blob([JSON.stringify(payload(), null, 1)], { type: "application/json" }), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "wria13_outreach_notes.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
@@ -657,7 +664,7 @@ const DEFAULT_ON = {};
 function legendHtml(o, i) {
   if (!o.legend || !o.on) return "";
   const lg = o.legend, rows = (lg.classes || []).map(c => '<div class="lc"><i style="background:rgba(' + c.color[0] + "," + c.color[1] + "," + c.color[2] + "," + ((c.color[3] == null ? 100 : c.color[3]) / 100) + ')"></i>' + esc(c.label) + "</div>").join("");
-  return '<div class="lgd">' + (rows || '<div class="ln2">' + esc(lg.note || "No legend") + "</div>") + '<div class="lo">Opacity<input type="range" min="10" max="100" value="' + Math.round((o.op != null ? o.op : 0.75) * 100) + '" data-op="' + i + '" aria-label="' + esc(o.label) + ' opacity"></div>' + (o.minZoom ? '<div class="ln2">Shows at zoom ' + o.minZoom + " and closer. Hover or tap the map to read a value.</div>" : "") + "</div>";
+  return '<div class="lgd">' + (rows || '<div class="ln2">' + esc(lg.note || "No legend") + "</div>") + '<div class="lo">Opacity<input type="range" min="10" max="100" value="' + Math.round((o.op != null ? o.op : 0.75) * 100) + '" data-op="' + i + '" aria-label="' + esc(o.label) + ' opacity"></div>' + (o.minZoom ? '<div class="ln2">Shows at zoom ' + o.minZoom + " and closer." + (RASTER_READ.includes(o) ? " Hover or tap the map to read a value." : "") + "</div>" : "") + "</div>";
 }
 function renderOpts() {
   const bySec = {};
@@ -690,7 +697,7 @@ function showSelOutline() {
 let ownerSel = null;
 let data = null, layer = null, code = "A2", sel = null, tab = "ov", view = [];
 const byId = {}, feat = {};
-const st = { fish: false, nriv: false, ntrib: false, pn: false, stat: [], group: false, q: "", minMs: 0, minAc: 0, hi: [], river: false, fw: false, clu: false, multi: false, tier: [], hideNR: false, sl: false, nt: false, sort: "rank" };
+const st = { fish: false, nriv: false, ntrib: false, pn: false, stat: [], lu: [], pt: [], group: false, q: "", minMs: 0, minAc: 0, hi: [], river: false, fw: false, clu: false, multi: false, tier: [], hideNR: false, sl: false, nt: false, sort: "rank" };
 
 function P(f) { return f.properties; }
 function pct(p) { return p["Pctl_" + code]; }
@@ -722,9 +729,11 @@ function styleFor(f) {
   if (REV.on) return revStyle(f);
   const p = P(f), s = p.ParcelID === sel, o = !s && ownerSel && okey(p) === ownerSel;
   const e = effPct(p), sc = e !== null && e !== undefined;
-  const dim = st.group && ownerSel && !s && !o, thin = map.getZoom() >= 18;
+  const nbMode = tab === "nb" && sel;   // neighbors view: score colors fade to grey so the neighbor outlines read clearly
+  const dim = (st.group && ownerSel && !s && !o) || nbMode, thin = map.getZoom() >= 18;
   let lowb = sc && band(e) === 3, fc = sc ? BANDS[band(e)][1] : "#cfd6d9";
   if (colorBy === "tier") { const t = tierOf(p); lowb = !t || t === "Tier 4" || !TCOL[t]; fc = TCOL[t] || "#cfd6d9"; }
+  if (nbMode) { fc = "#9aa5ad"; lowb = false; }
   const w = s ? 4 : o ? 3 : lowb || !sc ? 0.8 : 1.4;
   return { color: (s || o) ? "#00e5ff" : lowb || !sc ? "#c9d3d8" : "#ffffff", weight: thin ? (s ? 2.5 : o ? 2 : 0.6) : w,
            fillColor: fc, fillOpacity: (!sc ? 0 : lowb ? fillOp * 0.25 : fillOp) * (dim ? 0.3 : 1), opacity: dim ? 0.5 : 1 };
@@ -793,7 +802,7 @@ const MINFO = {
   m_w6: { n: "Valley width below 6 ft", u: " ft", d: 0, t: "Width of ground less than 6 ft above the river, averaged over the river stations the parcel touches. Context only." },
   m_cmzw: { n: "CMZ width", u: " ft", d: 0, t: "Width of the channel migration zone, averaged over the river stations the parcel touches. Context only." },
   m_w9: { n: "Valley width below 9 ft", u: " ft", d: 0, hi: true, t: "Width of valley floor lower than 9 ft above the river, averaged over the river stations the parcel touches. A wide low valley has more floodplain to reconnect." },
-  m_ac_disc: { n: "Disconnected acres", u: " ac", d: 1, hi: true, t: "Acres of the parcel's CMZ that the river does not reach in a 2 year flood and could be reconnected: ground from 9 ft (Q2) up to the 15 ft terrace ceiling, plus low ground under 9 ft that is cut off from the river by a road, berm or levee (patches of low ground the river centerline does not run through, 0.1 ac or larger)." },
+  m_ac_disc: { n: "Disconnected acres", u: " ac", d: 1, hi: true, t: "Acres of the parcel's CMZ that the river does not reach in a 2 year flood and could be reconnected: ground from 9 ft (Q2) up to the 15 ft terrace ceiling, plus low ground under 9 ft that is cut off from the river by a road, berm or levee (patches of low ground neither the river centerline nor a tributary or fish bearing stream runs through, 0.1 ac or larger)." },
   m_junc_dist: { n: "Distance along the river to a junction", u: " ft", d: 0, hi: false, t: "Distance along the active channel from the parcel's nearest stretch of river to the nearest tributary junction." },
   m_junc_path: { n: "Distance to a tributary junction", u: " ft", d: 0, hi: false, t: "Distance from the parcel to the active channel, plus the distance along the river from there to the nearest tributary junction: the path water and fish would travel. It is measured from the parcel's closest tenth, so one far corner does not count against a parcel and one near corner does not carry a big one. A junction on the parcel, or within 50 ft, scores as 0, as does a parcel with 100 ft or more of tributary inside it. Junctions bring cold water, wood and off channel habitat, so closer scores higher in scheme B." },
   m_temp_mean: { n: "Water temperature", u: " C", d: 1, hi: false, t: "Mean of the 2003 FLIR water temperature surface over the CMZ." },
@@ -805,6 +814,8 @@ const MINFO = {
 };
 const LOWCOMP = [["m_hyd_pct", "hyd", 0.25, "hyd"], ["m_hyd_ff", "hyd", 0.5, "ff"], ["m_wet", "hyd", 0.25, "wet"], ["m_rem_mean", "rem", 1], ["m_rem_ratio", "ratio", 1], ["m_w9", "width", 1]];
 function isPctl() { const Q = data.metadata && data.metadata.params && data.metadata.params[code]; return !!(Q && Q.options && Q.options.method === "percentile"); }
+const MSEC = {};
+document.addEventListener("toggle", e => { const d = e.target; if (d && d.classList && d.classList.contains("msec")) MSEC[d.dataset.sec] = d.open; }, true);
 function distStrip(p) {
   const v = data.features.map(P).filter(q => q["Rank_" + code] && q["Score_" + code] != null).map(q => q["Score_" + code] * 20);
   const me = pts100(p); if (!v.length || me == null) return "";
@@ -812,8 +823,10 @@ function distStrip(p) {
   const mx = Math.max.apply(null, c), mb = Math.min(N - 1, Math.floor(me / 100 * N)), W = 300, H = 46, bw = W / N;
   let s = '<svg viewBox="0 0 ' + W + " " + (H + 14) + '" width="100%" role="img" aria-label="Points of all ranked parcels">';
   c.forEach((n, i) => { const bh = n ? Math.max(2, (H - 2) * n / mx) : 0; s += '<rect x="' + (i * bw + 1) + '" y="' + (H - bh) + '" width="' + (bw - 2) + '" height="' + bh + '" rx="1.5" fill="' + (i === mb ? "#1f4fa8" : "#c9d3d9") + '"><title>' + (i * 5) + " to " + (i * 5 + 5) + " points: " + n + " parcels</title></rect>"; });
+  { const sv = v.slice().sort((a, b) => a - b), med = sv[Math.floor((sv.length - 1) / 2)], ex = med / 100 * W;   // the 50th percentile: the eligible line
+    s += '<line x1="' + ex + '" y1="0" x2="' + ex + '" y2="' + H + '" stroke="#1d2a33" stroke-width="1.2" stroke-dasharray="3 3"/><text x="' + (ex + 3) + '" y="9" font-size="9" fill="#1d2a33">eligible \u2192</text>'; }
   s += '<text x="0" y="' + (H + 12) + '" font-size="9" fill="#6b7a82">0</text><text x="' + W / 2 + '" y="' + (H + 12) + '" font-size="9" fill="#6b7a82" text-anchor="middle">50</text><text x="' + W + '" y="' + (H + 12) + '" font-size="9" fill="#6b7a82" text-anchor="end">100 points</text></svg>';
-  return '<div style="margin-top:10px"><div class="mut" style="margin-bottom:2px">Points of all ' + v.length + " ranked parcels. This parcel is the dark bar.</div>" + s + "</div>";
+  return '<div style="margin-top:10px"><div class="mut" style="margin-bottom:2px">Points of all ' + v.length + " ranked parcels. This parcel is the dark bar; the dashed line is the top half (eligible).</div>" + s + "</div>";
 }
 function shareTxt(s) { return s == null ? "no data, so none" : num(Math.max(0, Math.min(100, s / 5 * 100)), 0) + "%"; }
 function fmtM(f, v) { const i = MINFO[f] || (typeof MX !== "undefined" && MX[f]) || {}; if (v == null || isNaN(v)) return "n/a"; return num(v * (i.mult || 1), i.d == null ? 1 : i.d) + (i.u || ""); }
@@ -894,18 +907,40 @@ function passF(p) {
     if (st.minMs && !(measAc(p) >= st.minMs)) return false;
     if (st.use && p.CurUse !== st.use) return false;
     if (st.sl && saved.indexOf(p.ParcelID) < 0) return false;
+    if (st.lu.length && st.lu.indexOf(luGroup(p.UseCode)) < 0) return false;
+    if (st.nx && !(status[p.ParcelID] && status[p.ParcelID].n)) return false;
+    if (st.due && !nextDue(p.ParcelID)) return false;
+    if (st.pt.length && st.pt.indexOf(p.PropType || "None") < 0) return false;
     if (st.nt && !hasNote(p.ParcelID)) return false;
     if (st.stat.length && st.stat.indexOf(stOf(p.ParcelID) || "none") < 0) return false;
     const q = st.q.trim().toLowerCase();
     if (q && !((p.Owner || "") + " " + p.ParcelID + " " + (useTxt(p) || "") + " " + (p.Address || "")).toLowerCase().includes(q)) return false;
     return true;
 }
-function measAc(p, c) { c = c || code; return c === "A1" ? (p.m_ac_tree_near || 0) + (p.m_ac_tree_far || 0) : c === "A2" ? (p.m_ac_tl_near || 0) + (p.m_ac_tl_far || 0) : (p.m_ac_disc || 0); }
+function measAc(p, c) { c = c || code; return c === "A1" ? (p.m_ac_tree_near || 0) + (p.m_ac_tree_far || 0) : c === "A2" ? (p.m_ac_tl_near || 0) + (p.m_ac_tl_far || 0) :
+  (p.m_ac_b9 != null && p.m_ac_b3 != null ? Math.max(0, p.m_ac_b9 - p.m_ac_b3) + (p.m_ac_disc || 0) - (p.m_ac_iso || 0) : (p.m_ac_disc || 0)); }   // B: floodplain ground below 15 ft, as tool 4 counts it
 const OWNN = {};
-const FW_RULE = { pct: 10, ac: 1 };   // keep the same as tool 4: share of the parcel, or acres, inside the FEMA floodway
+const FW_RULE = { pct: 50, ac: 2 };   // the same as tool 4's Tier 2 floodway rule: share of the parcel's CMZ part, or acres, inside the FEMA floodway
 function inFloodway(p) { const s = p.Floodway_Pct; if (s == null) return false; return s >= FW_RULE.pct || (s / 100) * (p.Ac_CMZ || 0) >= FW_RULE.ac; }
+/* Washington state 2 digit land use codes (USE_CODE) and the county property type (PROP_TYPE). Context and filters only, never scored. */
+const LU_NAME = { 11: "Single family residence", 12: "2 to 4 family residence", 13: "Multifamily residence", 15: "Mobile home park", 18: "Other residential (mostly mobile homes)",
+  21: "Manufacturing", 39: "Manufacturing, other", 41: "Railroad", 45: "Highway or road right of way", 48: "Utilities", 53: "Retail, building materials", 54: "Retail, food",
+  59: "Retail, other", 61: "Finance and real estate", 62: "Personal services", 63: "Business services", 65: "Professional services", 67: "Government services",
+  69: "Services, other", 74: "Recreation", 75: "Resort or camp", 76: "Park", 79: "Cultural or recreation, other", 81: "Agriculture", 83: "Agriculture, current use program",
+  85: "Mining", 88: "Designated forest land", 91: "Undeveloped land", 94: "Open space, current use program", 95: "Timberland, current use program" };
+function luGroup(c) { const n = parseInt(c, 10); if (isNaN(n)) return "Not recorded";
+  if (n < 20) return "Residential"; if (n < 40) return "Industrial and mining"; if (n < 50) return "Transportation and utilities"; if (n < 70) return "Commercial and services";
+  if (n < 80) return "Recreation and parks"; if (n === 85) return "Industrial and mining"; if (n === 88 || n === 95) return "Forest and timber"; if (n < 90) return "Agriculture";
+  if (n === 94) return "Open space"; return "Undeveloped land"; }
+const PT_NAME = { RES: "Residential", LND: "Vacant land", MOB: "Mobile home", DFL: "Designated forest land", FAR: "Farm", "F&A": "Farm and agriculture",
+  FAM: "Farm, current use", AGR: "Agriculture", REC: "Recreation", TRN: "Transportation (rail, road)", TLR: "Timberland, current use", TL: "Timberland",
+  OS: "Open space", OSR: "Open space, current use", XMP: "Tax exempt", RTL: "Retail", IND: "Industrial or mining", MNL: "Mobile home, leased land",
+  OFF: "Office", MUL: "Multifamily", WHS: "Warehouse", OPR: "Utility operating property", PRK: "Mobile home park", BLD: "Building only",
+  RST: "Restaurant", SRV: "Services", APT: "Apartments", MED: "Medical", None: "Not recorded" };
+const LU_ORDER = ["Residential", "Undeveloped land", "Agriculture", "Forest and timber", "Open space", "Recreation and parks", "Commercial and services", "Industrial and mining", "Transportation and utilities", "Not recorded"];
+function luTxt(p) { const c = p.UseCode; if (c == null || c === "") return null; const n = parseInt(c, 10); return c + (LU_NAME[n] ? " · " + LU_NAME[n] : ""); }
 function activeFilters() {
-  const a = [], ml = { A1: "tree", A2: "treeless", B: "disconnected" }[code];
+  const a = [], ml = { A1: "tree", A2: "treeless", B: "floodplain" }[code];
   st.tier.forEach(t => a.push(["tier:" + t, t.replace("Tier ", "T")]));
   st.hi.forEach(c => a.push(["hi:" + c, "Top third in " + c]));
   if (st.minAc) a.push(["minAc", "CMZ \u2265 " + st.minAc + " ac"]);
@@ -920,29 +955,38 @@ function activeFilters() {
   if (st.ntrib) a.push(["ntrib", "Near a tributary"]);
   if (st.fish) a.push(["fish", "Fish bearing tributary"]);
   if (st.hideNR) a.push(["hideNR", "Ranked only"]);
+  st.lu.forEach(x => a.push(["lu:" + x, x]));
+  if (st.nx) a.push(["nx", "Has a next step"]);
+  if (st.due) a.push(["due", "Next step due"]);
+  st.pt.forEach(x => a.push(["pt:" + x, "Type " + x]));
   return a;
 }
 function clearFilter(k) {
   if (k.indexOf("hi:") === 0) st.hi = st.hi.filter(c => c !== k.slice(3));
   else if (k.indexOf("tier:") === 0) st.tier = st.tier.filter(t => t !== k.slice(5));
   else if (k.indexOf("stat:") === 0) st.stat = st.stat.filter(x => x !== k.slice(5));
+  else if (k.indexOf("lu:") === 0) st.lu = st.lu.filter(x => x !== k.slice(3));
+  else if (k.indexOf("pt:") === 0) st.pt = st.pt.filter(x => x !== k.slice(3));
   else if (k === "minAc" || k === "minMs") st[k] = 0;
   else st[k] = false;
   syncFilterUI(); renderList();
 }
-const FCLEAR = () => ({ fish: false, nriv: false, ntrib: false, stat: [], minAc: 0, minMs: 0, hi: [], river: false, fw: false, clu: false, multi: false, pn: false, tier: [], hideNR: false });
+const FCLEAR = () => ({ fish: false, nriv: false, ntrib: false, stat: [], minAc: 0, minMs: 0, hi: [], river: false, fw: false, clu: false, multi: false, pn: false, tier: [], hideNR: false, lu: [], pt: [], nx: false, due: false });
 const TCOL = { "Tier 1": "#1e7d3a", "Tier 2": "#8fd19e", "Tier 3": "#ffe08a", "Tier 4": "#c9d3d9", "Active": "#5b3aa6", "Declined": "#9aa5ad" };
 const FOPEN = { tier: true };
 const FDEF = () => [
   ["tier", "Outreach tier", ["Tier 1", "Tier 2", "Tier 3", "Tier 4"].map(t => ["tier", t, t, p => tierOf(p) === t, TCOL[t]])],
   ["hi", "Top third in", ["A1", "A2", "B"].map(c => ["hi", c, "Scheme " + c, p => p["Pctl_" + c] != null && p["Pctl_" + c] >= 66.7])],
-  ["size", "Size", [5, 10, 25].map(v => ["minAc", v, v + "+ acres in the CMZ", p => p.Ac_CMZ >= v]).concat([1, 5, 10].map(v => ["minMs", v, v + "+ " + ({ A1: "tree", A2: "treeless", B: "disconnected" }[code] || "") + " acres", p => measAc(p) >= v]))],
+  ["size", "Size", [5, 10, 25].map(v => ["minAc", v, v + "+ acres in the CMZ", p => p.Ac_CMZ >= v]).concat([1, 5, 10].map(v => ["minMs", v, v + "+ " + ({ A1: "tree", A2: "treeless", B: "floodplain" }[code] || "") + " acres", p => measAc(p) >= v]))],
   ["site", "Site", [["river", true, "On the river", p => (p.m_front || 0) > 0 || (p.BankLen_ft || 0) > 0], ["nriv", true, "Within 300 ft of the river", p => p.m_chan_dist != null && p.m_chan_dist <= 300],
     ["ntrib", true, "Within 100 ft of a tributary", p => p.m_trib_dist != null && p.m_trib_dist <= 100],
     ["fish", true, "Fish bearing tributary within 100 ft (SWIFD)", p => !!p.m_fish_spp]]],
   ["feas", "Feasibility", [["pn", true, "Next to a partner or willing landowner", p => p.PN === 1], ["clu", true, "In an outreach group", p => (p["GN_" + code] > 1 || p["CL_" + code] === 1 && p["GN_" + code] == null)],
     ["multi", true, "Owner has several parcels", p => OWNN[okey(p)] > 1], ["fw", true, "In the FEMA floodway", p => inFloodway(p)]]],
-  ["stat", "Outreach status", [["stat", "none", "No status", p => !stOf(p.ParcelID)]].concat(STATUS.map(x => ["stat", x, x, p => stOf(p.ParcelID) === x]))],
+  ...(data && data.features.some(f => P(f).UseCode != null) ? [["lu", "Land use", LU_ORDER.filter(g => data.features.some(f => luGroup(P(f).UseCode) === g)).map(g => ["lu", g, g, p => luGroup(p.UseCode) === g])]] : []),
+  ...(data && data.features.some(f => P(f).PropType != null) ? [["pt", "Property type (county code)", (() => { const c = {}; data.features.forEach(f => { const v = P(f).PropType || "None"; c[v] = (c[v] || 0) + 1; }); return Object.keys(c).sort((x, y) => c[y] - c[x]); })().map(v => ["pt", v, v + (PT_NAME[v] ? " · " + PT_NAME[v] : ""), p => (p.PropType || "None") === v])]] : []),
+  ["stat", "Outreach status", [["stat", "none", "No status", p => !stOf(p.ParcelID)]].concat(STATUS.map(x => ["stat", x, x, p => stOf(p.ParcelID) === x]))
+    .concat([["nx", true, "Has a next step", p => !!(status[p.ParcelID] && status[p.ParcelID].n)], ["due", true, "Next step due this week or overdue", p => nextDue(p.ParcelID)]])],
   ["show", "Display", [["hideNR", true, "Ranked parcels only", p => !!rank(p)]]]
 ];
 function fOn(k, v) { const x = st[k]; return Array.isArray(x) ? x.indexOf(v) >= 0 : x === v; }
@@ -1034,7 +1078,7 @@ function SCHEME_FIT(p, hi) {
 }
 function highIn(p) { return ["A1", "A2", "B"].filter(c => (p["Pctl_" + c] != null && p["Pctl_" + c] >= 66.7)); }
 const TIER_TXT = { "Tier 1": "Warm lead: eligible and within 150 ft of a partner or willing landowner on the same side of the river (score floor lowered to the 33rd percentile), or the owner expressed interest. Start here.",
-  "Tier 2": "Efficient ask: eligible and the owner holds 10 ac or more in the CMZ, so one conversation covers a lot of ground.",
+  "Tier 2": "Efficient ask: eligible, and either the owner holds 10 ac or more in the CMZ (one conversation covers a lot of ground) or half the parcel, or 2 ac, is in the FEMA floodway (little else can be built there).",
   "Tier 3": "Eligible (top half of the score with at least 1 ac of the scheme's measure), but no partner nearby and a smaller owner.", "Tier 4": "Not eligible: score below the top half, or under 1 ac of the scheme's measure across the owner's parcels.",
   "Active": "The owner is already a project partner: grow the project rather than make a first call.", "Declined": "The owner declined: off the call list, kept visible so nobody calls by mistake.", "Unscored": "No score in this scheme.", "No REM": "No REM data, left unranked.", "Excluded": "Public, trust or other excluded parcel." };
 const LARGE = {};
@@ -1060,7 +1104,7 @@ function tierWhy(p) {
   // tool 4 writes the reason with the tier; older exports fall back to the guess below
   if (p["TW_" + code]) return esc(tierOf(p) + ": " + p["TW_" + code]) + (p.WS ? ' <span class="mut">Owner status: ' + esc(p.WS) + ".</span>" : "");
   const t = tierOf(p), x = pct(p), ac = p.Ac_CMZ || 0, ms = measAc(p), cut = largeCut(code), hi = x != null && x >= 66.7;
-  const mn = { A1: "tree cover", A2: "treeless ground", B: "disconnected floodplain" }[code], fwA = p.Floodway_Pct == null ? null : p.Floodway_Pct / 100 * ac;
+  const mn = { A1: "tree cover", A2: "treeless ground", B: "floodplain ground" }[code], fwA = p.Floodway_Pct == null ? null : p.Floodway_Pct / 100 * ac;
   const gA = p["GA_" + code], gN = p["GN_" + code];
   const bigSelf = cut != null && ac >= cut, byGroup = !bigSelf && cut != null && gN > 1 && gA >= cut;
   const large = bigSelf || byGroup, msG = Math.max(ms, 0);
@@ -1113,10 +1157,10 @@ function pctOfVal(f, v) {
 }
 function feasList(p) {
   const out = [];
-  if (p.PN === 1) out.push(p.PNm && p.PNm !== "Willing landowner" ? "Next to " + p.PNm : "Next to a willing landowner");
-  if ((p["GN_" + code] > 1 || p["CL_" + code] === 1 && p["GN_" + code] == null)) out.push("In an outreach group");
-  if (OWNN[okey(p)] > 1) out.push("Owner has " + OWNN[okey(p)] + " parcels");
-  if (inFloodway(p)) out.push("In the FEMA floodway");
+  // the tier line already names the partner for Tier 1, so the chip only shows where it adds something
+  if (p.PN === 1 && tierOf(p) !== "Tier 1") out.push(p.PNm && p.PNm !== "Willing landowner" ? "Next to " + p.PNm : "Next to a willing landowner");
+  // owner parcels and acres are in the site tiles
+  // floodway acres are in the site tiles
   if (useTxt(p)) out.push("Current use tax program");
   if (p.m_trib_dist != null && p.m_trib_dist <= 100) out.push("Near a tributary");
   if (p.m_fish_spp) { const n_ = String(p.m_fish_spp).split(/\s*[,;]\s*/).filter(Boolean).length; out.push("Fish bearing stream" + (n_ > 1 ? ", " + n_ + " species" : "")); }
@@ -1180,7 +1224,9 @@ function rawRows(p) {
     let bar = "<span></span>";
     if (o.s != null) bar = '<span class="pm good" title="' + num(o.s / 5 * 100, 0) + '% of the points for this measure"><i style="width:' + Math.max(3, o.s / 5 * 100) + '%"></i></span>';
     else if (f && p[f] != null) { const pv = pctOfVal(f, p[f]); if (pv != null) bar = '<span class="pm" title="Higher than ' + num(pv, 0) + '% of parcels"><i style="width:' + Math.max(3, pv) + '%"></i></span>'; }
-    return '<div class="mr m4' + (o.s != null || o.on ? " on" : "") + (o.sub ? " sub" : "") + '"><span class="k">' + label + '</span><span class="v">' + v + (o.pts != null ? ' <span class="mpts">' + num(o.pts, 1) + "/" + num(o.w, 0) + "</span>" : "") + "</span>" + bar +
+    // a long text value (species list, land use) reads better under its label than squeezed beside it
+    const txt_ = String(v).replace(/<[^>]+>/g, "").length > 18 && bar === "<span></span>" && o.s == null;
+    return '<div class="mr m4' + (txt_ ? " mtxt" : "") + (o.s != null || o.on ? " on" : "") + (o.sub ? " sub" : "") + '"><span class="k">' + label + '</span><span class="v">' + v + (o.pts != null ? ' <span class="mpts">' + num(o.pts, 1) + "/" + num(o.w, 0) + "</span>" : "") + "</span>" + bar +
       ((o.ik || f) ? '<button class="ibtn mib" type="button" data-mi="' + (o.ik || f) + '" data-lk="' + (o.lk || "") + '" aria-label="About this measure">i</button>' : "<span></span>") + "</div>"; };
   const G = (title, body) => body ? '<div class="mgrp">' + title + "</div>" + body : "";
   // every measure once: key, label, formatted value, field, info key
@@ -1194,7 +1240,7 @@ function rawRows(p) {
     tree_far: ["Tree acres", num(p.m_ac_tree_far, 1), "m_ac_tree_far"],
     tl_far: ["Treeless acres", num(p.m_ac_tl_far, 1), "m_ac_tl_far"],
     disc: ["Disconnected acres", num(p.m_ac_disc, 1), "m_ac_disc"],
-    junc: ["Distance to a junction", jp == null ? null : f0(jp) + " ft" + (p.m_junc_on === 1 ? " (junction on the parcel)" : jp === 0 && tribThrough(p) ? " (tributary runs through)" : ""), p.m_junc_path != null ? "m_junc_path" : "m_junc_dist"],
+    junc: ["Junction distance", jp == null ? null : f0(jp) + " ft" + (p.m_junc_on === 1 ? ", on the parcel" : jp === 0 && tribThrough(p) ? ", tributary runs through" : ""), p.m_junc_path != null ? "m_junc_path" : "m_junc_dist"],
     temp: ["Water temperature", p.m_temp_mean == null ? null : num(p.m_temp_mean, 1) + " C", "m_temp_mean"],
     m_hyd_pct: ["Hydric soil share", pc(p.m_hyd_pct), "m_hyd_pct"], m_hyd_ff: ["Soil flooding frequency", p.m_hyd_ff == null ? null : num(p.m_hyd_ff, 1), "m_hyd_ff"],
     m_wet: ["Wet soil rating", p.m_wet == null ? null : num(p.m_wet, 1), "m_wet"], m_rem_mean: ["Height above river (mean REM)", p.m_rem_mean == null ? null : num(p.m_rem_mean, 1) + " ft", "m_rem_mean"],
@@ -1230,13 +1276,13 @@ function rawRows(p) {
     const d12 = p.m_disc12 - iso, d15 = p.m_disc15 - iso, d20 = p.m_disc20 - iso;
     const chan = p.m_ac_b3 != null ? p.m_ac_b3 : p.m_ac_chan;   // active channel: the 3 ft REM channel polygon
     const bands = (chan != null && b9 != null ? [["0 to 3 ft", chan, "act"], ["3 to 9 ft", Math.max(0, b9 - chan - iso), "conn"]] : [["under 9 ft", b9 == null ? null : Math.max(0, b9 - iso), "conn"]])
-      .concat(p.m_ac_iso != null ? [["under 9 ft, cut off", iso, "disc"]] : [])
+      .concat(p.m_ac_iso != null ? [["0 to 9 ft, cut off", iso, "disc"]] : [])
       .concat([["9 to 12 ft", d12, cls(9)], ["12 to 15 ft", d15 - d12, cls(12)], ["15 to 20 ft", d20 - d15, cls(15)], ["20 ft and up", b9 == null ? null : Math.max(0, tot - b9 - d20), "terr"]])
-      .filter(b => b[1] != null);
-    const mx = Math.max.apply(null, bands.map(b => b[1])) || 1;
+      .filter(b => b[1] != null && b[1] >= 0.05);   // empty bands are left out
+    const mx = Math.max.apply(null, bands.map(b => b[1])) || 1, has = k => bands.some(b => b[2] === k);
     hgt = '<div class="mgrp">Ground by height above the river<button class="ibtn mib" type="button" data-mi="m_ac_disc" aria-label="About this measure" style="margin-left:6px">i</button></div>' +
       '<div class="hgt">' + bands.map(b => '<div class="hb"><span class="hl">' + b[0] + '</span><span class="ht"><i class="' + b[2] + '" style="width:' + Math.max(b[1] > 0.005 ? 2 : 0, 100 * Math.max(0, b[1]) / mx) + '%"></i></span><span class="hv">' + num(Math.max(0, b[1]), 1) + " ac</span></div>").join("") + "</div>" +
-      '<p class="mut hgk">' + (chan != null ? '<i class="act"></i>Active channel ' : "") + '<i class="conn"></i>Connected <i class="disc"></i>Disconnected (scored in B) <i class="terr"></i>Terrace</p>';
+        '<p class="mut hgk">' + [["act", "Active channel"], ["conn", "Connected"], ["disc", "Disconnected (scored in B)"], ["terr", "Terrace"]].filter(x => has(x[0])).map(x => '<span><i class="' + x[0] + '"></i>' + x[1] + "</span>").join("") + "</p>";
   }
   const prof = ["050", "100", "150", "200", "250"].filter(b => p["m_f" + b] != null);
   const fbt = prof.length ? '<div class="mgrp">Trees and vegetation by distance from the channel<button class="ibtn mib" type="button" data-mi="m_fband" aria-label="About this measure" style="margin-left:6px">i</button></div>' +
@@ -1244,7 +1290,7 @@ function rawRows(p) {
       prof.map(b => { const fo = p["m_f" + b], ma = p["m_m" + b], bar = (v, c) => v == null ? "" : '<span class="fbar"><i style="width:' + Math.max(2, Math.min(100, v)) + '%;background:' + c + '"></i></span>' + num(v, 0) + "%";
         return "<tr><td>" + (+b - 50) + " to " + (+b) + " ft</td><td>" + bar(fo, "#6f9a7a") + "</td><td>" + bar(ma, "#2f6b45") + "</td></tr>"; }).join("") + "</tbody></table>" : "";
   const front = p.m_front == null ? null : f0(p.m_front) + " ft" + (p.m_front_l != null && p.m_front_r != null ? (p.m_front_l > 0 && p.m_front_r > 0 ? " (both banks)" : p.m_front_r > 0 ? ", right bank" : p.m_front_l > 0 ? ", left bank" : "") : "");
-  const SH = (t, sub) => '<div class="msup">' + t + (sub ? ' <span>' + sub + "</span>" : "") + "</div>";
+  const SH = (t, sub) => "\u0001" + t + "\u0002" + '<span class="msup2">' + t + (sub ? ' <span>' + sub + "</span>" : "") + "</span>";
   const ctx =
     SH("Scheme A", "riparian forest, A1 and A2") +
     G("Within 100 ft of the channel", C("mat_near") + C("tree_near") + C("tl_near") +
@@ -1268,9 +1314,12 @@ function rawRows(p) {
       R("Fish bearing streams within 100 ft", p.m_fish_spp ? esc(p.m_fish_spp) : null, null, { ik: "m_fish_spp" })) +
     G("Land and owner", R("River frontage", front, "m_front") +
       R("Narrowest riparian buffer (NAIP digitized)", p.m_rip_buf == null ? null : f0(p.m_rip_buf) + " ft", "m_rip_buf") +
-      R("Share in the FEMA floodway", pc(p.Floodway_Pct), "Floodway_Pct") + R("Impervious share (flag only)", pc(p.m_imp_pct), "m_imp_pct") +
-      R("Current use program", useTxt(p) || null) + R("Owner's CMZ acres, all parcels", on_ > 1 ? num(oac, 1) + " ac across " + on_ + " parcels" : null));
-  return ctx;
+      R("Land use", luTxt(p) ? esc(luTxt(p)) : null, null) + R("Property type (county code)", p.PropType ? esc(p.PropType + (PT_NAME[p.PropType] ? " · " + PT_NAME[p.PropType] : "")) : null, null) + R("Share in the FEMA floodway", pc(p.Floodway_Pct), "Floodway_Pct") + R("Impervious share (flag only)", pc(p.m_imp_pct), "m_imp_pct") +
+      R("Current use program", useTxt(p) ? (/^(y|yes|true|1)$/i.test(String(p.CurUse).trim()) ? "Enrolled" : esc(String(p.CurUse))) : null) + R("Owner's CMZ acres", on_ > 1 ? num(oac, 1) + " ac, " + on_ + " parcels" : null));
+  // each section folds; the current scheme's section and the shared one start open, and a toggle is remembered
+  return ctx.split("\u0001").filter(Boolean).map(chunk => { const t = chunk.split("\u0002")[0], rest = chunk.slice(t.length + 1), i = rest.indexOf("</span></span>") + 14;
+    const mine = t === "All schemes" || (t === "Scheme A" && code !== "B") || (t === "Scheme B" && code === "B"), open = MSEC[t] != null ? MSEC[t] : mine;
+    return '<details class="msec" data-sec="' + esc(t) + '"' + (open ? " open" : "") + "><summary>" + rest.slice(0, i) + "</summary>" + rest.slice(i) + "</details>"; }).join("");
 }
 /* ---- Neighbors ---- */
 const NB = {}, NBR = { layer: null };
@@ -1399,10 +1448,14 @@ function unrankedTouching(id) {
   og.forEach(o => { if (o.b[0] > a.b[2] + T || o.b[2] < a.b[0] - T || o.b[1] > a.b[3] + T || o.b[3] < a.b[1] - T) return; if (nearRings(a.r, o.r, T)) n++; });
   return n;
 }
+const NBF = { id: null, g: null };
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".nbpill"); if (!b) return; NBF.g = NBF.g === b.dataset.g ? null : b.dataset.g; renderDetail(); });
 function sameOwnerOf(p) { const k = okey(p); return p.Owner ? Object.keys(feat).filter(i => i !== p.ParcelID && okey(P(feat[i])) === k) : []; }
-function nbItem(q, extra) {
-  return '<button class="item nbi" data-id="' + esc(q.ParcelID) + '" style="grid-template-columns:30px 1fr auto"><span class="rk">' + (rank(q) || "") + '</span><span class="nm">' + esc(q.Owner || q.ParcelID) + '</span><span class="sc">' +
-    rankTag(q) + '</span><span class="sub">' + esc(q.ParcelID) + " · " + num(q.Ac_CMZ, 1) + " ac" + (extra || "") + "</span></button>";
+function nbItem(q, extra, ownRow) {
+  // in the same owner list the owner name would repeat on every row, so the row names the parcel instead
+  const lu_ = q.UseCode != null && q.UseCode !== "" ? (LU_NAME[parseInt(q.UseCode, 10)] || luGroup(q.UseCode)) : "";
+  return '<button class="item nbi" data-id="' + esc(q.ParcelID) + '" style="grid-template-columns:30px 1fr auto"><span class="rk">' + (rank(q) || "") + '</span><span class="nm">' + esc(ownRow ? "Parcel " + q.ParcelID : (q.Owner || q.ParcelID)) + '</span><span class="sc">' +
+    rankTag(q) + '</span><span class="sub">' + (ownRow ? "" : esc(q.ParcelID) + " · ") + num(q.Ac_CMZ, 1) + " ac" + (ownRow && lu_ ? " · " + esc(lu_) : "") + (extra || "") + "</span></button>";
 }
 function nbHtml(p) {
   const byRank = (x, y) => (rank(x) || 1e9) - (rank(y) || 1e9), Pm = i => P(feat[i]);
@@ -1411,22 +1464,28 @@ function nbHtml(p) {
   const near = nearbyOf(p.ParcelID).filter(i => !same.has(i)).map(Pm).sort(byRank);
   const across = acrossNear(p.ParcelID).filter(i => !same.has(i)).map(Pm).sort(byRank);
   const own = [p].concat(Array.from(same).map(Pm)), osum = f => own.reduce((t, q) => t + (+q[f] || 0), 0);
-  const mm = code === "A1" ? "Tree acres" : code === "A2" ? "Treeless acres" : "Disconnected acres";
+  const mm = code === "A1" ? "Tree acres" : code === "A2" ? "Treeless acres" : "Floodplain acres";
   const otherOwners = new Set(touch.concat(near).map(okey));
   const key = (c, t, dash) => '<span style="display:inline-block;width:14px;' + (dash ? "border-top:3px dashed " + c : "height:4px;background:" + c) + ';outline:' + (dash ? "1px" : "2px") + ' solid #111;vertical-align:middle"></span> ' + t;
-  let h = '<div class="scorecard"><div class="big"><div><div class="n">' + otherOwners.size + '</div><div class="of">other owner' + (otherOwners.size === 1 ? "" : "s") + ' touching or within 150 ft</div></div><div><div><b>' + own.length + '</b> parcel' + (own.length === 1 ? "" : "s") + ' with this owner</div><div class="mut">' + touch.length + " touching, " + near.length + " nearby</div></div></div></div>";
-  h += '<p class="mut" style="margin:6px 0 0">' + key("#ff2bd6", "this parcel") + " &nbsp; " + key("#3ee07a", "same owner") + " &nbsp; " + key("#ffd400", "touching") + " &nbsp; " + key("#7fd1ff", "nearby") + " &nbsp; " + key("#ffffff", "across the river", true) + " &nbsp; " + key("#00b7ff", "river centerline") + ". Hover a parcel below to find it.</p>";
-  h += "<h3>Same owner</h3>" + (same.size ? '<p class="mut" style="margin:0 0 4px">One conversation covers all of these. Tool 4 uses the owner totals below for eligibility and Tier 2.</p>' +
-      drow("Parcels", own.length) + drow("CMZ acres", num(osum("Ac_CMZ"), 1)) + drow(mm + " (scheme " + code + ")", num(own.reduce((t, q) => t + measAc(q), 0), 1)) +
-      own.filter(q => q !== p).sort(byRank).map(q => nbItem(q, touchAll.indexOf(q.ParcelID) >= 0 ? " · touching" : "")).join("")
-    : '<p class="mut">This owner has no other scored parcels.</p>');
-  h += "<h3>Other owners, touching</h3>" + (touch.length ? touch.map(q => nbItem(q)).join("") : '<p class="mut">No other owner’s scored parcel touches this one.</p>');
-  h += '<h3>Other owners, nearby within 150 ft</h3><p class="mut" style="margin:0 0 4px">Same side of the river, not touching: across a road or a gap. Touching and nearby parcels are the neighbors tool 4 checks for willing or partner landowners (Tier 1).</p>' +
-    (near.length ? near.map(q => nbItem(q)).join("") : '<p class="mut">None.</p>');
-  if (across.length) h += '<h3>Across the river</h3><p class="mut" style="margin:0 0 4px">Within 150 ft but on the other side of the river centerline (blue line on the map). Context only; they never count as neighbors for Tier 1.</p>' +
-    across.map(q => nbItem(q)).join("");
+  const more = (list, n, ownRow) => { const it = q => nbItem(q, "", ownRow); return list.length <= n ? list.map(it).join("") : list.slice(0, n).map(it).join("") +
+    '<details class="nbmore"><summary>Show ' + (list.length - n) + " more</summary>" + list.slice(n).map(it).join("") + "</details>"; };
+  // the count pills filter the list to one group; tap again for all
+  if (NBF.id !== p.ParcelID) { NBF.id = p.ParcelID; NBF.g = null; }
+  const showG = g => !NBF.g || NBF.g === g;
+  let h = '<div class="nbhead">' + [[own.length - 1, "same owner", "own"], [touch.length, "touching", "touch"], [near.length, "nearby", "near"], [across.length, "across the river", "across"]].filter(x => x[0] > 0)
+    .map(x => '<button type="button" class="nbpill' + (NBF.g === x[2] ? " on" : "") + '" data-g="' + x[2] + '"><b>' + x[0] + "</b> " + x[1] + "</button>").join("") + "</div>";
+  const sw = (c, t, dash, fill) => '<span class="nbk"><svg width="22" height="12" viewBox="0 0 22 12"><rect x="1.5" y="1.5" width="19" height="9" rx="2" fill="' + (fill || "none") + '" stroke="#1d2a33" stroke-width="3"' + (dash ? ' stroke-dasharray="' + dash + '"' : "") + '/><rect x="1.5" y="1.5" width="19" height="9" rx="2" fill="none" stroke="' + c + '" stroke-width="1.8"' + (dash ? ' stroke-dasharray="' + dash + '"' : "") + "/></svg>" + t + "</span>";
+  h += '<div class="nbkey">' + sw("#ff2bd6", "this parcel", null, "rgba(255,43,214,.3)") + sw("#b26bff", "same owner", null, "rgba(178,107,255,.25)") + sw("#ffffff", "touching") + sw("#ffffff", "nearby", "4 3") + sw("#c9d3d8", "across", "1 3") +
+    '<span class="nbk"><svg width="22" height="12" viewBox="0 0 22 12"><path d="M1 8 Q11 2 21 6" fill="none" stroke="#00b7ff" stroke-width="2.5"/></svg>river</span></div>';
+  if (same.size && showG("own")) h += "<h3>Same owner</h3><div class='robg'><div><b>" + own.length + "</b><span>parcels</span></div><div><b>" + num(osum("Ac_CMZ"), 1) + "</b><span>CMZ acres</span></div><div><b>" + num(own.reduce((t, q) => t + measAc(q), 0), 1) + "</b><span>" + esc(mm.toLowerCase()) + "</span></div></div>" +
+      more(own.filter(q => q !== p).sort(byRank), 5, true);
+  if (touch.length && showG("touch")) h += "<h3>Other owners, touching</h3>" + (NBF.g ? touch.map(q => nbItem(q)).join("") : more(touch, 5));
+  if (near.length && showG("near")) h += "<h3>Other owners, nearby within 150 ft</h3>" + (NBF.g ? near.map(q => nbItem(q)).join("") : more(near, 3));
+  if (!same.size && !touch.length && !near.length) h += '<p class="mut" style="margin-top:10px">No other scored parcels touch this one or sit within 150 ft on the same side of the river.</p>';
+  if (across.length && showG("across")) h += '<details class="nbmore" style="margin-top:12px"' + (NBF.g === "across" ? " open" : "") + '><summary><b>Across the river</b> (' + across.length + ", context only)</summary>" + across.map(q => nbItem(q)).join("") + "</details>";
   const u = unrankedTouching(p.ParcelID);
-  h += '<p class="mut" style="margin-top:10px">' + (u ? u + " more touching parcel" + (u === 1 ? "" : "s") + " (public land, trusts or parcels outside the scored set) are not listed. " : "") + "Parcels count as touching when their boundaries are within about 3 meters.</p>";
+  h += '<details class="nbmore" style="margin-top:12px"><summary>How neighbors work</summary><p class="mut" style="margin:6px 0 0">Same owner: one conversation covers them all; tool 4 uses the owner totals for eligibility and Tier 2. Touching: boundaries within about 3 m. Nearby: within 150 ft on the same side of the river (across a road or a gap). Touching and nearby parcels are the neighbors tool 4 checks for partners and willing landowners (Tier 1). Across the river: within 150 ft but on the other side of the river centerline; context only.' +
+    (u ? " " + u + " more touching parcel" + (u === 1 ? "" : "s") + " (public land, trusts or parcels outside the scored set) are not listed." : "") + " Hover a parcel to find it on the map.</p></details>";
   return h;
 }
 function drawNbr(p) {
@@ -1451,10 +1510,12 @@ function drawNbr(p) {
       NBR.cl.push(L.polyline(segs, { color: "#111", weight: 7, opacity: 0.5, interactive: false }).addTo(map), L.polyline(segs, { color: "#00b7ff", weight: 3.5, opacity: 1, interactive: false }).addTo(map)); }); }
   const fitL = [];
   ids.forEach(i => { const f = fullGeo[i] || feat[i]; if (!f) return;
-    const col = same.has(i) ? "#3ee07a" : dir.has(i) ? "#ffd400" : nby.has(i) ? "#7fd1ff" : "#ffffff", dash = acx.has(i) && !same.has(i) && !dir.has(i) && !nby.has(i) ? "7 5" : null;
+    const isAcx = acx.has(i) && !same.has(i) && !dir.has(i) && !nby.has(i);
+    const col = same.has(i) ? "#b26bff" : dir.has(i) ? "#ffffff" : nby.has(i) ? "#ffffff" : "#c9d3d8", dash = isAcx ? "2 6" : (nby.has(i) && !same.has(i) && !dir.has(i)) ? "9 6" : null;
     L.geoJSON(f, { style: { color: "#111", weight: 8, opacity: 0.55, fill: false }, interactive: false, smoothFactor: 0 }).addTo(NBR.layer);
-    const g = L.geoJSON(f, { style: { color: col, weight: 4, opacity: 1, dashArray: dash, fillColor: col, fillOpacity: dash ? 0.06 : 0.2 }, interactive: false, smoothFactor: 0 }).addTo(NBR.layer);
+    const g = L.geoJSON(f, { style: { color: col, weight: isAcx ? 2.5 : 4, opacity: 1, dashArray: dash, fillColor: col, fillOpacity: same.has(i) ? 0.25 : dash ? 0.05 : 0.15, lineCap: isAcx ? "round" : "butt" }, interactive: false, smoothFactor: 0 }).addTo(NBR.layer);
     NBR.by[i] = g; if (dir.has(i) || nby.has(i) || acx.has(i)) fitL.push(g); });
+  NBR.layer.bringToFront && NBR.layer.bringToFront();
   { const sf0 = fullGeo[p.ParcelID] || feat[p.ParcelID];
     if (sf0) { L.geoJSON(sf0, { style: { color: "#111", weight: 10, opacity: 0.6, fill: false }, interactive: false, smoothFactor: 0 }).addTo(NBR.layer);
       L.geoJSON(sf0, { style: { color: "#ff2bd6", weight: 5, opacity: 1, fillColor: "#ff2bd6", fillOpacity: 0.28 }, interactive: false, smoothFactor: 0 }).addTo(NBR.layer); } }
@@ -1548,6 +1609,17 @@ function renderDetail() {
     const tl = tierOf(p), tm = tl && /^Tier (\d)/.exec(tl);
     h += '<div class="scorecard"><div class="big"><div><div class="n' + (tm ? "" : " sm") + '">' + (tm ? "Tier " + tm[1] : (r ? ord(x) : "n/a")) + '</div><div class="of">' + (pts100(p) != null ? num(pts100(p), 1) + " of 100 points" : "scheme " + code) + "</div></div><div>" +
       (r ? '<span class="chip" style="margin-top:0"><i class="dot" style="background:' + pcol(p) + '"></i>' + BANDS[band(x)][0] + ", " + ord(x) + " percentile</span><div class='mut' style='margin-top:6px'>Rank " + r + " of " + ranked + "</div>" : "<div><b>Not ranked</b> in this scheme</div><div class='mut' style='margin-top:4px'>" + notRankedWhy(p) + "</div>") + "</div></div>";
+    // the tier is about feasibility, the percentile about habitat: say why they differ, right where both show
+    if (tm && p["TW_" + code] && tab === "sc") {
+      h += '<div style="margin-top:8px;font-size:.84rem;line-height:1.35"><b>Why ' + esc(tl) + ':</b> ' + esc(shortWhy(p)) + "</div>";
+      if (p["OR_" + code] != null) { const nT = data.features.filter(f => tierOf(P(f)) === tl && P(f)["OR_" + code] != null), inT = nT.filter(f => P(f)["OR_" + code] < p["OR_" + code]).length + 1;
+        h += '<div class="mut" style="font-size:.78rem;margin-top:2px">Call order #' + p["OR_" + code] + " \u00b7 " + ord(inT) + " of " + nT.length + " in " + esc(tl) + ' \u00b7 <a href="#" class="ordHow">how</a></div>'; }
+    }
+    { const st_ = stOf(p.ParcelID), nl_ = noteList(p.ParcelID), last_ = nl_.reduce((a, e) => Math.max(a, e.t || 0), 0);
+      const sx_ = status[p.ParcelID] || {};
+      if (st_ || nl_.length || sx_.n) h += '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><span class="chip" style="margin:0">' + (st_ ? "Status: <b>" + esc(st_) + "</b>" : "No status") + '</span>' +
+        (sx_.n ? '<span class="chip" style="margin:0' + (nextDue(p.ParcelID) ? ';background:#fff4d6;border-color:#e0a526' : "") + '">Next: ' + esc(sx_.n) + (sx_.nd ? ", by " + esc(new Date(sx_.nd + "T00:00:00").toLocaleDateString([], { month: "short", day: "numeric" })) : "") + "</span>" : "") +
+        (nl_.length ? '<span class="chip" style="margin:0">' + nl_.length + " note" + (nl_.length === 1 ? "" : "s") + (last_ ? ", last " + esc(new Date(last_).toLocaleDateString([], { month: "short", day: "numeric" })) : "") + "</span>" : "") + "</div>"; }
     if (rows.length && tab === "ov") {
       const SHORTL = { mat_near: "Functional cover", tree_near: "Trees, near river", tree_far: "Trees, rest of CMZ", tl_near: "Treeless, near river", tl_far: "Treeless, rest of CMZ",
         intact: "Intactness", gaps: "Riparian gaps", low: "Floodplain setting", disc: "Disconnected acres", junc: "Junction distance", temp: "Water temperature" };
@@ -1564,35 +1636,32 @@ function renderDetail() {
       return '<button type="button" class="xc' + (c === code ? " on" : "") + '" data-c="' + c + '"><span class="xn">' + c + " " + SNM[c] + '</span><span class="xt">' + (m ? '<span class="tier t' + m[1] + '">T' + m[1] + "</span>" : '<span class="mut">n/r</span>') + "</span>" +
         '<span class="xp">' + (rk_ ? '<i class="dot" style="background:' + BANDS[band(x_)][1] + '"></i>' + ord(x_) : "not ranked") + "</span></button>"; }).join("") + "</div>";
     const hi0 = highIn(p);
-    if (!exP) h += '<p class="mut" style="margin:6px 0 0">' + (hi0.length ? "Top third in " + hi0.join(" and ") + ". " : "Not in the top third of any scheme. ") + SCHEME_FIT(p, hi0) + "</p>";
-    if (tierOf(p) && !exP) h += '<h3>' + esc(tierOf(p)) + " in scheme " + code + "</h3><p style=\"margin:2px 0 4px\">" + tierWhy(p) + "</p>" +
-      (p["OR_" + code] != null ? '<p class="mut" style="margin:0">' + orderTxt(p) + (stOf(p.ParcelID) ? " Status: <b>" + esc(stOf(p.ParcelID)) + "</b>." : "") + "</p>" : "");
+    // the scheme cards already show each scheme's tier and percentile
+    if (tierOf(p) && !exP && !p["TW_" + code]) h += '<h3>' + esc(tierOf(p)) + " in scheme " + code + "</h3><p style=\"margin:2px 0 4px\">" + tierWhy(p) + "</p>" +
+      (p["OR_" + code] != null ? '<p class="mut" style="margin:0">' + orderTxt(p) + "</p>" : "");
     // tile shade: darker when the parcel is higher than more of the other parcels on that value
     const T = (k, v, pf, pv, inv) => { if (v === null || v === undefined || v === "" || v === "n/a") return "";
       const x = pf && pv != null ? pctOfVal(pf, pv) : null, q = x == null ? null : (inv ? 100 - x : x);
       const bg = q == null ? "" : ' style="background:hsl(214,55%,' + (97 - 0.24 * q).toFixed(1) + '%)" title="' + (inv ? "Closer than " + num(100 - x, 0) + "% of parcels" : "Higher than " + num(x, 0) + "% of parcels") + '"';
-      return '<div class="tile"' + bg + '><span class="tv">' + v + '</span><span class="tk">' + k + "</span></div>"; };
+      return '<div class="tile' + (/[a-z]{4}/i.test(String(v)) ? " ttxt" : "") + '"' + bg + '><span class="tv">' + v + '</span><span class="tk">' + k + "</span></div>"; };
     const f0 = n => num(n, 0).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
     const trA = (p.m_ac_tree_near || 0) + (p.m_ac_tree_far || 0), tlA = (p.m_ac_tl_near || 0) + (p.m_ac_tl_far || 0);
     data.features.forEach(g => { const q = g.properties; if (q._trA == null) { q._trA = (q.m_ac_tree_near || 0) + (q.m_ac_tree_far || 0); q._tlA = (q.m_ac_tl_near || 0) + (q.m_ac_tl_far || 0); } });
     const riv = p.m_front ? ["river frontage", f0(p.m_front) + " ft", "m_front", p.m_front, false] : p.m_chan_dist != null ? ["from the river", p.m_chan_dist < 1 ? "touches" : f0(p.m_chan_dist) + " ft", "m_chan_dist", p.m_chan_dist, true] : null;
-    h += '<h3>Site <span class="mut" style="font-weight:400;font-size:.74rem;text-transform:none;letter-spacing:0">darker = more than most parcels</span></h3><div class="tiles">' + T("acres in the CMZ", num(p.Ac_CMZ, 1), "Ac_CMZ", p.Ac_CMZ) + T("tree acres", num(trA, 1), "_trA", trA) +
+    const ownAc = p.Owner ? data.features.map(P).filter(q => okey(q) === okey(p)).reduce((a, q) => a + (q.Ac_CMZ || 0), 0) : null, ownN = p.Owner ? (OWNN[okey(p)] || 1) : 0;
+    const luN = p.UseCode != null && p.UseCode !== "" ? (LU_NAME[parseInt(p.UseCode, 10)] || luGroup(p.UseCode)) : null;
+    h += '<h3>Site <span class="mut" style="font-weight:400;font-size:.74rem;text-transform:none;letter-spacing:0">shade: higher than more parcels (hover for the share)</span></h3><div class="tiles">' + T("acres in the CMZ", num(p.Ac_CMZ, 1), "Ac_CMZ", p.Ac_CMZ) +
+      (ownN > 1 ? T("owner's CMZ acres, " + ownN + " parcels", num(ownAc, 1)) : "") + (luN ? T("land use", esc(luN)) : "") + T("tree acres", num(trA, 1), "_trA", trA) +
       T("treeless acres", num(tlA, 1), "_tlA", tlA) + T("disconnected acres", num(p.m_ac_disc, 1), "m_ac_disc", p.m_ac_disc) +
-      (riv ? T(riv[0], riv[1], riv[2], riv[3], riv[4]) : "") + T("in the FEMA floodway", p.Floodway_Pct == null ? null : num(p.Floodway_Pct, 0) + "%", "Floodway_Pct", p.Floodway_Pct) +
+      (riv ? T(riv[0], riv[1], riv[2], riv[3], riv[4]) : "") + T("FEMA floodway", p.Floodway_Pct == null ? null : num(p.Floodway_Pct / 100 * (p.Ac_CMZ || 0), 1) + " ac (" + num(p.Floodway_Pct, 0) + "%)", "Floodway_Pct", p.Floodway_Pct) +
       "</div>";
     if (fullGeo[p.ParcelID]) h += '<p class="mut" style="margin:6px 0 0"><span style="display:inline-block;width:14px;height:3px;background:#00e5ff;vertical-align:middle"></span> part of the parcel inside the CMZ (scored) &nbsp; <span style="display:inline-block;width:14px;border-top:2px dashed #fff;outline:1px solid #111;vertical-align:middle"></span> full parcel boundary. Only the CMZ part is scored.</p>';
     const fz = exP ? null : feasList(p);
-    if (!exP) h += '<h3>Feasibility</h3>' + (fz.length ? '<div class="fzb">' + fz.map(x => "<span" + (/^Fish bearing/.test(x) ? ' title="' + esc(p.m_fish_spp) + '"' : "") + ">" + esc(x) + "</span>").join("") + "</div>" : '<p class="mut">No feasibility signals yet. They come from partners and willing landowners, clusters, owners with several parcels and the floodway.</p>');
+    if (!exP && fz.length) h += '<h3>Feasibility</h3>' + '<div class="fzb">' + fz.map(x => "<span" + (/^Fish bearing/.test(x) ? ' title="' + esc(p.m_fish_spp) + '"' : "") + ">" + esc(x) + "</span>").join("") + "</div>";
   } else if (tab === "sc" && !exP) {
     if (!rows.length) h += '<p class="mut">Scoring settings are not in this export.</p>';
     else {
       h += distStrip(p);
-      { const t25 = p["MC_T25_" + code], t50 = p["MC_T50_" + code], el = p["MC_El_" + code], lo = p["MC_RLo_" + code], hi = p["MC_RHi_" + code];
-        if (t25 != null) {
-          const rk = rank(p), lab_ = rk && rk <= 25 ? (t25 >= 0.9 ? ["Robust", "#1e7d3a"] : t25 < 0.5 ? ["Sensitive", "#b7791f"] : ["Fairly stable", "#4a6b8a"]) : null;
-          h += "<h3 style='margin-top:10px'>Weight robustness</h3><p style='margin:2px 0'>" + (lab_ ? "<span class='dtier' style='margin:0 6px 0 0;background:" + lab_[1] + ";color:#fff'>" + lab_[0] + "</span>" : "") +
-            "When every weight shifts at once (up to 25% each, 1,000 scenarios), this parcel ranks " + lo + " to " + hi + " in 90% of them. It is in the top 25 in " + num(t25 * 100, 0) + "%, the top 50 in " + num(t50 * 100, 0) + "%, and eligible (top half) in " + num(el * 100, 0) + "%.</p>";
-        } }
       h += "<h3 style='margin-top:10px'>Points by measure</h3>";
       const OPT = (data.metadata && data.metadata.params && data.metadata.params[code] && data.metadata.params[code].options) || {}, SH = OPT.shares || {};
       rows.forEach(c => {
@@ -1610,6 +1679,15 @@ function renderDetail() {
         }
       });
       h += '<div class="srow tot"><span>Total</span><span class="sv"></span><span class="sp">' + rows.reduce((s, c) => s + (c.pts || 0), 0).toFixed(1) + " / 100</span></div>";
+      { const t25 = p["MC_T25_" + code], t50 = p["MC_T50_" + code], el = p["MC_El_" + code], lo = p["MC_RLo_" + code], hi = p["MC_RHi_" + code];
+        if (t25 != null) {
+          const rk = rank(p), lab_ = rk && rk <= 25 ? (t25 >= 0.9 ? ["Robust", "#1e7d3a"] : t25 < 0.5 ? ["Sensitive", "#b7791f"] : ["Fairly stable", "#4a6b8a"]) : null;
+          const cell = (k, v) => "<div><b>" + num(v * 100, 0) + "%</b><span>" + k + "</span></div>";
+          h += "<details class='robx'><summary><span>Weight robustness</span>" + (lab_ ? "<span class='dtier' style='margin:0;background:" + lab_[1] + ";color:#fff'>" + lab_[0] + "</span>" : "") +
+            "<span class='mut robr'>rank " + lo + " to " + hi + " in 90% of runs</span></summary>" +
+            "<div class='robg'>" + cell("in the top 25", t25) + cell("in the top 50", t50) + cell("eligible (top half)", el) + "</div>" +
+            "<p class='mut' style='margin:0;font-size:.76rem'>Monte Carlo: 1,000 runs with every weight jittered up to \u00b125% at once. Shares are of the 1,000 runs.</p></details>";
+        } }
       h += '<p class="mut" style="margin-top:12px">' + (isPctl() ? "Each measure can earn up to its weight in points, by percentile: a parcel with more of a measure than 70% of parcels earns 70% of its points. Select i on a measure to see the ranges." : "Each measure can earn up to its weight in points. How much it earns depends on where the parcel falls among all parcels in the study area: the best parcel on a measure earns all of its points. Select i on a measure to see the ranges.") + '</p>';
     }
   } else if (tab === "me") {
@@ -1619,10 +1697,13 @@ function renderDetail() {
   } else {
     const sv = status[p.ParcelID] || {};
     h += "<div class='who'><label>Your initials <input type='text' id='ntWho' placeholder='Initials' value='" + esc(WHO.v) + "'></label>" + (fstate === "ok" || SY.url ? "" : "<p class='warn'>Notes and status are saved in this browser only. Clearing the browser loses them. Use Save to a file below.</p>") + "</div>";
-    h += "<h3>Outreach status</h3><div class='stbox'><label>Status <select id='stPick'><option value=''>Not set</option>" + STATUS.map(s => "<option" + (sv.s === s ? " selected" : "") + ">" + s + "</option>").join("") + "</select></label><label>Date <input type='date' id='stDate' value='" + esc(sv.d || "") + "'></label></div>";
+    h += "<h3>Outreach status</h3><input type='hidden' id='stPick' value='" + esc(sv.s || "") + "'><div class='stbtns'>" + STATUS.map(x => "<button type='button' class='stb" + (sv.s === x ? " on" : "") + "' data-s='" + esc(x) + "'>" + esc(x) + "</button>").join("") +
+      (sv.s ? "<button type='button' class='stb clr' data-s=''>Clear</button>" : "") + "</div>" +
+      "<div class='stbox'><label>Status date <input type='date' id='stDate' value='" + esc(sv.d || "") + "'></label></div>" +
+      "<h3>Next step</h3><div class='stbox nx'><label>What <input type='text' id='stNext' placeholder='Call back, mail letter, site visit' value='" + esc(sv.n || "") + "'></label><label>By <input type='date' id='stNextD' value='" + esc(sv.nd || "") + "'></label></div>";
     const nl = noteList(p.ParcelID).slice().sort((x, y) => (y.t || 0) - (x.t || 0));
-    h += "<h3>Notes</h3><textarea id='ntArea' placeholder='What happened, or what should be checked next?'></textarea><div class='ntrow'><button class='nbtn main' id='ntAdd' type='button'>Add note</button></div>" +
-      (nl.length ? nl.map(e => "<div class='ntitem'><div class='ntm'>" + esc(fmtT(e.t)) + (e.b ? " · " + esc(e.b) : "") + (e.r ? " · Rank " + e.r + " (" + esc(e.c || "") + ")" : "") + "<button class='ntdel' data-n='" + esc(e.id) + "' type='button' aria-label='Delete note'>Delete</button></div><div class='ntx'>" + esc(e.x) + "</div></div>").join("") : "<p class='mut'>No notes yet. Each note keeps its date, time, your initials and the rank at the time.</p>") +
+    h += "<h3>Notes</h3><textarea id='ntArea' placeholder='What happened, or what should be checked next?'></textarea><div class='ntrow'><button class='nbtn main' id='ntAdd' type='button'>Add note</button>" + (SY.url ? "<label class='mut' style='display:flex;align-items:center;gap:5px;font-size:.8rem'><input type='checkbox' id='ntPriv'>Private, not shared with the team</label>" : "") + "</div>" +
+      (nl.length ? nl.map(e => "<div class='ntitem'><div class='ntm'>" + esc(fmtT(e.t)) + (e.b ? " · " + esc(e.b) : "") + (e.r ? " · Rank " + e.r + " (" + esc(e.c || "") + ")" : "") + (e.p ? " · <b>Private</b>" : "") + "<button class='ntdel' data-n='" + esc(e.id) + "' type='button' aria-label='Delete note'>Delete</button></div><div class='ntx'>" + esc(e.x) + "</div></div>").join("") : "<p class='mut'>No notes yet. Each note keeps its date, time, your initials and the rank at the time.</p>") +
       "<p class='mut'>Notes, status and saved stars are never stored in the repository." + (SY.url ? " Stars stay in this browser; notes and status are shared." : "") + "</p>" + fileUI();
   }
   const cnt = p.Owner ? data.features.filter(g => P(g).Owner === p.Owner).length : 0;
@@ -1632,7 +1713,7 @@ function renderDetail() {
   if (tab === "ov" && TOUR && !ns) h += '<p class="mut" style="margin-top:10px">' + (ns0 && ns0.far ? "The nearest float tour stop (" + esc(ns0.name) + ") is about " + num(ns0.ft, 0) + " ft away, past the " + (TOUR.maxFt || 600) + " ft limit." : "No float tour stop is near this parcel.") + "</p>";
   h += "</div>";
   box.innerHTML = h; box.classList.add("on"); document.body.classList.add("hasdetail");
-  document.querySelectorAll(".tab").forEach(b => b.onclick = () => { tab = b.dataset.t; renderDetail(); });
+  document.querySelectorAll(".tab").forEach(b => b.onclick = () => { const was = tab; tab = b.dataset.t; renderDetail(); if ((was === "nb") !== (tab === "nb")) drawStyle(); });
   box.querySelectorAll(".nbi").forEach(b => {
     b.onclick = () => select(b.dataset.id, true, true);
     b.onmouseenter = () => { const g = NBR.by && NBR.by[b.dataset.id]; if (g) { g.setStyle({ color: "#ff2bd6", weight: 6, fillOpacity: 0.4, dashArray: null }); g.bringToFront(); } };
@@ -1647,14 +1728,20 @@ function renderDetail() {
   const step = d => { const ids = view.map(v => v.ParcelID), i = ids.indexOf(sel), n = ids[i + d]; if (n) select(n, true); };
   if ($("dOwner")) $("dOwner").onclick = () => selectOwner(p.Owner, true);
   $("dPrev").onclick = () => step(-1); $("dNext").onclick = () => step(1);
-  const saveSt = () => { if ($("stPick").value && !$("stDate").value) $("stDate").value = new Date().toISOString().slice(0, 10); if ($("ntWho").value.trim()) WHO.v = $("ntWho").value.trim(); status[p.ParcelID] = { s: $("stPick").value, d: $("stDate").value, b: WHO.v || "" }; if (!status[p.ParcelID].s) { delete status[p.ParcelID]; $("stDate").value = ""; } store("w13_status", status); touch("s:" + p.ParcelID); renderList(); };
-  if ($("stPick")) { $("stPick").onchange = saveSt; $("stDate").onchange = saveSt; }
+  const saveSt = () => { if ($("stPick").value && !$("stDate").value) $("stDate").value = todayLocal(); if ($("ntWho").value.trim()) WHO.v = $("ntWho").value.trim(); status[p.ParcelID] = { s: $("stPick").value, d: $("stDate").value, b: WHO.v || "", n: ($("stNext") ? $("stNext").value.trim() : ""), nd: ($("stNextD") ? $("stNextD").value : "") };
+    if (!status[p.ParcelID].s && !status[p.ParcelID].n) { delete status[p.ParcelID]; $("stDate").value = ""; } store("w13_status", status); touch("s:" + p.ParcelID); renderList(); };
+  if ($("stPick")) {
+    $("stDate").onchange = saveSt;
+    document.querySelectorAll(".stb").forEach(b => b.onclick = () => { $("stPick").value = b.dataset.s; if (!b.dataset.s) $("stDate").value = ""; else $("stDate").value = todayLocal(); saveSt(); renderDetail(); });
+    if ($("stNext")) { $("stNext").onchange = saveSt; $("stNextD").onchange = saveSt; }
+  }
   wireFileUI();
   if ($("ntAdd")) {
     $("ntAdd").onclick = () => {
       const tx = $("ntArea").value.trim(); if (!tx) return;
       const who = $("ntWho").value.trim(); WHO.v = who;
       const e = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), b: who, x: tx, r: rank(p) || null, c: code };
+      if ($("ntPriv") && $("ntPriv").checked) e.p = 1;
       (notes[p.ParcelID] = notes[p.ParcelID] || []).push(e);
       store("w13_notes", notes); scheduleSave(); renderDetail(); renderList();
     };
@@ -1665,13 +1752,27 @@ function renderDetail() {
 const ORDER_HTML = "<p>The score ranks parcels by habitat. The outreach order is the call list: the tiers say who to call first, and within each tier the best habitat goes first.</p><ol>" +
   "<li><b>Active</b> partners come first: projects to grow, not first calls.</li>" +
   "<li><b>Tier 1, warm leads.</b> The owner expressed interest (top of the tier), or the parcel is within 150 ft of a partner or willing landowner on the same side of the river. \"Your neighbor is already working with us\" is the strongest opening there is.</li>" +
-  "<li><b>Tier 2, efficient asks.</b> The owner holds 10 ac or more in the CMZ, so one conversation covers a lot of ground.</li>" +
+  "<li><b>Tier 2, efficient asks.</b> The owner holds 10 ac or more in the CMZ, so one conversation covers a lot of ground; or at least half the parcel, or 2 ac of it, is in the FEMA floodway, where little else can be built and floodplain funding programs focus.</li>" +
   "<li><b>Tier 3</b>: eligible, with no partner nearby and a smaller owner. <b>Tier 4</b>: not eligible.</li>" +
   "<li><b>Declined</b> owners sit at the end, off the call list.</li></ol>" +
-  "<p><b>Eligible</b> means a score in the top half of the scheme and at least 1 ac of what the scheme looks for, across the owner's parcels. Next to a partner, the score floor drops to the 33rd percentile, because extending a project next door is easier and worth more than the parcel's own score suggests.</p>" +
+  "<p><b>Eligible</b> means a score in the top half of the scheme and at least 1 ac of what the scheme looks for, across the owner's parcels: tree cover in A1, treeless ground in A2, and floodplain ground below 15 ft (below the 2 year flood line, less the active channel, plus disconnected ground) in B. A long thin partner parcel such as a trail or rail corridor does not make its neighbors warm leads. Next to a partner, the score floor drops to the 33rd percentile, because extending a project next door is easier and worth more than the parcel's own score suggests.</p>" +
   "<p>Willingness belongs to the owner, so a yes or a no on one parcel applies to all of their parcels. A no never lowers the neighbors. Owners contacted before with no response sort last within their tier. FEMA floodway, river frontage, fish streams and current use are shown as badges, not used for tiers.</p>";
 document.addEventListener("click", e => { const a = e.target.closest && e.target.closest(".ordHow"); if (a) { e.preventDefault(); openModal("How the outreach order works", ORDER_HTML); } });
 /* outreach order: tier first, then the tool 4 feasibility score, then the percentile */
+/* the tier reason from tool 4, in short plain words for the card */
+function shortWhy(p) {
+  let w = String(p["TW_" + code] || "");
+  const ms = { A1: "tree cover", A2: "treeless ground", B: "floodplain ground" }[code];
+  const late = / Contacted before with no response, so it sorts last in its tier\./.test(w);
+  w = w.replace(/ Contacted before with no response, so it sorts last in its tier\./, "")
+    .replace(/^Within 150 ft of (.+?) on the same side of the river\.$/, "Next to $1, a partner.")
+    .replace(/^The owner holds ([\d.]+) ac in the CMZ, so one conversation covers a lot of ground\.$/, "Owner holds $1 ac in the CMZ.")
+    .replace(/^(\d+)% of the parcel \(([\d.]+) ac\) is in the FEMA floodway, where little else can be built\.$/, "$2 ac ($1%) in the FEMA floodway.")
+    .replace(/^Eligible \(.*\), but no partner nearby and a smaller owner\.$/, "Top half, but no partner nearby and owner under 10 ac.")
+    .replace(/^Under [\d.]+ ac of the scheme's measure across the owner's parcels\.$/, "Owner has under 1 ac of " + ms + ".")
+    .replace(/^Score below the top half\.$/, "Score below the top half.");
+  return w + (late ? " No response to earlier contact." : "");
+}
 function orderTxt(p) {
   const t = tierOf(p), o = p["OR_" + code];
   const nT = data.features.filter(f => tierOf(P(f)) === t && P(f)["OR_" + code] != null), inT = nT.filter(f => P(f)["OR_" + code] < o).length + 1;
@@ -1774,7 +1875,7 @@ function revExport() {
   const rows = [["Reviewer", "Order", "ParcelID", "Ac_CMZ", "A1", "A2", "B", "Drivers", "Note", "Saved"].join(",")];
   REV.ids.forEach((id, k) => { const x = REV.r[id] || {}, f = feat[id]; rows.push([q(REV.who), k + 1, q(id), f ? num(P(f).Ac_CMZ, 2) : "", q(x.A1), q(x.A2), q(x.B), q((x.why || []).join("; ")), q(x.note), q(x.t)].join(",")); });
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + rows.join("\r\n")], { type: "text/csv" }));
-  a.download = "WRIA13_review_" + REV.who.replace(/[^A-Za-z0-9]+/g, "_") + "_" + new Date().toISOString().slice(0, 10) + ".csv"; a.click();
+  a.download = "WRIA13_review_" + REV.who.replace(/[^A-Za-z0-9]+/g, "_") + "_" + todayLocal() + ".csv"; a.click();
 }
 function revStart(who) {
   fetch("data/review_sample.json", { cache: "no-store" }).then(r => { if (!r.ok) throw new Error("missing"); return r.json(); }).then(j => {
@@ -1903,7 +2004,7 @@ const METH_SRC = (function () {
       ["Functional riparian cover", "Canopy surface &ge;60 ft within 100 ft of the active channel. The canopy height model records the crown surface, which is below the treetop everywhere but the apex, so 60 ft captures most of the crown area of trees about 70 to 75 ft tall and up: trees tall enough to shade the channel, deliver large wood and hold the bank."],
       ["Treeless ground", "Canopy &lt;10 ft, outside the HDLC tree class and outside the active channel."],
       ["Near river zone", "Within 100 ft of the active channel edge."],
-      ["Q2 and disconnected ground", "Q2 taken as REM 9 ft. Disconnected ground: REM 9 to {CEIL} ft, plus ground under 9 ft cut off from the river (patches of low ground, joined along cell edges, that the river centerline does not run through; 0.1 ac or larger). Higher ground treated as terrace. Ditches and culverts can join a pocket that is cut off in practice, so cut off ground is undercounted; confirm in the field."],
+      ["Q2 and disconnected ground", "Q2 taken as REM 9 ft. Disconnected ground: REM 9 to {CEIL} ft, plus ground under 9 ft cut off from the river (patches of low ground, joined along cell edges, that neither the river centerline nor a tributary or fish bearing stream runs through; 0.1 ac or larger). Higher ground treated as terrace. Ditches and culverts can join a pocket that is cut off in practice, so cut off ground is undercounted; confirm in the field."],
       ["Valley width", "Width of ground below REM 9 ft at stations along the valley."],
       ["Soils", "Within the floodplain setting: flooding frequency 50%; wet ground 50%, split equally between hydric share and the wet soil rating. Every hydric parcel also rates wet (the rating adds 12 mildly wet parcels); the rating adds gradation (1 to 5 from drainage class, April to June water table and ponding) where hydric is mapped present or absent per soil unit."],
       ["Tributary junction", "Distance from the parcel to the active channel plus the distance along the channel to the nearest junction. &ge;100 ft of tributary inside the parcel's CMZ scores as distance 0."],
@@ -1994,6 +2095,31 @@ $("btnTable").onclick = () => { renderList(); openModal("All parcels, scheme " +
 $("btnMeth").onclick = () => openModal("Methodology", paramsHtml() + "<p class='mut'>Scores rank parcels against each other inside this study area. They are a screening tool for where to start conversations, not a statement about any landowner.</p>");
 $("btnHelp").onclick = () => openModal("Help", "<p>Pick a scheme at the top of the list. Click a parcel in the list or on the map to see its score and how it was built. Use the arrows to step through the list in its current order.</p><p>Search matches owner, parcel number and current use. Filters and sort change both the list and the Table. Stars and notes are saved in your browser only.</p><p>Share link copies a link to the selected parcel and scheme. The page still asks for the passphrase.</p><p>Download Excel saves the parcels currently in the list (after search and filters), with a second sheet of the scoring settings.</p>" + (data.features.some(f => P(f).Owner) ? "<p class='mut'>Owner names come from county parcel records. This page is for SPSSEG and partner use, please do not share the passphrase or the page.</p>" : ""));
 $("btnShare").onclick = () => { const u = location.href; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { $("btnShare").textContent = "Link copied"; setTimeout(() => $("btnShare").textContent = "Share link", 1600); }).catch(() => prompt("Copy this link", u)); };
+/* printable call list: the parcels in the list now (search and filters), in outreach order, grouped by tier */
+$("btnCall").onclick = () => {
+  const ps = view.slice().filter(p => tierOf(p) && /^Tier|Active/.test(tierOf(p)));
+  const ord_ = p => p["OR_" + code] != null ? p["OR_" + code] : 1e9 + (rank(p) || 0);
+  ps.sort((a, b) => ord_(a) - ord_(b));
+  const day = d => d ? new Date(d + (String(d).length === 10 ? "T00:00:00" : "")).toLocaleDateString([], { month: "short", day: "numeric" }) : "";
+  let rows = "", last = null;
+  ps.forEach(p => {
+    const t = tierOf(p), sx = status[p.ParcelID] || {}, nl = noteList(p.ParcelID).slice().sort((x, y) => (y.t || 0) - (x.t || 0))[0];
+    if (t !== last) { rows += '<tr class="tg"><td colspan="8">' + esc(t) + " \u00b7 " + ps.filter(q => tierOf(q) === t).length + " parcels</td></tr>"; last = t; }
+    const lu = p.UseCode != null && p.UseCode !== "" ? (LU_NAME[parseInt(p.UseCode, 10)] || luGroup(p.UseCode)) : "";
+    rows += "<tr><td>" + (p["OR_" + code] != null ? p["OR_" + code] : "") + "</td><td><b>" + esc(p.Owner || "") + "</b><br><span>" + esc(shortWhy(p)) + "</span></td><td>" + esc(p.Address || "") + "<br><span>" + esc(p.ParcelID) + "</span></td>" +
+      "<td>" + num(p.Ac_CMZ, 1) + "<br><span>" + ord(pct(p)) + "</span></td><td>" + esc(lu) + "</td><td>" + esc(sx.s || "") + (sx.d ? "<br><span>" + day(sx.d) + "</span>" : "") + "</td>" +
+      "<td>" + esc(sx.n || "") + (sx.nd ? "<br><span>by " + day(sx.nd) + "</span>" : "") + "</td><td>" + (nl ? esc(String(nl.x).slice(0, 90)) + "<br><span>" + new Date(nl.t).toLocaleDateString([], { month: "short", day: "numeric" }) + (nl.b ? ", " + esc(nl.b) : "") + "</span>" : "") + "</td></tr>";
+  });
+  const w = window.open("", "_blank");
+  if (!w) { alert("Allow pop ups for this page to print the call list."); return; }
+  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Call list, scheme ' + code + '</title><style>body{font:12px/1.35 system-ui,Segoe UI,Arial;color:#1d2a33;margin:18px}h1{font-size:16px;margin:0 0 2px}p{margin:0 0 10px;color:#55656f}' +
+    "table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #dde3e7;padding:5px 6px;text-align:left;vertical-align:top}th{font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:#55656f}td span{color:#6b7a82;font-size:11px}" +
+    "tr.tg td{background:#eef3f8;font-weight:700;padding-top:8px}td:nth-child(1){width:34px}td:nth-child(4){width:58px}@media print{body{margin:8mm}tr{page-break-inside:avoid}}</style></head><body>" +
+    "<h1>WRIA 13 landowner outreach call list, scheme " + code + "</h1><p>" + ps.length + " parcels from the current list (search and filters applied), in outreach order. Printed " + new Date().toLocaleDateString() + ". Contains owner names: internal use only.</p>" +
+    "<table><thead><tr><th>#</th><th>Owner and why</th><th>Site address, parcel</th><th>CMZ ac, pctl</th><th>Land use</th><th>Status</th><th>Next step</th><th>Last note</th></tr></thead><tbody>" + rows + "</tbody></table></body></html>");
+  w.document.close(); setTimeout(() => w.print(), 300);
+  $("moreMenu").hidden = true;
+};
 $("btnCsv").onclick = () => {
   renderList();
   if (typeof XLSX === "undefined") { alert("The Excel library did not load. Check your connection."); return; }
@@ -2004,7 +2130,7 @@ $("btnCsv").onclick = () => {
     ["Treeless acres", p => r1((p.m_ac_tl_near || 0) + (p.m_ac_tl_far || 0), 1), "0.0", 14], ["  near river", p => r1(p.m_ac_tl_near, 1), "0.0", 12], ["  farther out", p => r1(p.m_ac_tl_far, 1), "0.0", 12],
     ["Tree acres", p => r1((p.m_ac_tree_near || 0) + (p.m_ac_tree_far || 0), 1), "0.0", 11], ["  near river ", p => r1(p.m_ac_tree_near, 1), "0.0", 12], ["  farther out ", p => r1(p.m_ac_tree_far, 1), "0.0", 12],
     ["Disconnected acres", p => r1(p.m_ac_disc, 1), "0.0", 18], ["CMZ share below Q2", p => r1(p.m_rem_ratio, 3), "0%", 18], ["Distance to junction (ft)", p => r1(p.m_junc_dist, 0), "#,##0", 22],
-    ["Impervious (%)", p => r1(p.m_imp_pct, 0), "0", 14], ["River frontage (ft)", p => r1(p.m_front, 0), "#,##0", 18], ["Min riparian buffer (ft)", p => p.m_rip_buf, "0", 22], ["Current use", p => p.CurUse, null, 18], ["Outreach status", p => stOf(p.ParcelID) || null, null, 16], ["Status date", p => (status[p.ParcelID] || {}).d || null, null, 12], ["Status by", p => (status[p.ParcelID] || {}).b || null, null, 10], ["Saved", p => saved.indexOf(p.ParcelID) >= 0 ? "yes" : null, null, 8], ["Notes", p => noteList(p.ParcelID).map(e => fmtT(e.t) + (e.b ? " (" + e.b + ")" : "") + ": " + e.x).join("\n") || null, null, 60]]
+    ["Impervious (%)", p => r1(p.m_imp_pct, 0), "0", 14], ["River frontage (ft)", p => r1(p.m_front, 0), "#,##0", 18], ["Min riparian buffer (ft)", p => p.m_rip_buf, "0", 22], ["Current use", p => p.CurUse, null, 18], ["Property type", p => p.PropType || null, null, 14], ["Land use", p => luTxt(p), null, 30], ["Outreach status", p => stOf(p.ParcelID) || null, null, 16], ["Status date", p => (status[p.ParcelID] || {}).d || null, null, 12], ["Status by", p => (status[p.ParcelID] || {}).b || null, null, 10], ["Saved", p => saved.indexOf(p.ParcelID) >= 0 ? "yes" : null, null, 8], ["Notes", p => noteList(p.ParcelID).map(e => fmtT(e.t) + (e.b ? " (" + e.b + ")" : "") + ": " + e.x).join("\n") || null, null, 60]]
     .filter(c => !(c[0] === "Owner" && !hasOwner) && !(c[0] === "Notes" && !hasNotes) && !(c[0] === "Saved" && !hasSaved));
   const aoa = [cols.map(c => c[0])].concat(view.map(p => cols.map(c => { const v = c[1](p); return v === undefined ? null : v; })));
   const ws = XLSX.utils.aoa_to_sheet(aoa);
@@ -2159,6 +2285,17 @@ function loadRasters() {
         RASTER_READ.push(o);
         if (it.style) fetch(it.style).then(r => r.json()).then(j => { const c = lyrxClasses(j); if (c) { o.legend = { classes: c }; lyr.setClasses(c); } else o.legend.note = "That style is not a classified raster"; renderOpts(); }).catch(() => { o.legend.note = "Could not read the style file"; renderOpts(); });
         else if (it.classes) lyr.setClasses(it.classes);
+        return;
+      }
+      if (it.tiles) {
+        // image tiles from the Layer Catalog (R2): {label, tiles, minzoom, maxzoom, bounds [w,s,e,n], opacity, style or classes for the legend}
+        const bb = it.bounds, op = it.opacity != null ? it.opacity : 0.75;
+        const tl = L.tileLayer(it.tiles, { minNativeZoom: it.minzoom || 10, maxNativeZoom: it.maxzoom || 18, maxZoom: 22, opacity: op, zIndex: 200,
+          bounds: bb ? L.latLngBounds([bb[1], bb[0]], [bb[3], bb[2]]) : undefined, crossOrigin: true });
+        reg(it.label, tl, "Rasters", false, it.minZoom != null ? it.minZoom : 12);
+        const o = OVL[OVL.length - 1]; o.op = op;
+        if (it.classes) o.legend = { classes: it.classes };
+        else if (it.style) { o.legend = { classes: [], note: "Loading the legend" }; fetch(it.style).then(r => r.json()).then(j => { const c = lyrxClasses(j); o.legend = c ? { classes: c } : { classes: [], note: "That style is not a classified raster" }; renderOpts(); }).catch(() => { o.legend = { classes: [], note: "Could not read the style file" }; renderOpts(); }); }
         return;
       }
       const lyr = L.imageOverlay(it.file, it.bounds, { opacity: 0.75, interactive: false });

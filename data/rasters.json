@@ -1,1 +1,8 @@
-[]
+[
+ {"label": "Relative elevation (REM, ft)",
+  "tiles": "https://pub-353f11c65ad24593965c8c21cad10455.r2.dev/wria11/deschutes_mainstem/deschutes_2024lidare_rem_rendered/tiles/{z}/{x}/{y}.webp",
+  "minzoom": 10, "maxzoom": 18,
+  "bounds": [-122.917562, 46.751837, -122.365981, 47.026775],
+  "opacity": 0.75, "minZoom": 12,
+  "style": "data/REM.lyrx"}
+]
